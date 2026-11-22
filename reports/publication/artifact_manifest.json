@@ -143,13 +143,13 @@
     },
     {
       "path": "reports/publication/metrics.json",
-      "bytes": 107337,
-      "sha256": "97aeb51b4e0451925cd5fd2bd357bb6d34438d37f893f38336583d8637bcfe9f"
+      "bytes": 120335,
+      "sha256": "fc2c938536729f784ef3772059377810e91b0eba88fd6a351e14c66a3672923d"
     },
     {
       "path": "reports/publication/README.md",
-      "bytes": 4382,
-      "sha256": "6a150d7ef9bbc08f3b70e33f5cebc485663b6a5dbf80b276360b3d3dc92cb989"
+      "bytes": 1524,
+      "sha256": "b928e145d1f54ed252fcf8080c69c0f9b6631c7ab753b669cae00c28c616763c"
     }
   ]
 }
