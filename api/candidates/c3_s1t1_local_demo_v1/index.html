@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C3 Lab · Demo nghiên cứu BinSpa</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body>
+<header class="topbar"><a class="brand" href="/" aria-label="C3 Lab trang chủ"><span class="brand-mark">C3</span><span>BinSpa <b>Lab</b><small>IMAGE RESEARCH WORKSPACE</small></span></a><div class="header-right"><span class="research-badge"><i></i>BẢN NGHIÊN CỨU</span><span id="connection" class="connection">Đang kết nối…</span></div></header>
+<main>
+<div class="intro"><div><div class="eyebrow">C3 S1T1 / LOCALHOST</div><h1>Quan sát từng vùng da.</h1><p>Khảo sát dự đoán của ba seed RF-DETR, với B0 phụ trách nốt mụn.</p></div><span class="local-tag">Chỉ chạy trên máy này <span>↗</span></span></div>
+<div class="workspace">
+<aside class="panel controls">
+<div class="panel-heading"><span class="step">01</span><h2>Thiết lập phiên</h2></div>
+<label class="field-label" for="seed">Model nghiên cứu</label><select id="seed"><option value="2026">RF-DETR seed 2026 + B0</option><option value="43">RF-DETR seed 43 + B0</option><option value="44">RF-DETR seed 44 + B0</option></select>
+<div class="model-note"><span class="mini-dot"></span><div><strong>C3 S1T1</strong><p>7 lớp từ RF-DETR<br>Nodule từ B0</p></div><span class="chip">EMA60</span></div>
+<div class="divider"></div>
+<div class="field-label">Ảnh cần phân tích</div>
+<label id="dropzone" class="dropzone" for="image"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>Chọn hoặc thả ảnh vào đây</strong><span>JPG, PNG, WebP · tối đa 15 MiB</span><input id="image" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<div id="file-meta" class="file-meta" hidden></div>
+<button id="analyze" class="primary" disabled><span id="button-label">Phân tích ảnh</span><span id="button-icon">→</span></button>
+<p class="privacy"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m8 1 5 2v4c0 3-3 5-5 7-2-2-5-4-5-7V3l5-2Z" stroke="currentColor"/><path d="m5.5 7.5 1.5 1.5L10.5 5" stroke="currentColor"/></svg>Ảnh xử lý trong RAM, không lưu tệp lên đĩa.</p>
+<div class="method-card"><span class="eyebrow">NGƯỠNG CHO ẢNH MỚI</span><strong>T1 · Full VAL40</strong><p>Fit riêng từng seed trên 40 ảnh. Không lấy ngưỡng của held-fold và không fit lại khi upload.</p><span class="method-status">HIỆU CHỈNH PHÁT TRIỂN</span></div>
+</aside>
+<section class="panel viewer">
+<div class="viewer-header"><div class="panel-heading"><span class="step">02</span><h2>Ảnh & vùng dự đoán</h2></div><label class="toggle"><input id="show-boxes" type="checkbox" checked><span>Hiện box & nhãn</span></label></div>
+<div id="image-stage" class="image-stage"><div id="empty" class="empty"><div class="focus-frame"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="11" y="14" width="42" height="36" rx="5" stroke="currentColor" stroke-width="1.5"/><circle cx="23" cy="25" r="4" stroke="currentColor" stroke-width="1.5"/><path d="m13 44 12-11 9 8 8-15 10 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i></div><h3>Bắt đầu từ một ảnh</h3><p>Ảnh và các vùng nhận diện sẽ hiển thị tại đây.</p><span>8 lớp tổn thương · 3 seed · 1 chính sách cố định</span></div><canvas id="canvas" hidden aria-label="Ảnh và các box nhận diện"></canvas><div id="loading" class="loading" hidden><span class="spinner"></span><strong id="loading-label">Đang phân tích…</strong><small>Cả RF-DETR và B0 đều chạy trên ảnh này.</small></div></div>
+<div class="viewer-footer"><span id="dimensions">Chưa có ảnh</span><span id="selected-model">Chưa có kết quả</span></div>
+<div id="message" class="message" role="status" aria-live="polite">Chọn ảnh, chọn seed rồi bắt đầu phân tích.</div>
+</section>
+<aside class="panel results">
+<div class="panel-heading"><span class="step">03</span><h2>Kết quả quan sát</h2></div>
+<div class="metrics"><div><span>Vùng qua ngưỡng</span><strong id="count">—</strong></div><div><span>Suy luận hai model</span><strong id="inference-time">—</strong></div></div>
+<div id="timing-detail" class="timing-detail">Thời gian sẽ được đo trên ảnh bạn chọn.</div>
+<div class="divider"></div><div class="section-title"><h3>Phân bố nhãn</h3><span>8 LỚP</span></div><div id="legend" class="legend"></div>
+<div class="divider"></div><div class="section-title"><h3>Từng vùng dự đoán</h3><span id="prediction-total">0 VÙNG</span></div>
+<div id="prediction-list" class="prediction-list"><p class="muted">Kết quả sẽ gồm tên loại, score và nguồn model.</p></div>
+<details id="technical"><summary>Thông tin phiên & ngưỡng</summary><div id="technical-content" class="technical-content">Chưa có phiên phân tích.</div></details>
+</aside>
+</div>
+<footer class="research-note"><strong>Nghiên cứu, chưa phải kết luận chẩn đoán.</strong><span>C3 S1T1 có kết quả <b>SEED_SENSITIVE</b>; chưa xác nhận độc lập trên selfie. Score không phải xác suất đúng. Không có dự đoán không đồng nghĩa da sạch.</span></footer>
+</main>
+</body></html>

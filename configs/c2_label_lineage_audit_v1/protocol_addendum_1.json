@@ -1,0 +1,15 @@
+{
+  "addendum": 1,
+  "round": "c2_label_lineage_audit_v1",
+  "written_at": "2026-11-19",
+  "written_after": "lineage step (all stages within tolerance) and before any geometry summary, flag count, train/val comparison, panel or FP overlap was computed",
+  "reason": "Question C asks whether val geometry also exists in train; whether such train annotations are fit differently by B0 is the only train-side signal on learning available without training. Existing artifact discovered after the protocol was locked: reports/model_diagnostics_after_v4/train_eval/B0/predictions.jsonl (B0 top-500 predictions on the 190 train images, sha256 f388b4f0792663b881a2211c2f1035419cd8bbec535626fb2a84f8f79a1c484b; metrics.json in the same folder).",
+  "analysis_T1_train_fit": {
+    "status_definition": "per train annotation, at the frozen B0 thresholds [0.13427734375, 0.1370849609375, 0.20556640625, 0.25390625, 0.22265625, 0.259765625, 0.1949462890625, 0.052032470703125]: TP if matched by the evaluator rule (per class, score >= class threshold, greedy descending score, one-to-one, IoU >= 0.5, highest-IoU unused GT); also raw_hit = any same-class predicted box with IoU >= 0.5 at any score in the cached top 500",
+    "reproduction_gate": "per-class operating TP must equal metrics.json (closed 1748, open 906, papule 2019, pustule 407, nodule 92, melasma 1738, atrophic 2917, hypertrophic 251); otherwise T1 is reported NOT_REPRODUCED and not interpreted",
+    "report": "for nodule and hypertrophic (and every class for context): operating recall and raw_hit rate by each descriptive flag (F_elongated, F_lowfill, F_lowsolidity, F_large_rel, F_large_abs, any) vs unflagged, with difference and image-cluster bootstrap CI95 (2000, seed 2026); n images per cell; cells with < 3 images or < 5 annotations reported as insufficient",
+    "interpretation_limits": "Train fit is descriptive. Lower fit of flagged annotations can come from label convention, lesion difficulty, size, class competition or capacity; it does not show a label error, and higher or equal fit does not show the labels are clinically correct. B0 was trained on these exact annotations, so this measures fit, not generalisation."
+  },
+  "analysis_T2_val_status": "for val nodule/hypertrophic, the prior-round status (C2_2026 TP/FN from FN_by_annotation.csv; B0 TP) is tabulated by the same flags, descriptive only, with the same small-cell rule",
+  "unchanged": "all protocol rules, thresholds of descriptive flags, sampling and decision rules"
+}

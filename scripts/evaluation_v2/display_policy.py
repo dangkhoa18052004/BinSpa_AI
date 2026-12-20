@@ -1,7 +1,7 @@
 """Tiered display policy (plan section 2): per box, tier A (type) / B (group) / C (location) / hidden.
 
 Photo risk: 'low' when the input check passes and the domain score (median Mahalanobis crop distance of the
-boxes above box_conf, >= min_boxes of them) is <= domain_max; otherwise 'high' (phone-like, unverified or poor
+boxes above domain_conf (default box_conf), >= min_boxes of them) is <= domain_max; otherwise 'high' (phone-like, unverified or poor
 photo). Each risk group has its own calibrators (logistic regression, fitted on val by select_display_policy.py):
   qC = P(box is a lesion | detector score)
   qA = P(lesion and top-1 type right | detector score, calibrated top-1 probability)
@@ -51,7 +51,8 @@ def calibrated(cal, x):
 def photo_risk(rec, risk):
     """rec: raw record (input_check, boxes) -> ('low' | 'high', domain score or None, reasons)."""
     reasons = list(rec['input_check']['fails'])
-    d_boxes = [b['crop_domain'] for b in rec['boxes'] if b['score'] > risk['box_conf']]
+    # domain_conf (optional, bench_v1): the domain score reads only the boxes the detector would show; default box_conf
+    d_boxes = [b['crop_domain'] for b in rec['boxes'] if b['score'] > risk.get('domain_conf', risk['box_conf'])]
     d = float(np.median(d_boxes)) if len(d_boxes) >= risk['min_boxes'] else None
     if d is None:
         reasons.append('domain_unverified')

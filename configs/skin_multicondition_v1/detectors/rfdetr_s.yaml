@@ -1,0 +1,37 @@
+version: rfdetr_s_recipe_v1.0
+model: rfdetr_s
+plan_id: D3
+locked_at_task: P09 (candidate; locked when G2_rfdetr_s passes)
+pretrained: rf-detr-small.pth = https://repo.roboflow.com/rfdetr/small_coco/checkpoint_best_regular.pth (md5 fb37061c... matches rfdetr 1.12.0 registry)
+environment: .cache/skin_multicondition_v1/envs/rfdetr (rfdetr 1.12.0 + transformers/pydantic/supervision/peft; torch/numpy reused from main venv via .pth; demo venv unchanged)
+architecture:
+  variant: RFDETRSmallConfig (DINOv2 windowed small backbone, patch 16, 2 windows, 3 decoder layers, two-stage)
+  num_classes: 8           # model allocates num_classes+1 logits; canonical labels 0..7 used directly, logit 8 never a target and sliced off at inference
+  resolution: 1280         # divisible by patch*windows=32; positional_encoding_size 80 (official custom-resolution rule, checkpoint PE bicubic-interpolated)
+  num_queries: 300         # official learned queries kept; val max 241 GT/image, train 2/190 images >300 GT (64 GT unmatched)
+  num_select: 500          # postprocess top-500 over query x class pairs = common output cap
+  group_detr: 13
+input:
+  train: long side 1280 cached -> square letterbox 1280 pad114 -> affine scale+-0.2 translate+-0.05 -> HSV .015/.3/.2 -> fliplr .5 (common profile; replaces RF-DETR multi-scale/expanded scales)
+  val: long side 1280, bottom/right pad to /32 with 114, no padding mask, batch 1
+  normalization: ImageNet mean/std (official)
+batch: {micro_batch: 2, accumulate: 4, effective_batch: 8, amp: true}
+recipe_A:
+  optimizer: "AdamW with official get_param_dict groups (ViT layer decay, component decay, encoder lr)"
+  lr: 0.0001
+  lr_encoder: 0.00015
+  weight_decay: 0.0001
+  lr_vit_layer_decay: 0.8
+  lr_component_decay: 0.7
+  drop_path: 0.0
+  warmup_epochs: 0
+  schedule: constant (official 'step' scheduler, lr_drop 100 never reached within 100 epochs)
+  ema_decay: 0.993
+  ema_tau: 100
+  clip_grad_norm: 0.1
+recipe_B: {lr_multiplier: 0.5, applies_to: [lr, lr_encoder]}
+budget: {epochs: 100, patience: 20, pilot_epochs: 2, search_seed: 42, finalist_seeds: [43, 44]}
+caps: {num_queries: 300, num_select: 500, nms: none, detections_per_image: 500}
+notes:
+  - Official effective batch 16 (4 x 4); common protocol effective batch 8.
+  - Classification head init follows the official loader for fewer classes (trim of the checkpoint head).

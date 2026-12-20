@@ -1,0 +1,114 @@
+{
+  "version": "c3_rf_train_val_measure_v1",
+  "plan_sha256": "a201d5452b3363d861711428a84a80608fae32657877a64b706771231dbb0f6a",
+  "plan_revision": "R1",
+  "status": "LOCKED",
+  "locked_at": "2026-11-27T18:18:20.717561+07:00",
+  "inputs": {
+    "checkpoint_sha256": "4663ffab4c4a00e63049707071a926d1d929d1a56f2c0996892082a96e8a07c6",
+    "T_RF": "reports\\nb2_rfdetr_context_v1\\continuation_01\\threshold_search\\NB2_detector_full\\result.json",
+    "T_RF_values": [
+      0.4934368431568146,
+      0.6000919938087463,
+      0.6981377452611923,
+      0.6025634780526161,
+      0.6629201769828796,
+      0.5506010819226503,
+      0.5368839241564274,
+      0.1952342353761196
+    ],
+    "val_S0_thresholds": "reports/nb2_rfdetr_context_v1/continuation_01/metrics.json thresholds.NB2_detector (held per image)"
+  },
+  "pipeline": "RF-only: raw NB2 -> class-aware NMS .70 -> top500 (merge_trace) -> T_RF; no B0/routing/S1",
+  "classes_main": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+  ],
+  "class4": "descriptive only",
+  "geometry": {
+    "visible": "clipped/area; full>=1, target>=.5, deep_cut (0,.5)",
+    "reference_pass": "max scale among passes with GT full; tie lowest index",
+    "pass_density": "targets in reference pass",
+    "local_density": "other GT centers within 32px input at reference scale",
+    "density_tertile_cuts_train": [
+      29.0,
+      50.0
+    ],
+    "tertiles": "low: <=cut1, mid: (cut1,cut2], high: >cut2",
+    "capacity": "targets-300 per pass",
+    "in_pool": "full always; tile if same window in NB2 pool_manifest"
+  },
+  "aggregation": {
+    "geometric_primary": "any query of any pass in parent coords IoU>=.5",
+    "geometric_secondary": "queries of reference pass only",
+    "one_to_one": "per pass max-cardinality (tie max sum IoU) via linear_sum_assignment on -(1000*[IoU>=.5]+IoU); per GT primary=matched in reference pass, secondary=any target pass; pass deficit unique, GT identity not unique",
+    "duplicates": "queries IoU>=.5 per GT in reference pass",
+    "competition": "queries IoU>=.5 with >=2 targets in reference pass",
+    "hungarian": "criterion.matcher(group_detr=1) per pass on targets; per GT primary=reference pass, secondary=max IoU over target passes; descriptive of final checkpoint only"
+  },
+  "AUC": "TP vs unmatched by Cache matching on RF-only top500 records against current annotations; unmatched is NOT a verified negative",
+  "taxonomy": [
+    "MATCH_COMPETITION",
+    "BELOW_THRESHOLD",
+    "TOPK500_REMOVED",
+    "NMS_REMOVED",
+    "NATIVE_CUT",
+    "WRONG_CLASS",
+    "LOCALIZATION_NEAR_MISS",
+    "NO_QUERY"
+  ],
+  "uncertainty": {
+    "bootstrap": "group, 2000 reps, seed 2026, train and val resampled independently",
+    "CI": 95,
+    "diff_states": [
+      "TRAIN_LOWER",
+      "TRAIN_HIGHER",
+      "NOT_DISTINGUISHED"
+    ],
+    "density_states": [
+      "ASSOCIATED_HIGHER",
+      "ASSOCIATED_LOWER",
+      "NOT_DISTINGUISHED"
+    ],
+    "density_effect": "high minus low tertile uncovered rate, size-standardized (weights=GT per size bin within the set)"
+  },
+  "sensitivity": [
+    "VAL38 (drop 155,86, no refit)",
+    "reference pass in pool only",
+    "local density tertiles",
+    "letterbox control M04 vs M03"
+  ],
+  "AB_rule": {
+    "direction": "num_queries 300->N_B only",
+    "require_all": [
+      "(a) density ASSOCIATED_HIGHER in train and val (size-standardized)",
+      "(b) competition/capacity signal concentrated in dense passes in both sets (one-to-one deficit, multi-GT queries, over-300, Hungarian IoU<.1; Hungarian supportive only)",
+      "(c) train hole present in dense tertile incl. in-pool-only, letterbox not reversing"
+    ],
+    "heuristics_only": {
+      "N_B_suggested": 600,
+      "train_p99_targets_per_pass": 191.5499999999995,
+      "rule": "min{450,600,900}>=3*p99 if 3*p99>300",
+      "opportunity": "val uncovered GT in dense tertile vs 45 TP / 30 tiny"
+    },
+    "if_proposed": "static package/shape/init inspection only; no dryrun; estimates and QA in AB_DESIGN_DRAFT.md; user approval required"
+  },
+  "QA": {
+    "val_images": 3,
+    "selection": "sha256(\"c3rtv|qa|<id>\") smallest",
+    "box_atol": 0.0001,
+    "score_atol": 1e-06,
+    "class_ids": "exact"
+  },
+  "budgets": {
+    "GPU_wall_seconds": 3600,
+    "CPU_wall_seconds": 10800,
+    "artifact_bytes": 1073741824,
+    "reserve_bytes": 16106127360
+  }
+}

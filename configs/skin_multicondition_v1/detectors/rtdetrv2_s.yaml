@@ -1,0 +1,23 @@
+version: rtdetrv2_s_recipe_v1.0
+model: rtdetrv2_s
+plan_id: D2
+locked_at_task: P08 (candidate; locked when G2_rtdetrv2_s passes)
+pretrained: rtdetrv2_r18vd_120e_coco_rerun_48.1.pth (official README RT-DETRv2-S, sha256 2ace5218...)
+input:
+  train: long side 1280 cached -> square letterbox 1280 pad114 -> affine scale+-0.2 translate+-0.05 -> HSV .015/.3/.2 -> fliplr .5 (common profile, replaces IoU-crop/zoom-out/multiscale)
+  val: long side 1280, bottom/right pad to /32 with 114/255, batch 1
+  normalization: none (official ConvertPILImage scale to [0,1])
+batch: {micro_batch: 2, accumulate: 4, effective_batch: 8, amp: true}
+recipe_A:
+  optimizer: AdamW
+  lr: 0.0001             # official base lr (official total batch 16; kept for effective batch 8)
+  betas: [0.9, 0.999]
+  weight_decay: 0.0001   # norm/bn params 0 (r18 config param group)
+  warmup_epochs: 2       # official LinearWarmup 2000 iterations ~83 epochs at 24 steps/epoch; shortened, recorded
+  schedule: linear warmup then constant (official MultiStepLR milestone 1000 never reached)
+  ema_decay: 0.9999
+  ema_warmups: 2000
+  clip_grad_norm: 0.1
+recipe_B: {lr_multiplier: 0.5}
+budget: {epochs: 100, patience: 20, pilot_epochs: 2, search_seed: 42, finalist_seeds: [43, 44]}
+caps: {num_queries: 500, num_top_queries: 500, nms: none, score_floor: none_topk_only, detections_per_image: 500}

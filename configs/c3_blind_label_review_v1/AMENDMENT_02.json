@@ -1,0 +1,63 @@
+{
+  "amendment": "c3_blind_label_review_v1 / AMENDMENT_02",
+  "date": "2026-11-28",
+  "authorization": "User requested Amendment 02 before receiving or reading real answers.",
+  "status": "PRE_REAL_ANSWERS; synthetic validation only",
+  "parents": [
+    "configs/c3_blind_label_review_v1/PROTOCOL.json",
+    "configs/c3_blind_label_review_v1/AMENDMENT_01.json",
+    "reports/c3_blind_label_review_v1/PROTOCOL_LOCK.json",
+    "reports/c3_blind_label_review_v1/ANALYSIS_LOCK.json"
+  ],
+  "precedence": "Amendment 02 supersedes only the global D0 veto and Amendment 01 A8's instruction to retain that veto. Parent files and executable remain unchanged historical artifacts. The new analysis lock pins parent hashes.",
+  "unchanged": [
+    "Sampling, item selection, order, repeats, panels, interface and questions",
+    "D1: p_A >= 0.30; location-specific qualifier only if delta_AC CI95 lower bound > 0; Amendment 01 wording and control-INCONCLUSIVE qualifier",
+    "D2: BOTH readers no/na share >= 0.30; else r_B >= 0.70 and r_B >= r_F - 0.15; otherwise MIXED",
+    "unsure is UNCONFIRMED, never negative; >30% unsure for either reader makes that branch INCONCLUSIVE for every decision sensitivity",
+    "na excluded from primary denominators; >10% na reported separately; all-item na-as-not-yes sensitivity retained explicitly",
+    "Single reader descriptive only, no decision thresholds or kappa",
+    "Image-cluster bootstrap, 2000 replicates, seed 2026; group, VAL38, same-image B-F and repeat-gap sensitivities"
+  ],
+  "D0": {
+    "role": "Agreement warning only; neither overall nor class kappa may veto D1/D2.",
+    "low_kappa": "Existing kappa <0.40 is a descriptive warning at each estimable scope, not a decision gate.",
+    "removed_gate": ">=3 low-kappa classes does not suppress any D1/D2 signal.",
+    "no_replacement_gate": "No raw-agreement, positive-agreement, negative-agreement or prevalence threshold is introduced.",
+    "statuses": ["AGREEMENT_WARNING", "NO_LOW_KAPPA_WARNING", "NOT_ESTIMABLE"],
+    "not_pass": "NO_LOW_KAPPA_WARNING only describes the absence of a warning; it is not approval for relabeling, training or a claim about label quality.",
+    "undefined": "kappa=null, status=NOT_ESTIMABLE and explicit reason: NO_ELIGIBLE_PAIRS or EXPECTED_AGREEMENT_ONE_CONSTANT_SAME_CATEGORY. Never PASS or evidence of label ambiguity."
+  },
+  "agreement_reporting": {
+    "scopes": "Overall, every branch and all eight source classes, including sparse/empty classes; first presentations only. Repeat agreement reported separately with original gap split.",
+    "class_assignment": "Preserve source-class grouping; C_placebo has no source class and contributes to overall/by-branch only. No pooling of sparse classes.",
+    "raw": "4x4 K1 cross-tab yes/no/unsure/na, each reader's category counts and shares, n_total and exact-category raw agreement with all items as denominator.",
+    "primary_binary": "yes vs not_yes=(no+unsure), excluding any pair with na. Report n, excluded_na, 2x2 table, reader yes-prevalence, expected agreement, raw binary agreement and kappa.",
+    "positive_agreement": "2YY/(2YY+YN+NY), with numerator and denominator",
+    "negative_agreement": "2NN/(2NN+YN+NY), with numerator and denominator. In the primary mapping N is not_yes, NOT a true negative.",
+    "S1": "Exclude any pair with unsure or na, yes vs explicit no. Report binary n, exclusions, table, kappa, raw and positive/negative agreement. This separates explicit-negative agreement from not-yes agreement.",
+    "S2": "Exclude any pair with na; yes+unsure vs no. Sensitivity only, never confirmed presence.",
+    "zero_specific_denominator": "Specific agreement is null with status NOT_ESTIMABLE and reason NO_RATINGS_IN_CATEGORY, never silently 0 or 1.",
+    "small_samples": "Show every scope. Flag n_total <8 using the existing support convention for descriptive caution, not a new veto; report actual binary n after exclusions.",
+    "original_answers": "Retain byte-identical input CSVs plus a long-form original answer table including unsure and repeat presentations. Do not edit or infer any answer."
+  },
+  "research_signals": {
+    "role": "D1/D2 are RESEARCH_SIGNALS_ONLY, accompanied by scope-specific agreement warnings, unchanged branch unsure/na flags and sensitivity results.",
+    "sensitivity": "Primary/S1/S2/na-as-not-yes decisions and estimates for image clusters, group clusters and VAL38; preserve same-image B-F sensitivity and repeat-gap summaries. No sensitivity selects a preferred result or releases a gate.",
+    "empty_D1_denominator": "No p_A estimate means D1 NOT_ESTIMABLE (unless the unchanged unsure rule already gives INCONCLUSIVE), not evidence that p_A is below 0.30. No numerical threshold changed.",
+    "forbidden": ["automatic_relabel", "corrected_precision_FP_AP_recall", "open_training", "new_audit_round", "GPU", "cloud", "fill_real_answers"]
+  },
+  "legacy_comparison": {
+    "rule": "Compute old D0 and its D1/D2 overrides separately, with old >=8-item class eligibility and >=3-low-class clause. Historical comparison only.",
+    "undefined_caution": "The old code classified constant-category undefined kappa as label ambiguity. This is retained only in the clearly marked historical counterfactual, never in the current interpretation.",
+    "empty_pairs_caution": "With no eligible pairs the old executable raised TypeError. Report ERROR_NO_ELIGIBLE_PAIRS and reconstruct the old undefined-kappa rule separately; do not claim the old executable produced a valid result."
+  },
+  "implementation": {
+    "entrypoint": "scripts/c3_blind_label_review_v1/analyze_amendment02.py",
+    "test": "scripts/c3_blind_label_review_v1/test_amendment02.py",
+    "lock": "reports/c3_blind_label_review_v1/ANALYSIS_LOCK_AMENDMENT_02.json",
+    "real_output": "reports/c3_blind_label_review_v1/analysis_amendment02/",
+    "real_run": "Only once after every planned reader returns COMPLETE. Refuse changed locked hashes, existing new or historical real analysis, partial files and synthetic reader IDs. No real analysis in this amendment task.",
+    "handover": "reports/c3_blind_label_review_v1/HANDOVER_AMENDMENT_02.md"
+  }
+}

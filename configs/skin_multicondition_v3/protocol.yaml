@@ -1,0 +1,159 @@
+{
+  "version": "3.0",
+  "at": "2026-11-13T19:58:01.560430+07:00",
+  "plan_sha256": "dc4f177244ca186b055f6fc0fb3c43e08600ed58b3fa528d97850dc82368d325",
+  "weights": "E:\\Project\\BinSpa_AI\\models\\candidates\\skin_multicondition_v1_rr1\\detector.pt",
+  "weights_sha256": "fcf6a55130ff32db9ec92594f87f5eba4e6ced9725d7619e9b749add7c00709d",
+  "data_hashes": {
+    "E:\\Project\\BinSpa_AI\\reports\\skin_multicondition_v3\\A1_stageA.jsonl": "0dd0719d3a94577fa3e79fd5845275725434c8811e4d555cde3ee2ab1d581ce9",
+    "E:\\Project\\BinSpa_AI\\reports\\skin_multicondition_v3\\C0_stageA.jsonl": "50137d273a6ae61e896e082b5fe5e3d11bec6d4c18dbb54bfa30fb7f1c057062",
+    "E:\\Project\\BinSpa_AI\\reports\\skin_multicondition_v3\\stageB.jsonl": "659741a64ed62308afe34544e24a960506c33e7ff9741464b6b67b4700205d22",
+    "E:\\Project\\BinSpa_AI\\reports\\skin_multicondition_v3\\split_lineage.json": "6d2d3d5b3422f83e3dffdd7ef3a0ef160db4164d3cf10543905e55a97b28fc52",
+    "E:\\Project\\BinSpa_AI\\reports\\skin_multicondition_v3\\quarantine.csv": "9e0d44bcd4e46885ed133c1f2bde3ef93231b2831e5cd6f5ad86553e03496e8c",
+    "E:\\Project\\BinSpa_AI\\datasets\\skin_multicondition_v1\\coco\\val.json": "af182889a31125dceeebb1bc0554c0e97ea22ddbf75a69ec9ae2f4be508d0cf9",
+    "E:\\Project\\BinSpa_AI\\datasets\\skin_multicondition_v1\\coco\\train.json": "3f16171acc067bcc91859e06087d98e3b6781c9e9c52e1af8a8dd1146de5aef7"
+  },
+  "baseline_sha256": "18ae2b9574dcdd2b1dbf1f20c28214ca86389fdbc25bf5b0ec206fc2190fe953",
+  "validation_profile": {
+    "head": "one2one",
+    "imgsz": 1280,
+    "tile": 1920,
+    "cap": 2000
+  },
+  "output_cap": 500,
+  "score_floor": 0.001,
+  "overlap": 0.25,
+  "merge": "class-aware NMS IoU0.7; head/per-pass/global cap2000 then output500",
+  "augmentation": {
+    "imgsz": 1280,
+    "batch": 2,
+    "nbs": 8,
+    "optimizer": "AdamW",
+    "lr0": 0.0001,
+    "lrf": 0.01,
+    "weight_decay": 0.0005,
+    "momentum": 0.9,
+    "warmup_epochs": 0.0,
+    "warmup_bias_lr": 0.0,
+    "amp": true,
+    "seed": 42,
+    "deterministic": true,
+    "workers": 0,
+    "cache": false,
+    "mosaic": 0.0,
+    "mixup": 0.0,
+    "copy_paste": 0.0,
+    "close_mosaic": 0,
+    "degrees": 0.0,
+    "translate": 0.05,
+    "scale": 0.2,
+    "shear": 0.0,
+    "perspective": 0.0,
+    "flipud": 0.0,
+    "fliplr": 0.5,
+    "hsv_h": 0.015,
+    "hsv_s": 0.3,
+    "hsv_v": 0.2,
+    "multi_scale": 0.0,
+    "max_det": 2000,
+    "conf": 0.001,
+    "nms": false,
+    "plots": false,
+    "save": true,
+    "save_period": -1,
+    "val": true,
+    "patience": 8,
+    "epochs": 30,
+    "verbose": false,
+    "cos_lr": false,
+    "fraction": 1.0
+  },
+  "micro_batch": 2,
+  "effective_batch": 8,
+  "optimizer": "AdamW",
+  "lr0": 0.0001,
+  "weight_decay": 0.0005,
+  "stageA": {
+    "epochs": 15,
+    "samples_per_epoch": 816,
+    "sampler": "uniform inferred source/parent then uniform member with replacement",
+    "classes": [
+      "acne_untyped"
+    ],
+    "initialization": "B0 backbone/neck; new1class whole Detect head; same seed in both arms",
+    "selection": "last completed epoch EMA; no validation checkpoint selection"
+  },
+  "stageB": {
+    "epochs": 30,
+    "patience": 8,
+    "samples_per_epoch": 380,
+    "full_samples": 190,
+    "tile_samples": 190,
+    "tile_size": 1920,
+    "sampler": "delivered RR: one full per parent +190 uniform-parent/uniform-tile draws;928 original valid tiles; no V2 weighting/jitter",
+    "initialization": "complete B0 eight-class head + lastA backbone/neck; exclude entire Detect module from transfer",
+    "selection": "max common deployment-profile AP50-95 cap500; earliest epoch on tie"
+  },
+  "transfer": "semantic graph module index and type/name audit; copy no Detect tensors, including regression branch",
+  "calibration": {
+    "fit": "per-class maximum F1 on frozen40image validation",
+    "grid": [
+      0.25,
+      0.35,
+      0.5,
+      0.7,
+      1.0,
+      1.4,
+      2.0,
+      3.0,
+      4.0
+    ],
+    "clip": [
+      0.001,
+      1.0
+    ],
+    "eligible": "FP/image<=63.95 AND micro precision>=.40249",
+    "selection": "max micro recall, tie higher precision then multiplier; no eligible=>FAIL_GATE"
+  },
+  "gates": {
+    "FP_max": 63.95,
+    "precision_min": 0.40249,
+    "recall_gain_min": 0.02,
+    "small_gain_min": 0.02,
+    "acne_macro_gain_min": 0.02,
+    "AP_drop_max": 0.005,
+    "F1_drop_max": 0.01,
+    "group_drop_max": 0.02,
+    "A1_C0_acne_gain_min": 0.01
+  },
+  "confirmation": {
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "run_both_arms": true,
+    "enabled": "seed42 candidate passes every B0 gate",
+    "stability": "candidate passes>=2/3 including42; for data value meanA1-C0 acne>=.01 and positive>=2/3",
+    "deploy_seed": 42
+  },
+  "bootstrap": {
+    "repeats": 2000,
+    "seed": 2026,
+    "unit": "inferred source group; image if unavailable",
+    "validation_optimism": true
+  },
+  "budget": {
+    "GPU_hours": 24,
+    "new_GiB": 15,
+    "reserve_GiB": 10,
+    "pilot_epochs_per_stage": 2,
+    "main_pair_seed42": true,
+    "conditional_confirmation": true,
+    "memi": "DEFERRED_ONTOLOGY_MISMATCH"
+  },
+  "pilot": "Two epochs per stage C0 seed42; full scheduler horizon; stageA epoch-boundary interrupt/resume; finite AMP loss and transfer checks. No quality-based hyperparameter tuning.",
+  "head_branches": "Train existing E2ELoss both one2many/one2one; inference frozenone2one",
+  "no_active_serving_change": true,
+  "no_test_tuning": true
+}

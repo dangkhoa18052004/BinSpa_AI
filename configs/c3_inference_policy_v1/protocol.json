@@ -1,0 +1,2263 @@
+{
+  "at": "2026-11-22T09:52:52.468066+07:00",
+  "version": "c3_inference_policy_v1",
+  "request_sha256": "d8d8c6f47d1a560c376e2c9ff9a023b1e34e476d2eaed6ef04b674ece2585001",
+  "main_policy": "S1T1",
+  "systems": [
+    "C3",
+    "C2"
+  ],
+  "policies": [
+    "S0T0",
+    "S1T0",
+    "S0T1",
+    "S1T1"
+  ],
+  "routing": {
+    "C3": {
+      "primary": "NB2",
+      "primary_classes": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6,
+        7
+      ],
+      "B0": [
+        4
+      ]
+    },
+    "C2": {
+      "primary": "FT2",
+      "primary_classes": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "B0": [
+        4,
+        7
+      ]
+    }
+  },
+  "known_before_design": {
+    "post_validation_design": true,
+    "prior_decision": {
+      "at": "2026-11-22T09:23:01.537396+07:00",
+      "status": "ROUTING_GAIN_BUT_SYSTEM_TRADEOFF",
+      "Q1": {
+        "passes": true,
+        "conditions": {
+          "S0_hyp_TP_gain_at_least3": true,
+          "S0_hyp_AP50_95_positive": true,
+          "S0_hyp_precision_drop_le0_02": true,
+          "S3_hyp_TP_positive": true,
+          "S3_hyp_AP50_95_positive": true
+        },
+        "hyp_TP_delta": 25,
+        "hyp_FP_delta": 57,
+        "hyp_precision_delta": 0.016580903373356215
+      },
+      "Q2": {
+        "passes": false,
+        "comparisons": {
+          "C2_control": {
+            "conditions": {
+              "recall_gain_0.01": false,
+              "tiny_gain_0.02": true,
+              "precision_no_drop": true,
+              "FP_per_image_no_increase": true,
+              "AP50_95_no_drop": true,
+              "TP_nodule": false,
+              "precision_nodule_drop_le0.02": true,
+              "TP_hypertrophic_scar": true,
+              "precision_hypertrophic_scar_drop_le0.02": true,
+              "recall_closed_comedo_drop_le0.02": true,
+              "recall_open_comedo_drop_le0.02": true,
+              "recall_papule_drop_le0.02": false,
+              "recall_pustule_drop_le0.02": true,
+              "recall_melasma_drop_le0.02": true,
+              "recall_atrophic_scar_drop_le0.02": true,
+              "S3_recall_positive": true,
+              "S3_tiny_positive": true
+            },
+            "all_pass": false,
+            "failed": [
+              "recall_gain_0.01",
+              "TP_nodule",
+              "recall_papule_drop_le0.02"
+            ],
+            "S0_deltas": {
+              "TP": 29,
+              "FP": -184,
+              "recall": 0.0064573591627700155,
+              "small_recall": 0.020819341840161154,
+              "precision": 0.023842197917966212,
+              "FP_per_image": -4.600000000000001,
+              "macro_F1": 0.024809969935086884
+            },
+            "S0_AP50_95_delta": 0.00410046659919977
+          },
+          "C2_historical": {
+            "conditions": {
+              "recall_gain_0.01": false,
+              "tiny_gain_0.02": false,
+              "precision_no_drop": true,
+              "FP_per_image_no_increase": true,
+              "AP50_95_no_drop": true,
+              "TP_nodule": false,
+              "precision_nodule_drop_le0.02": true,
+              "TP_hypertrophic_scar": true,
+              "precision_hypertrophic_scar_drop_le0.02": true,
+              "recall_closed_comedo_drop_le0.02": true,
+              "recall_open_comedo_drop_le0.02": true,
+              "recall_papule_drop_le0.02": false,
+              "recall_pustule_drop_le0.02": true,
+              "recall_melasma_drop_le0.02": true,
+              "recall_atrophic_scar_drop_le0.02": true,
+              "S3_recall_positive": true,
+              "S3_tiny_positive": true
+            },
+            "all_pass": false,
+            "failed": [
+              "recall_gain_0.01",
+              "tiny_gain_0.02",
+              "TP_nodule",
+              "recall_papule_drop_le0.02"
+            ],
+            "S0_deltas": {
+              "TP": 32,
+              "FP": -130,
+              "recall": 0.007125361834780686,
+              "small_recall": 0.009402283411685697,
+              "precision": 0.018477364312860844,
+              "FP_per_image": -3.25,
+              "macro_F1": 0.021259272210745528
+            },
+            "S0_AP50_95_delta": 0.00410046659919977
+          }
+        }
+      },
+      "protocol_sha256": "f22a4b5255f710045ec7a1fe882cb8077a698be941445d15a0dbe626c6ba0078",
+      "criteria_changed": false,
+      "conclusion_scope": "post-validation development routing evidence on reused val40; not independent confirmation"
+    },
+    "prior_C3": {
+      "S0": {
+        "TP": 1994,
+        "FP": 2176,
+        "FN": 2497,
+        "GT": 4491,
+        "images": 40,
+        "recall": 0.44399910932977066,
+        "precision": 0.47817745803357314,
+        "FP_per_image": 54.4,
+        "small_recall": 0.3270651443922095,
+        "macro_recall": 0.4404928882905651,
+        "macro_acne_recall": 0.432569078010582,
+        "macro_F1": 0.45136567546685624,
+        "per_class": [
+          {
+            "label": "closed_comedo",
+            "TP": 271,
+            "FP": 424,
+            "FN": 505,
+            "GT": 776,
+            "recall": 0.3492268041237113,
+            "precision": 0.3899280575539568,
+            "F1": 0.36845683208701563
+          },
+          {
+            "label": "open_comedo",
+            "TP": 203,
+            "FP": 150,
+            "FN": 308,
+            "GT": 511,
+            "recall": 0.3972602739726027,
+            "precision": 0.5750708215297451,
+            "F1": 0.4699074074074074
+          },
+          {
+            "label": "papule",
+            "TP": 411,
+            "FP": 374,
+            "FN": 488,
+            "GT": 899,
+            "recall": 0.457174638487208,
+            "precision": 0.5235668789808917,
+            "F1": 0.48812351543942994
+          },
+          {
+            "label": "pustule",
+            "TP": 90,
+            "FP": 90,
+            "FN": 106,
+            "GT": 196,
+            "recall": 0.45918367346938777,
+            "precision": 0.5,
+            "F1": 0.4787234042553192
+          },
+          {
+            "label": "nodule",
+            "TP": 16,
+            "FP": 18,
+            "FN": 16,
+            "GT": 32,
+            "recall": 0.5,
+            "precision": 0.47058823529411764,
+            "F1": 0.48484848484848486
+          },
+          {
+            "label": "melasma",
+            "TP": 392,
+            "FP": 330,
+            "FN": 322,
+            "GT": 714,
+            "recall": 0.5490196078431373,
+            "precision": 0.5429362880886427,
+            "F1": 0.5459610027855153
+          },
+          {
+            "label": "atrophic_scar",
+            "TP": 565,
+            "FP": 677,
+            "FN": 668,
+            "GT": 1233,
+            "recall": 0.4582319545823195,
+            "precision": 0.45491143317230276,
+            "F1": 0.45656565656565656
+          },
+          {
+            "label": "hypertrophic_scar",
+            "TP": 46,
+            "FP": 113,
+            "FN": 84,
+            "GT": 130,
+            "recall": 0.35384615384615387,
+            "precision": 0.2893081761006289,
+            "F1": 0.31833910034602075
+          }
+        ],
+        "per_size": {
+          "lt8px": {
+            "GT": 1489,
+            "TP": 487,
+            "recall": 0.3270651443922095
+          },
+          "8_16px": {
+            "GT": 2158,
+            "TP": 1097,
+            "recall": 0.5083410565338277
+          },
+          "16_32px": {
+            "GT": 734,
+            "TP": 376,
+            "recall": 0.5122615803814714
+          },
+          "ge32px": {
+            "GT": 110,
+            "TP": 34,
+            "recall": 0.3090909090909091
+          }
+        }
+      },
+      "S3": {
+        "TP": 1834,
+        "FP": 1983,
+        "FN": 2291,
+        "GT": 4125,
+        "images": 38,
+        "recall": 0.4446060606060606,
+        "precision": 0.48048205396908567,
+        "FP_per_image": 52.18421052631579,
+        "small_recall": 0.32996389891696754,
+        "macro_recall": 0.4456243268865733,
+        "macro_acne_recall": 0.4408547940255666,
+        "macro_F1": 0.4539308723714578,
+        "per_class": [
+          {
+            "label": "closed_comedo",
+            "TP": 256,
+            "FP": 408,
+            "FN": 454,
+            "GT": 710,
+            "recall": 0.36056338028169016,
+            "precision": 0.3855421686746988,
+            "F1": 0.3726346433770015
+          },
+          {
+            "label": "open_comedo",
+            "TP": 195,
+            "FP": 146,
+            "FN": 299,
+            "GT": 494,
+            "recall": 0.39473684210526316,
+            "precision": 0.5718475073313783,
+            "F1": 0.46706586826347307
+          },
+          {
+            "label": "papule",
+            "TP": 391,
+            "FP": 351,
+            "FN": 450,
+            "GT": 841,
+            "recall": 0.464922711058264,
+            "precision": 0.5269541778975741,
+            "F1": 0.4939987365761213
+          },
+          {
+            "label": "pustule",
+            "TP": 75,
+            "FP": 74,
+            "FN": 96,
+            "GT": 171,
+            "recall": 0.43859649122807015,
+            "precision": 0.5033557046979866,
+            "F1": 0.46875
+          },
+          {
+            "label": "nodule",
+            "TP": 12,
+            "FP": 15,
+            "FN": 10,
+            "GT": 22,
+            "recall": 0.5454545454545454,
+            "precision": 0.4444444444444444,
+            "F1": 0.4897959183673469
+          },
+          {
+            "label": "melasma",
+            "TP": 390,
+            "FP": 321,
+            "FN": 321,
+            "GT": 711,
+            "recall": 0.5485232067510548,
+            "precision": 0.5485232067510548,
+            "F1": 0.5485232067510548
+          },
+          {
+            "label": "atrophic_scar",
+            "TP": 470,
+            "FP": 573,
+            "FN": 583,
+            "GT": 1053,
+            "recall": 0.44634377967711303,
+            "precision": 0.4506232023010546,
+            "F1": 0.4484732824427481
+          },
+          {
+            "label": "hypertrophic_scar",
+            "TP": 45,
+            "FP": 95,
+            "FN": 78,
+            "GT": 123,
+            "recall": 0.36585365853658536,
+            "precision": 0.32142857142857145,
+            "F1": 0.34220532319391633
+          }
+        ],
+        "per_size": {
+          "lt8px": {
+            "GT": 1385,
+            "TP": 457,
+            "recall": 0.32996389891696754
+          },
+          "8_16px": {
+            "GT": 1998,
+            "TP": 1019,
+            "recall": 0.51001001001001
+          },
+          "16_32px": {
+            "GT": 656,
+            "TP": 331,
+            "recall": 0.5045731707317073
+          },
+          "ge32px": {
+            "GT": 86,
+            "TP": 27,
+            "recall": 0.313953488372093
+          }
+        }
+      },
+      "full40_refit_legacy_only": {
+        "TP": 2055,
+        "FP": 2229,
+        "FN": 2436,
+        "GT": 4491,
+        "images": 40,
+        "recall": 0.4575818303273213,
+        "precision": 0.4796918767507003,
+        "FP_per_image": 55.725,
+        "small_recall": 0.32639355271994624,
+        "macro_recall": 0.4539595539383229,
+        "macro_acne_recall": 0.4409197972533672,
+        "macro_F1": 0.46092295727104776,
+        "per_class": [
+          {
+            "label": "closed_comedo",
+            "TP": 256,
+            "FP": 367,
+            "FN": 520,
+            "GT": 776,
+            "recall": 0.32989690721649484,
+            "precision": 0.41091492776886035,
+            "F1": 0.365975696926376
+          },
+          {
+            "label": "open_comedo",
+            "TP": 193,
+            "FP": 118,
+            "FN": 318,
+            "GT": 511,
+            "recall": 0.3776908023483366,
+            "precision": 0.6205787781350482,
+            "F1": 0.46958637469586373
+          },
+          {
+            "label": "papule",
+            "TP": 460,
+            "FP": 492,
+            "FN": 439,
+            "GT": 899,
+            "recall": 0.5116796440489433,
+            "precision": 0.4831932773109244,
+            "F1": 0.4970286331712588
+          },
+          {
+            "label": "pustule",
+            "TP": 89,
+            "FP": 83,
+            "FN": 107,
+            "GT": 196,
+            "recall": 0.45408163265306123,
+            "precision": 0.5174418604651163,
+            "F1": 0.483695652173913
+          },
+          {
+            "label": "nodule",
+            "TP": 17,
+            "FP": 18,
+            "FN": 15,
+            "GT": 32,
+            "recall": 0.53125,
+            "precision": 0.4857142857142857,
+            "F1": 0.5074626865671642
+          },
+          {
+            "label": "melasma",
+            "TP": 418,
+            "FP": 386,
+            "FN": 296,
+            "GT": 714,
+            "recall": 0.5854341736694678,
+            "precision": 0.5199004975124378,
+            "F1": 0.5507246376811594
+          },
+          {
+            "label": "atrophic_scar",
+            "TP": 573,
+            "FP": 663,
+            "FN": 660,
+            "GT": 1233,
+            "recall": 0.46472019464720193,
+            "precision": 0.46359223300970875,
+            "F1": 0.4641555285540705
+          },
+          {
+            "label": "hypertrophic_scar",
+            "TP": 49,
+            "FP": 102,
+            "FN": 81,
+            "GT": 130,
+            "recall": 0.3769230769230769,
+            "precision": 0.32450331125827814,
+            "F1": 0.3487544483985765
+          }
+        ],
+        "per_size": {
+          "lt8px": {
+            "GT": 1489,
+            "TP": 486,
+            "recall": 0.32639355271994624
+          },
+          "8_16px": {
+            "GT": 2158,
+            "TP": 1147,
+            "recall": 0.5315106580166821
+          },
+          "16_32px": {
+            "GT": 734,
+            "TP": 386,
+            "recall": 0.5258855585831063
+          },
+          "ge32px": {
+            "GT": 110,
+            "TP": 36,
+            "recall": 0.32727272727272727
+          }
+        }
+      }
+    },
+    "prior_C2_control": {
+      "S0": {
+        "TP": 1965,
+        "FP": 2360,
+        "FN": 2526,
+        "GT": 4491,
+        "images": 40,
+        "recall": 0.43754175016700064,
+        "precision": 0.45433526011560693,
+        "FP_per_image": 59.0,
+        "small_recall": 0.30624580255204836,
+        "macro_recall": 0.43047465131231005,
+        "macro_acne_recall": 0.43511501296363964,
+        "macro_F1": 0.42655570553176936,
+        "per_class": [
+          {
+            "label": "closed_comedo",
+            "TP": 252,
+            "FP": 364,
+            "FN": 524,
+            "GT": 776,
+            "recall": 0.3247422680412371,
+            "precision": 0.4090909090909091,
+            "F1": 0.3620689655172414
+          },
+          {
+            "label": "open_comedo",
+            "TP": 181,
+            "FP": 149,
+            "FN": 330,
+            "GT": 511,
+            "recall": 0.3542074363992172,
+            "precision": 0.5484848484848485,
+            "F1": 0.4304399524375743
+          },
+          {
+            "label": "papule",
+            "TP": 478,
+            "FP": 567,
+            "FN": 421,
+            "GT": 899,
+            "recall": 0.5317018909899889,
+            "precision": 0.4574162679425837,
+            "F1": 0.49176954732510286
+          },
+          {
+            "label": "pustule",
+            "TP": 85,
+            "FP": 151,
+            "FN": 111,
+            "GT": 196,
+            "recall": 0.4336734693877551,
+            "precision": 0.3601694915254237,
+            "F1": 0.39351851851851855
+          },
+          {
+            "label": "nodule",
+            "TP": 17,
+            "FP": 18,
+            "FN": 15,
+            "GT": 32,
+            "recall": 0.53125,
+            "precision": 0.4857142857142857,
+            "F1": 0.5074626865671642
+          },
+          {
+            "label": "melasma",
+            "TP": 398,
+            "FP": 387,
+            "FN": 316,
+            "GT": 714,
+            "recall": 0.5574229691876751,
+            "precision": 0.5070063694267516,
+            "F1": 0.5310206804536357
+          },
+          {
+            "label": "atrophic_scar",
+            "TP": 516,
+            "FP": 595,
+            "FN": 717,
+            "GT": 1233,
+            "recall": 0.41849148418491483,
+            "precision": 0.46444644464446444,
+            "F1": 0.4402730375426621
+          },
+          {
+            "label": "hypertrophic_scar",
+            "TP": 38,
+            "FP": 129,
+            "FN": 92,
+            "GT": 130,
+            "recall": 0.2923076923076923,
+            "precision": 0.2275449101796407,
+            "F1": 0.2558922558922559
+          }
+        ],
+        "per_size": {
+          "lt8px": {
+            "GT": 1489,
+            "TP": 456,
+            "recall": 0.30624580255204836
+          },
+          "8_16px": {
+            "GT": 2158,
+            "TP": 1125,
+            "recall": 0.5213160333642262
+          },
+          "16_32px": {
+            "GT": 734,
+            "TP": 355,
+            "recall": 0.48365122615803813
+          },
+          "ge32px": {
+            "GT": 110,
+            "TP": 29,
+            "recall": 0.2636363636363636
+          }
+        }
+      },
+      "S3": {
+        "TP": 1805,
+        "FP": 2153,
+        "FN": 2320,
+        "GT": 4125,
+        "images": 38,
+        "recall": 0.43757575757575756,
+        "precision": 0.45603840323395656,
+        "FP_per_image": 56.6578947368421,
+        "small_recall": 0.3111913357400722,
+        "macro_recall": 0.4358845501816119,
+        "macro_acne_recall": 0.4483905587331828,
+        "macro_F1": 0.42718436678179106,
+        "per_class": [
+          {
+            "label": "closed_comedo",
+            "TP": 240,
+            "FP": 356,
+            "FN": 470,
+            "GT": 710,
+            "recall": 0.3380281690140845,
+            "precision": 0.40268456375838924,
+            "F1": 0.3675344563552833
+          },
+          {
+            "label": "open_comedo",
+            "TP": 174,
+            "FP": 137,
+            "FN": 320,
+            "GT": 494,
+            "recall": 0.3522267206477733,
+            "precision": 0.5594855305466238,
+            "F1": 0.4322981366459627
+          },
+          {
+            "label": "papule",
+            "TP": 449,
+            "FP": 526,
+            "FN": 392,
+            "GT": 841,
+            "recall": 0.5338882282996433,
+            "precision": 0.4605128205128205,
+            "F1": 0.4944933920704846
+          },
+          {
+            "label": "pustule",
+            "TP": 73,
+            "FP": 135,
+            "FN": 98,
+            "GT": 171,
+            "recall": 0.4269005847953216,
+            "precision": 0.35096153846153844,
+            "F1": 0.38522427440633245
+          },
+          {
+            "label": "nodule",
+            "TP": 13,
+            "FP": 15,
+            "FN": 9,
+            "GT": 22,
+            "recall": 0.5909090909090909,
+            "precision": 0.4642857142857143,
+            "F1": 0.52
+          },
+          {
+            "label": "melasma",
+            "TP": 396,
+            "FP": 383,
+            "FN": 315,
+            "GT": 711,
+            "recall": 0.5569620253164557,
+            "precision": 0.5083440308087291,
+            "F1": 0.5315436241610738
+          },
+          {
+            "label": "atrophic_scar",
+            "TP": 425,
+            "FP": 482,
+            "FN": 628,
+            "GT": 1053,
+            "recall": 0.4036087369420703,
+            "precision": 0.4685777287761852,
+            "F1": 0.4336734693877551
+          },
+          {
+            "label": "hypertrophic_scar",
+            "TP": 35,
+            "FP": 119,
+            "FN": 88,
+            "GT": 123,
+            "recall": 0.2845528455284553,
+            "precision": 0.22727272727272727,
+            "F1": 0.2527075812274368
+          }
+        ],
+        "per_size": {
+          "lt8px": {
+            "GT": 1385,
+            "TP": 431,
+            "recall": 0.3111913357400722
+          },
+          "8_16px": {
+            "GT": 1998,
+            "TP": 1050,
+            "recall": 0.5255255255255256
+          },
+          "16_32px": {
+            "GT": 656,
+            "TP": 303,
+            "recall": 0.46189024390243905
+          },
+          "ge32px": {
+            "GT": 86,
+            "TP": 21,
+            "recall": 0.2441860465116279
+          }
+        }
+      },
+      "full40_refit_legacy_only": {
+        "TP": 1973,
+        "FP": 2331,
+        "FN": 2518,
+        "GT": 4491,
+        "images": 40,
+        "recall": 0.43932309062569586,
+        "precision": 0.458410780669145,
+        "FP_per_image": 58.275,
+        "small_recall": 0.3109469442578912,
+        "macro_recall": 0.43307501395418047,
+        "macro_acne_recall": 0.4347388160991107,
+        "macro_F1": 0.4324556390484514,
+        "per_class": [
+          {
+            "label": "closed_comedo",
+            "TP": 273,
+            "FP": 416,
+            "FN": 503,
+            "GT": 776,
+            "recall": 0.35180412371134023,
+            "precision": 0.39622641509433965,
+            "F1": 0.3726962457337884
+          },
+          {
+            "label": "open_comedo",
+            "TP": 171,
+            "FP": 115,
+            "FN": 340,
+            "GT": 511,
+            "recall": 0.33463796477495106,
+            "precision": 0.5979020979020979,
+            "F1": 0.42910915934755334
+          },
+          {
+            "label": "papule",
+            "TP": 469,
+            "FP": 546,
+            "FN": 430,
+            "GT": 899,
+            "recall": 0.5216907675194661,
+            "precision": 0.46206896551724136,
+            "F1": 0.49007314524555906
+          },
+          {
+            "label": "pustule",
+            "TP": 79,
+            "FP": 125,
+            "FN": 117,
+            "GT": 196,
+            "recall": 0.4030612244897959,
+            "precision": 0.3872549019607843,
+            "F1": 0.395
+          },
+          {
+            "label": "nodule",
+            "TP": 18,
+            "FP": 18,
+            "FN": 14,
+            "GT": 32,
+            "recall": 0.5625,
+            "precision": 0.5,
+            "F1": 0.5294117647058824
+          },
+          {
+            "label": "melasma",
+            "TP": 398,
+            "FP": 346,
+            "FN": 316,
+            "GT": 714,
+            "recall": 0.5574229691876751,
+            "precision": 0.5349462365591398,
+            "F1": 0.5459533607681756
+          },
+          {
+            "label": "atrophic_scar",
+            "TP": 525,
+            "FP": 623,
+            "FN": 708,
+            "GT": 1233,
+            "recall": 0.4257907542579075,
+            "precision": 0.4573170731707317,
+            "F1": 0.4409911801763965
+          },
+          {
+            "label": "hypertrophic_scar",
+            "TP": 40,
+            "FP": 142,
+            "FN": 90,
+            "GT": 130,
+            "recall": 0.3076923076923077,
+            "precision": 0.21978021978021978,
+            "F1": 0.2564102564102564
+          }
+        ],
+        "per_size": {
+          "lt8px": {
+            "GT": 1489,
+            "TP": 463,
+            "recall": 0.3109469442578912
+          },
+          "8_16px": {
+            "GT": 2158,
+            "TP": 1126,
+            "recall": 0.5217794253938832
+          },
+          "16_32px": {
+            "GT": 734,
+            "TP": 354,
+            "recall": 0.4822888283378747
+          },
+          "ge32px": {
+            "GT": 110,
+            "TP": 30,
+            "recall": 0.2727272727272727
+          }
+        }
+      }
+    },
+    "prior_C2_historical": {
+      "S0": {
+        "TP": 1962,
+        "FP": 2306,
+        "FN": 2529,
+        "GT": 4491,
+        "images": 40,
+        "recall": 0.43687374749499,
+        "precision": 0.4597000937207123,
+        "FP_per_image": 57.65,
+        "small_recall": 0.3176628609805238,
+        "macro_recall": 0.4299475909160309,
+        "macro_acne_recall": 0.4440320194776162,
+        "macro_F1": 0.4301064032561107,
+        "per_class": [
+          {
+            "label": "closed_comedo",
+            "TP": 257,
+            "FP": 398,
+            "FN": 519,
+            "GT": 776,
+            "recall": 0.33118556701030927,
+            "precision": 0.39236641221374047,
+            "F1": 0.3591893780573026
+          },
+          {
+            "label": "open_comedo",
+            "TP": 205,
+            "FP": 200,
+            "FN": 306,
+            "GT": 511,
+            "recall": 0.40117416829745595,
+            "precision": 0.5061728395061729,
+            "F1": 0.44759825327510916
+          },
+          {
+            "label": "papule",
+            "TP": 493,
+            "FP": 576,
+            "FN": 406,
+            "GT": 899,
+            "recall": 0.5483870967741935,
+            "precision": 0.46117867165575305,
+            "F1": 0.5010162601626016
+          },
+          {
+            "label": "pustule",
+            "TP": 80,
+            "FP": 128,
+            "FN": 116,
+            "GT": 196,
+            "recall": 0.40816326530612246,
+            "precision": 0.38461538461538464,
+            "F1": 0.39603960396039606
+          },
+          {
+            "label": "nodule",
+            "TP": 17,
+            "FP": 18,
+            "FN": 15,
+            "GT": 32,
+            "recall": 0.53125,
+            "precision": 0.4857142857142857,
+            "F1": 0.5074626865671642
+          },
+          {
+            "label": "melasma",
+            "TP": 373,
+            "FP": 301,
+            "FN": 341,
+            "GT": 714,
+            "recall": 0.5224089635854342,
+            "precision": 0.5534124629080118,
+            "F1": 0.537463976945245
+          },
+          {
+            "label": "atrophic_scar",
+            "TP": 499,
+            "FP": 556,
+            "FN": 734,
+            "GT": 1233,
+            "recall": 0.4047039740470397,
+            "precision": 0.4729857819905213,
+            "F1": 0.4361888111888112
+          },
+          {
+            "label": "hypertrophic_scar",
+            "TP": 38,
+            "FP": 129,
+            "FN": 92,
+            "GT": 130,
+            "recall": 0.2923076923076923,
+            "precision": 0.2275449101796407,
+            "F1": 0.2558922558922559
+          }
+        ],
+        "per_size": {
+          "lt8px": {
+            "GT": 1489,
+            "TP": 473,
+            "recall": 0.3176628609805238
+          },
+          "8_16px": {
+            "GT": 2158,
+            "TP": 1115,
+            "recall": 0.5166821130676552
+          },
+          "16_32px": {
+            "GT": 734,
+            "TP": 345,
+            "recall": 0.47002724795640327
+          },
+          "ge32px": {
+            "GT": 110,
+            "TP": 29,
+            "recall": 0.2636363636363636
+          }
+        },
+        "six_primary": {
+          "TP": 1907,
+          "FP": 2159,
+          "FN": 2422,
+          "GT": 4329,
+          "images": 40,
+          "recall": 0.4405174405174405,
+          "precision": 0.4690113133300541,
+          "FP_per_image": 53.975,
+          "small_recall": 0.31717171717171716,
+          "macro_recall": 0.43600383917009244,
+          "macro_acne_recall": 0.42222752434702027,
+          "macro_F1": 0.4462493805982443,
+          "per_class": [
+            {
+              "label": "closed_comedo",
+              "TP": 257,
+              "FP": 398,
+              "FN": 519,
+              "GT": 776,
+              "recall": 0.33118556701030927,
+              "precision": 0.39236641221374047,
+              "F1": 0.3591893780573026
+            },
+            {
+              "label": "open_comedo",
+              "TP": 205,
+              "FP": 200,
+              "FN": 306,
+              "GT": 511,
+              "recall": 0.40117416829745595,
+              "precision": 0.5061728395061729,
+              "F1": 0.44759825327510916
+            },
+            {
+              "label": "papule",
+              "TP": 493,
+              "FP": 576,
+              "FN": 406,
+              "GT": 899,
+              "recall": 0.5483870967741935,
+              "precision": 0.46117867165575305,
+              "F1": 0.5010162601626016
+            },
+            {
+              "label": "pustule",
+              "TP": 80,
+              "FP": 128,
+              "FN": 116,
+              "GT": 196,
+              "recall": 0.40816326530612246,
+              "precision": 0.38461538461538464,
+              "F1": 0.39603960396039606
+            },
+            {
+              "label": "nodule",
+              "TP": 0,
+              "FP": 0,
+              "FN": 0,
+              "GT": 0,
+              "recall": null,
+              "precision": null,
+              "F1": null
+            },
+            {
+              "label": "melasma",
+              "TP": 373,
+              "FP": 301,
+              "FN": 341,
+              "GT": 714,
+              "recall": 0.5224089635854342,
+              "precision": 0.5534124629080118,
+              "F1": 0.537463976945245
+            },
+            {
+              "label": "atrophic_scar",
+              "TP": 499,
+              "FP": 556,
+              "FN": 734,
+              "GT": 1233,
+              "recall": 0.4047039740470397,
+              "precision": 0.4729857819905213,
+              "F1": 0.4361888111888112
+            },
+            {
+              "label": "hypertrophic_scar",
+              "TP": 0,
+              "FP": 0,
+              "FN": 0,
+              "GT": 0,
+              "recall": null,
+              "precision": null,
+              "F1": null
+            }
+          ],
+          "per_size": {
+            "lt8px": {
+              "GT": 1485,
+              "TP": 471,
+              "recall": 0.31717171717171716
+            },
+            "8_16px": {
+              "GT": 2108,
+              "TP": 1094,
+              "recall": 0.5189753320683111
+            },
+            "16_32px": {
+              "GT": 669,
+              "TP": 328,
+              "recall": 0.49028400597907323
+            },
+            "ge32px": {
+              "GT": 67,
+              "TP": 14,
+              "recall": 0.208955223880597
+            }
+          }
+        },
+        "B0_two_classes": {
+          "TP": 55,
+          "FP": 147,
+          "FN": 107,
+          "GT": 162,
+          "images": 40,
+          "recall": 0.3395061728395062,
+          "precision": 0.2722772277227723,
+          "FP_per_image": 3.675,
+          "small_recall": 0.5,
+          "macro_recall": 0.4117788461538462,
+          "macro_acne_recall": 0.53125,
+          "macro_F1": 0.3816774712297101,
+          "per_class": [
+            {
+              "label": "closed_comedo",
+              "TP": 0,
+              "FP": 0,
+              "FN": 0,
+              "GT": 0,
+              "recall": null,
+              "precision": null,
+              "F1": null
+            },
+            {
+              "label": "open_comedo",
+              "TP": 0,
+              "FP": 0,
+              "FN": 0,
+              "GT": 0,
+              "recall": null,
+              "precision": null,
+              "F1": null
+            },
+            {
+              "label": "papule",
+              "TP": 0,
+              "FP": 0,
+              "FN": 0,
+              "GT": 0,
+              "recall": null,
+              "precision": null,
+              "F1": null
+            },
+            {
+              "label": "pustule",
+              "TP": 0,
+              "FP": 0,
+              "FN": 0,
+              "GT": 0,
+              "recall": null,
+              "precision": null,
+              "F1": null
+            },
+            {
+              "label": "nodule",
+              "TP": 17,
+              "FP": 18,
+              "FN": 15,
+              "GT": 32,
+              "recall": 0.53125,
+              "precision": 0.4857142857142857,
+              "F1": 0.5074626865671642
+            },
+            {
+              "label": "melasma",
+              "TP": 0,
+              "FP": 0,
+              "FN": 0,
+              "GT": 0,
+              "recall": null,
+              "precision": null,
+              "F1": null
+            },
+            {
+              "label": "atrophic_scar",
+              "TP": 0,
+              "FP": 0,
+              "FN": 0,
+              "GT": 0,
+              "recall": null,
+              "precision": null,
+              "F1": null
+            },
+            {
+              "label": "hypertrophic_scar",
+              "TP": 38,
+              "FP": 129,
+              "FN": 92,
+              "GT": 130,
+              "recall": 0.2923076923076923,
+              "precision": 0.2275449101796407,
+              "F1": 0.2558922558922559
+            }
+          ],
+          "per_size": {
+            "lt8px": {
+              "GT": 4,
+              "TP": 2,
+              "recall": 0.5
+            },
+            "8_16px": {
+              "GT": 50,
+              "TP": 21,
+              "recall": 0.42
+            },
+            "16_32px": {
+              "GT": 65,
+              "TP": 17,
+              "recall": 0.26153846153846155
+            },
+            "ge32px": {
+              "GT": 43,
+              "TP": 15,
+              "recall": 0.3488372093023256
+            }
+          }
+        }
+      },
+      "S3": {
+        "TP": 1802,
+        "FP": 2099,
+        "FN": 2323,
+        "GT": 4125,
+        "images": 38,
+        "recall": 0.4368484848484849,
+        "precision": 0.46193283773391436,
+        "FP_per_image": 55.23684210526316,
+        "small_recall": 0.3234657039711191,
+        "macro_recall": 0.4349989626218465,
+        "macro_acne_recall": 0.4572348373375955,
+        "macro_F1": 0.4306843196247562,
+        "per_class": [
+          {
+            "label": "closed_comedo",
+            "TP": 245,
+            "FP": 390,
+            "FN": 465,
+            "GT": 710,
+            "recall": 0.34507042253521125,
+            "precision": 0.3858267716535433,
+            "F1": 0.3643122676579926
+          },
+          {
+            "label": "open_comedo",
+            "TP": 198,
+            "FP": 188,
+            "FN": 296,
+            "GT": 494,
+            "recall": 0.4008097165991903,
+            "precision": 0.5129533678756477,
+            "F1": 0.45
+          },
+          {
+            "label": "papule",
+            "TP": 464,
+            "FP": 535,
+            "FN": 377,
+            "GT": 841,
+            "recall": 0.5517241379310345,
+            "precision": 0.4644644644644645,
+            "F1": 0.5043478260869565
+          },
+          {
+            "label": "pustule",
+            "TP": 68,
+            "FP": 112,
+            "FN": 103,
+            "GT": 171,
+            "recall": 0.39766081871345027,
+            "precision": 0.37777777777777777,
+            "F1": 0.38746438746438744
+          },
+          {
+            "label": "nodule",
+            "TP": 13,
+            "FP": 15,
+            "FN": 9,
+            "GT": 22,
+            "recall": 0.5909090909090909,
+            "precision": 0.4642857142857143,
+            "F1": 0.52
+          },
+          {
+            "label": "melasma",
+            "TP": 371,
+            "FP": 297,
+            "FN": 340,
+            "GT": 711,
+            "recall": 0.5218002812939522,
+            "precision": 0.5553892215568862,
+            "F1": 0.5380710659898477
+          },
+          {
+            "label": "atrophic_scar",
+            "TP": 408,
+            "FP": 443,
+            "FN": 645,
+            "GT": 1053,
+            "recall": 0.38746438746438744,
+            "precision": 0.4794359576968273,
+            "F1": 0.42857142857142855
+          },
+          {
+            "label": "hypertrophic_scar",
+            "TP": 35,
+            "FP": 119,
+            "FN": 88,
+            "GT": 123,
+            "recall": 0.2845528455284553,
+            "precision": 0.22727272727272727,
+            "F1": 0.2527075812274368
+          }
+        ],
+        "per_size": {
+          "lt8px": {
+            "GT": 1385,
+            "TP": 448,
+            "recall": 0.3234657039711191
+          },
+          "8_16px": {
+            "GT": 1998,
+            "TP": 1040,
+            "recall": 0.5205205205205206
+          },
+          "16_32px": {
+            "GT": 656,
+            "TP": 293,
+            "recall": 0.44664634146341464
+          },
+          "ge32px": {
+            "GT": 86,
+            "TP": 21,
+            "recall": 0.2441860465116279
+          }
+        },
+        "six_primary": {
+          "TP": 1754,
+          "FP": 1965,
+          "FN": 2226,
+          "GT": 3980,
+          "images": 38,
+          "recall": 0.4407035175879397,
+          "precision": 0.47163215918257595,
+          "FP_per_image": 51.71052631578947,
+          "small_recall": 0.3229543808834178,
+          "macro_recall": 0.43408829408953764,
+          "macro_acne_recall": 0.4238162739447216,
+          "macro_F1": 0.44546116262843544,
+          "per_class": [
+            {
+              "label": "closed_comedo",
+              "TP": 245,
+              "FP": 390,
+              "FN": 465,
+              "GT": 710,
+              "recall": 0.34507042253521125,
+              "precision": 0.3858267716535433,
+              "F1": 0.3643122676579926
+            },
+            {
+              "label": "open_comedo",
+              "TP": 198,
+              "FP": 188,
+              "FN": 296,
+              "GT": 494,
+              "recall": 0.4008097165991903,
+              "precision": 0.5129533678756477,
+              "F1": 0.45
+            },
+            {
+              "label": "papule",
+              "TP": 464,
+              "FP": 535,
+              "FN": 377,
+              "GT": 841,
+              "recall": 0.5517241379310345,
+              "precision": 0.4644644644644645,
+              "F1": 0.5043478260869565
+            },
+            {
+              "label": "pustule",
+              "TP": 68,
+              "FP": 112,
+              "FN": 103,
+              "GT": 171,
+              "recall": 0.39766081871345027,
+              "precision": 0.37777777777777777,
+              "F1": 0.38746438746438744
+            },
+            {
+              "label": "nodule",
+              "TP": 0,
+              "FP": 0,
+              "FN": 0,
+              "GT": 0,
+              "recall": null,
+              "precision": null,
+              "F1": null
+            },
+            {
+              "label": "melasma",
+              "TP": 371,
+              "FP": 297,
+              "FN": 340,
+              "GT": 711,
+              "recall": 0.5218002812939522,
+              "precision": 0.5553892215568862,
+              "F1": 0.5380710659898477
+            },
+            {
+              "label": "atrophic_scar",
+              "TP": 408,
+              "FP": 443,
+              "FN": 645,
+              "GT": 1053,
+              "recall": 0.38746438746438744,
+              "precision": 0.4794359576968273,
+              "F1": 0.42857142857142855
+            },
+            {
+              "label": "hypertrophic_scar",
+              "TP": 0,
+              "FP": 0,
+              "FN": 0,
+              "GT": 0,
+              "recall": null,
+              "precision": null,
+              "F1": null
+            }
+          ],
+          "per_size": {
+            "lt8px": {
+              "GT": 1381,
+              "TP": 446,
+              "recall": 0.3229543808834178
+            },
+            "8_16px": {
+              "GT": 1950,
+              "TP": 1019,
+              "recall": 0.5225641025641026
+            },
+            "16_32px": {
+              "GT": 595,
+              "TP": 279,
+              "recall": 0.4689075630252101
+            },
+            "ge32px": {
+              "GT": 54,
+              "TP": 10,
+              "recall": 0.18518518518518517
+            }
+          }
+        },
+        "B0_two_classes": {
+          "TP": 48,
+          "FP": 134,
+          "FN": 97,
+          "GT": 145,
+          "images": 38,
+          "recall": 0.3310344827586207,
+          "precision": 0.26373626373626374,
+          "FP_per_image": 3.526315789473684,
+          "small_recall": 0.5,
+          "macro_recall": 0.4377309682187731,
+          "macro_acne_recall": 0.5909090909090909,
+          "macro_F1": 0.38635379061371844,
+          "per_class": [
+            {
+              "label": "closed_comedo",
+              "TP": 0,
+              "FP": 0,
+              "FN": 0,
+              "GT": 0,
+              "recall": null,
+              "precision": null,
+              "F1": null
+            },
+            {
+              "label": "open_comedo",
+              "TP": 0,
+              "FP": 0,
+              "FN": 0,
+              "GT": 0,
+              "recall": null,
+              "precision": null,
+              "F1": null
+            },
+            {
+              "label": "papule",
+              "TP": 0,
+              "FP": 0,
+              "FN": 0,
+              "GT": 0,
+              "recall": null,
+              "precision": null,
+              "F1": null
+            },
+            {
+              "label": "pustule",
+              "TP": 0,
+              "FP": 0,
+              "FN": 0,
+              "GT": 0,
+              "recall": null,
+              "precision": null,
+              "F1": null
+            },
+            {
+              "label": "nodule",
+              "TP": 13,
+              "FP": 15,
+              "FN": 9,
+              "GT": 22,
+              "recall": 0.5909090909090909,
+              "precision": 0.4642857142857143,
+              "F1": 0.52
+            },
+            {
+              "label": "melasma",
+              "TP": 0,
+              "FP": 0,
+              "FN": 0,
+              "GT": 0,
+              "recall": null,
+              "precision": null,
+              "F1": null
+            },
+            {
+              "label": "atrophic_scar",
+              "TP": 0,
+              "FP": 0,
+              "FN": 0,
+              "GT": 0,
+              "recall": null,
+              "precision": null,
+              "F1": null
+            },
+            {
+              "label": "hypertrophic_scar",
+              "TP": 35,
+              "FP": 119,
+              "FN": 88,
+              "GT": 123,
+              "recall": 0.2845528455284553,
+              "precision": 0.22727272727272727,
+              "F1": 0.2527075812274368
+            }
+          ],
+          "per_size": {
+            "lt8px": {
+              "GT": 4,
+              "TP": 2,
+              "recall": 0.5
+            },
+            "8_16px": {
+              "GT": 48,
+              "TP": 21,
+              "recall": 0.4375
+            },
+            "16_32px": {
+              "GT": 61,
+              "TP": 14,
+              "recall": 0.22950819672131148
+            },
+            "ge32px": {
+              "GT": 32,
+              "TP": 11,
+              "recall": 0.34375
+            }
+          }
+        }
+      }
+    },
+    "prior_NB2_control": {
+      "S0": {
+        "TP": 2008,
+        "FP": 2192,
+        "FN": 2483,
+        "GT": 4491,
+        "images": 40,
+        "recall": 0.4471164551324872,
+        "precision": 0.4780952380952381,
+        "FP_per_image": 54.8,
+        "small_recall": 0.3277367360644728,
+        "macro_recall": 0.42472340937404124,
+        "macro_acne_recall": 0.44279182379745485,
+        "macro_F1": 0.4407082213288946,
+        "per_class": [
+          {
+            "label": "closed_comedo",
+            "TP": 271,
+            "FP": 409,
+            "FN": 505,
+            "GT": 776,
+            "recall": 0.3492268041237113,
+            "precision": 0.3985294117647059,
+            "F1": 0.37225274725274726
+          },
+          {
+            "label": "open_comedo",
+            "TP": 197,
+            "FP": 129,
+            "FN": 314,
+            "GT": 511,
+            "recall": 0.38551859099804303,
+            "precision": 0.6042944785276073,
+            "F1": 0.47072879330943845
+          },
+          {
+            "label": "papule",
+            "TP": 444,
+            "FP": 462,
+            "FN": 455,
+            "GT": 899,
+            "recall": 0.4938820912124583,
+            "precision": 0.4900662251655629,
+            "F1": 0.4919667590027701
+          },
+          {
+            "label": "pustule",
+            "TP": 89,
+            "FP": 90,
+            "FN": 107,
+            "GT": 196,
+            "recall": 0.45408163265306123,
+            "precision": 0.4972067039106145,
+            "F1": 0.4746666666666667
+          },
+          {
+            "label": "nodule",
+            "TP": 17,
+            "FP": 18,
+            "FN": 15,
+            "GT": 32,
+            "recall": 0.53125,
+            "precision": 0.4857142857142857,
+            "F1": 0.5074626865671642
+          },
+          {
+            "label": "melasma",
+            "TP": 401,
+            "FP": 350,
+            "FN": 313,
+            "GT": 714,
+            "recall": 0.561624649859944,
+            "precision": 0.5339547270306259,
+            "F1": 0.5474402730375426
+          },
+          {
+            "label": "atrophic_scar",
+            "TP": 568,
+            "FP": 678,
+            "FN": 665,
+            "GT": 1233,
+            "recall": 0.4606650446066504,
+            "precision": 0.45585874799357945,
+            "F1": 0.4582492940701896
+          },
+          {
+            "label": "hypertrophic_scar",
+            "TP": 21,
+            "FP": 56,
+            "FN": 109,
+            "GT": 130,
+            "recall": 0.16153846153846155,
+            "precision": 0.2727272727272727,
+            "F1": 0.2028985507246377
+          }
+        ],
+        "per_size": {
+          "lt8px": {
+            "GT": 1489,
+            "TP": 488,
+            "recall": 0.3277367360644728
+          },
+          "8_16px": {
+            "GT": 2158,
+            "TP": 1117,
+            "recall": 0.5176088971269694
+          },
+          "16_32px": {
+            "GT": 734,
+            "TP": 371,
+            "recall": 0.5054495912806539
+          },
+          "ge32px": {
+            "GT": 110,
+            "TP": 32,
+            "recall": 0.2909090909090909
+          }
+        }
+      },
+      "S3": {
+        "TP": 1849,
+        "FP": 2011,
+        "FN": 2276,
+        "GT": 4125,
+        "images": 38,
+        "recall": 0.4482424242424242,
+        "precision": 0.4790155440414508,
+        "FP_per_image": 52.921052631578945,
+        "small_recall": 0.3328519855595668,
+        "macro_recall": 0.43169664250647954,
+        "macro_acne_recall": 0.4544934431218982,
+        "macro_F1": 0.4428145033277022,
+        "per_class": [
+          {
+            "label": "closed_comedo",
+            "TP": 259,
+            "FP": 395,
+            "FN": 451,
+            "GT": 710,
+            "recall": 0.3647887323943662,
+            "precision": 0.39602446483180426,
+            "F1": 0.37976539589442815
+          },
+          {
+            "label": "open_comedo",
+            "TP": 190,
+            "FP": 126,
+            "FN": 304,
+            "GT": 494,
+            "recall": 0.38461538461538464,
+            "precision": 0.6012658227848101,
+            "F1": 0.4691358024691358
+          },
+          {
+            "label": "papule",
+            "TP": 420,
+            "FP": 431,
+            "FN": 421,
+            "GT": 841,
+            "recall": 0.4994054696789536,
+            "precision": 0.4935370152761457,
+            "F1": 0.49645390070921985
+          },
+          {
+            "label": "pustule",
+            "TP": 74,
+            "FP": 74,
+            "FN": 97,
+            "GT": 171,
+            "recall": 0.4327485380116959,
+            "precision": 0.5,
+            "F1": 0.46394984326018807
+          },
+          {
+            "label": "nodule",
+            "TP": 13,
+            "FP": 15,
+            "FN": 9,
+            "GT": 22,
+            "recall": 0.5909090909090909,
+            "precision": 0.4642857142857143,
+            "F1": 0.52
+          },
+          {
+            "label": "melasma",
+            "TP": 399,
+            "FP": 341,
+            "FN": 312,
+            "GT": 711,
+            "recall": 0.5611814345991561,
+            "precision": 0.5391891891891892,
+            "F1": 0.5499655410062027
+          },
+          {
+            "label": "atrophic_scar",
+            "TP": 473,
+            "FP": 576,
+            "FN": 580,
+            "GT": 1053,
+            "recall": 0.4491927825261159,
+            "precision": 0.45090562440419446,
+            "F1": 0.45004757373929594
+          },
+          {
+            "label": "hypertrophic_scar",
+            "TP": 21,
+            "FP": 53,
+            "FN": 102,
+            "GT": 123,
+            "recall": 0.17073170731707318,
+            "precision": 0.28378378378378377,
+            "F1": 0.2131979695431472
+          }
+        ],
+        "per_size": {
+          "lt8px": {
+            "GT": 1385,
+            "TP": 461,
+            "recall": 0.3328519855595668
+          },
+          "8_16px": {
+            "GT": 1998,
+            "TP": 1038,
+            "recall": 0.5195195195195195
+          },
+          "16_32px": {
+            "GT": 656,
+            "TP": 325,
+            "recall": 0.4954268292682927
+          },
+          "ge32px": {
+            "GT": 86,
+            "TP": 25,
+            "recall": 0.29069767441860467
+          }
+        }
+      },
+      "full40_refit_legacy_only": {
+        "TP": 2046,
+        "FP": 2210,
+        "FN": 2445,
+        "GT": 4491,
+        "images": 40,
+        "recall": 0.45557782231128924,
+        "precision": 0.4807330827067669,
+        "FP_per_image": 55.25,
+        "small_recall": 0.3304231027535259,
+        "macro_recall": 0.43716644297748086,
+        "macro_acne_recall": 0.45558928125448156,
+        "macro_F1": 0.4487958791301583,
+        "per_class": [
+          {
+            "label": "closed_comedo",
+            "TP": 260,
+            "FP": 374,
+            "FN": 516,
+            "GT": 776,
+            "recall": 0.33505154639175255,
+            "precision": 0.41009463722397477,
+            "F1": 0.36879432624113473
+          },
+          {
+            "label": "open_comedo",
+            "TP": 196,
+            "FP": 123,
+            "FN": 315,
+            "GT": 511,
+            "recall": 0.3835616438356164,
+            "precision": 0.6144200626959248,
+            "F1": 0.472289156626506
+          },
+          {
+            "label": "papule",
+            "TP": 465,
+            "FP": 501,
+            "FN": 434,
+            "GT": 899,
+            "recall": 0.5172413793103449,
+            "precision": 0.4813664596273292,
+            "F1": 0.49865951742627346
+          },
+          {
+            "label": "pustule",
+            "TP": 94,
+            "FP": 94,
+            "FN": 102,
+            "GT": 196,
+            "recall": 0.47959183673469385,
+            "precision": 0.5,
+            "F1": 0.4895833333333333
+          },
+          {
+            "label": "nodule",
+            "TP": 18,
+            "FP": 18,
+            "FN": 14,
+            "GT": 32,
+            "recall": 0.5625,
+            "precision": 0.5,
+            "F1": 0.5294117647058824
+          },
+          {
+            "label": "melasma",
+            "TP": 418,
+            "FP": 386,
+            "FN": 296,
+            "GT": 714,
+            "recall": 0.5854341736694678,
+            "precision": 0.5199004975124378,
+            "F1": 0.5507246376811594
+          },
+          {
+            "label": "atrophic_scar",
+            "TP": 573,
+            "FP": 663,
+            "FN": 660,
+            "GT": 1233,
+            "recall": 0.46472019464720193,
+            "precision": 0.46359223300970875,
+            "F1": 0.4641555285540705
+          },
+          {
+            "label": "hypertrophic_scar",
+            "TP": 22,
+            "FP": 51,
+            "FN": 108,
+            "GT": 130,
+            "recall": 0.16923076923076924,
+            "precision": 0.3013698630136986,
+            "F1": 0.21674876847290642
+          }
+        ],
+        "per_size": {
+          "lt8px": {
+            "GT": 1489,
+            "TP": 492,
+            "recall": 0.3304231027535259
+          },
+          "8_16px": {
+            "GT": 2158,
+            "TP": 1149,
+            "recall": 0.5324374420759963
+          },
+          "16_32px": {
+            "GT": 734,
+            "TP": 371,
+            "recall": 0.5054495912806539
+          },
+          "ge32px": {
+            "GT": 110,
+            "TP": 34,
+            "recall": 0.3090909090909091
+          }
+        }
+      }
+    },
+    "prior_nodule_audit": {
+      "at": "2026-11-22T09:23:02.155613+07:00",
+      "NMS_B0_identity_sets_equal_all": true,
+      "operating_counts": {
+        "C2_control": {
+          "label": "nodule",
+          "TP": 17,
+          "FP": 18,
+          "FN": 15,
+          "GT": 32,
+          "recall": 0.53125,
+          "precision": 0.4857142857142857,
+          "F1": 0.5074626865671642
+        },
+        "NB2_control": {
+          "label": "nodule",
+          "TP": 17,
+          "FP": 18,
+          "FN": 15,
+          "GT": 32,
+          "recall": 0.53125,
+          "precision": 0.4857142857142857,
+          "F1": 0.5074626865671642
+        },
+        "C3": {
+          "label": "nodule",
+          "TP": 16,
+          "FP": 18,
+          "FN": 16,
+          "GT": 32,
+          "recall": 0.5,
+          "precision": 0.47058823529411764,
+          "F1": 0.48484848484848486
+        }
+      },
+      "GT_changes": {
+        "NB2_control": {
+          "gain": [],
+          "loss": [
+            1700037
+          ]
+        },
+        "C2_control": {
+          "gain": [],
+          "loss": [
+            1700037
+          ]
+        },
+        "C2_historical": {
+          "gain": [],
+          "loss": [
+            1700037
+          ]
+        }
+      }
+    },
+    "prior_papule_decomposition": "C3 round: relative to NB2_control,33 papule TP loss came from refit at unchanged prediction operating sets",
+    "source": "all prior outcomes disclosed,including known lost nodule; no annotation/image is a selector input or special target"
+  },
+  "raw_hashes": {
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/6.npz": "cd8499edf7c9e6f8d5908fdd92b2b94c88af2044597273b7b91e13a70879fe33",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/7.npz": "dfec9349649e12c83046ce7b30b8c0281e50418b34e556d409c696efd70b0fbb",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/8.npz": "49e4dda1545bf5f5f027e67393c33d485631a7a4f4bd61b4dbcdc9107a2bd31c",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/9.npz": "d01d9e89aff1142483229ad2dee373c6a850a90edcace841274ef81f18524a6c",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/10.npz": "8d3712bedadcfdcd997456969aee023b1ec2bbfbad92b8be792fc6ee98c119eb",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/82.npz": "1065e91b46506fd69910d1d4716530b43aeca2b12567f42b7841bd2333d2368d",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/83.npz": "feb48f0789fb5321f8e2e554481b87c14f75235c8b526cb9807a38217124abf6",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/84.npz": "3bf421b7313d5c1f421acc9a653dddc95f679ed8de37de2fdebbc76ac916aeac",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/85.npz": "c02cc0ce8fd4fda534adc55e48132bb588a94a24bc232d731f422cf17e8ad806",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/86.npz": "4971424eebb64f8ef452bb27d7e8ffaef034e314713e6c2fae963db21b48ddbf",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/92.npz": "2a63b6d782989b80549be507ba4852b5204790f970b209531766187a0ffd088a",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/93.npz": "d5b7befd1aef2aded9852385ece0e09ac8a2378bfb4c1494a4d8db0702e1afd5",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/94.npz": "9d959fce45d25a1b1b88c0277edde6ebc6ea821720b778d9610d63ee6833f03c",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/95.npz": "42b64190a7844cfa70e1818a58d5031c5405b49b8d6fd0b1983eefb868866917",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/96.npz": "d64c0f4d3d9b114f9df6fe87d6f522ebd2d6b7150d0ef8ecd00b93fb65cfb9c5",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/107.npz": "b6ad415c5ca889a757463beda844eb24d267d8e2de1bf96eb20e3fc98644dfc2",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/108.npz": "fda40efb4d5883332280d1c0f76fbd7bcd5b17031db759f8b6acabf9ad052f97",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/109.npz": "e9817c73c4cea853c552a2ffb0701e94f8f3266f89c51248bde94495b779d282",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/110.npz": "82fdd1180e7875761f1266398bb2f370d4917adabd1a57d766679db78089e1f1",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/111.npz": "5fa4ba85c47ecff112d9a8f14a628a587ce8b5fa727ccec90a4de1d6e3b85334",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/127.npz": "0c4f9f57613c9a52533ffeb32b499bfd4b306b6bbd446cf53d6c3fef268eca8c",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/128.npz": "91c0f2434c6435aaa2f992a06dad2b785d31aae6f8865817dfbe925ed7823671",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/129.npz": "70bac09e3ef8c290bd9c4e3ae552fb2dd493119a9a4a4954266f2f8ac03724ee",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/130.npz": "72929a0e0c6e2d14edc777786752055054b2d207935dcd5ea613151c1db127e4",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/131.npz": "974e53945003cc727c6dbe332928610e744e3e72e796c080b55a4bd88e5565fe",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/152.npz": "5f522dd2a07da61f041751a56f9b355d602a0f2fd3ad754b134895b75654763c",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/153.npz": "3045d3d869aaf71138218a60abe0725e28b94228d68ed9cef8834579f17faa65",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/154.npz": "4c3d33ed2585b604f0f35e7ec6c9f2badbe2fa078938f59e2d94eae4b3203d5e",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/155.npz": "4a5e0f0a6fe9a88ef8df89346f1565b0c638b096fa9f3aa4394e9f1b0fc43850",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/156.npz": "83f6a63c2ff5bd2251f0f1d7aa5292b66ee6865c3b6b338bfcdc0c45a95b4664",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/167.npz": "2a7ced530e0edf2d92158513c955e88cb84cbb026eaf2af6bc74b5b0e2e79f5b",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/168.npz": "50f1d8ffa539ad75602a89b0d421ee63288e468d6cfecaebe1339290f09a62c6",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/169.npz": "9072289af512d41fd3812da5f876c1e936895ed592ac5503cf14893bb2d373a4",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/170.npz": "f6f688b992d36b22cbfcb5dfb11a543f422ce79cafaa186e0b4ad1be4ace47ce",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/171.npz": "b51bfb4cc39e77e7143b057833b086ff10f7a9da151f38540071c42516423db7",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/182.npz": "2bc6922af25c48d71bd6705b1cb2c86120c0b441e65b9eb6c713e3dfff02574a",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/183.npz": "f24d96513da6291d5ad15b06c2ec03d02149d7b7fce9391e1eb5e9d962e0aa08",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/184.npz": "54db2346ab33a7cbbf745281c65ef8bba7445bc4663a4b00c08e1d14356fe2de",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/185.npz": "9cb9b8def687ea305b18ab049f90c63419451e61c9cd8c036ee5713005398e74",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/186.npz": "b9bed3f219a0b94d140722cebfd777a832a98f9ac5c94cdb45c00e540d47c6e5",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/6.npz": "b889038d6413d1744e87b49327d64e33b28ffd6c8afe2d4f50de1d3ca63b6ce9",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/7.npz": "ed82a63d514e3c853fa1c4e44a978d82033425cc904f6034a83a226f72ceb7b3",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/8.npz": "66e56d232cce056f45fbed22e786a709442b20d8cb4db46f8a459f4e68c49124",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/9.npz": "bed45166c56af9acdba919efc1c164af6b0387ac01fb80e710676058c98d78c3",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/10.npz": "d91ebfd8c9fd7f84752cb2e688cf27b1fc8cc11dbfded69a2eda2d467b0fed53",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/82.npz": "b69cb1fee1c2a7e330550477420c81f3708e6c2d4c1310538d4b3dcfc789f46a",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/83.npz": "32aa25d51d991c929ea2be6a8a8aab0d31c9fdb7b081d484ea78f88b26663ed2",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/84.npz": "940e4b98e0a1b51f5ae2afa1ef494f606924f8895ebd2faee9e4449949351c20",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/85.npz": "afba23d6fa590df173a1ebbb41c452e3f6147b4f267f44131bd076c191897312",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/86.npz": "09254f21d48e171dd62513e2e9116d15a138885c8cd66e1d7530a111553d84a2",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/92.npz": "144284bc6cb15a370875241b5e0fc9e73381936a04df306a1207e659e0fbdb46",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/93.npz": "062d39ffb67503b8689d6a7101764372d72806e5af19e58b3ee6a4bdf77aa5c7",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/94.npz": "b2a55589cc96fdc6b770017a70a743299f0c83eaadf676091d945ee7692c7b95",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/95.npz": "d4110c152b447d948c0dc490848007de6cad688b34ff84d095f49e47b0056dbc",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/96.npz": "9643a19249963209984c5b86f0034dfdd932e59130716e16aed62c06f9ab17a3",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/107.npz": "a92acb841d83bcf7f6da8ad2a7c559e357b17f641e78d94fd2ac0033edf03de8",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/108.npz": "fcc9fc4da40414da5910753692e916242d49ac0a1a97e64a30fc85a5cd1e7761",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/109.npz": "9a71d9eef0709a2a8d6b33bf99731ccd7851866f9c6c3d11ad441b06f65e1816",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/110.npz": "6a44091bd3f22a1c54fdcda55d6b73a0f3b9aab38d46be4b89f107d229277603",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/111.npz": "8f342e0b5a1b7ac5cff0c1107511ee177502721b687a695d5312f1c2b07d1d2a",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/127.npz": "c9ac4047a34e9668adc6751ef4f8ff5bc82f8aa7fb2e67b75d0fb9bddca88701",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/128.npz": "c15d66620b8dd894d0d491dfc8747386b0bc0be49c87b91a759802736bed0d56",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/129.npz": "f9c846773f54259cac673c1114f7630a998170f06b1a102f6409af7c33cfc89c",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/130.npz": "6ef54157dbcd21a8225cab8c8592cdf6853cd9f1dd54da31c1707b034e3e2869",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/131.npz": "19edb3e112cee5d6df08476a21665dfd4e6d4d390c3d7cfbfa2bd7ddea2ff3e0",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/152.npz": "6d94b8434ea5ac9334d445070894bb16f5ea41d346a16c5e5a8b1ad41b0f3b19",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/153.npz": "57357cc1e1c8cf1405a4ab344998a6876094b10e16e1166b7d7d8158a82c16c6",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/154.npz": "611393b4bf3a8ccfb5faefd59485721dcf6e19c4f747360709d53c330e2ce78c",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/155.npz": "3269b4cef374ea3027227901b24c2b8070522270688170ca2a1a18ecb35592ff",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/156.npz": "d7f7d85a2fc6f503c68badc90ff5442ae6a23781e3f130d5213ce12d48e8cb91",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/167.npz": "01c6a2e9537632f793f3787890afbce064d8cf4bb54c2c5f28be2e60381d9751",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/168.npz": "340971d2df147df99472ccfa7c78619f661a54faf5ac14f3a0ec56fda65a6d12",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/169.npz": "a6bf4390359972c917e5a8c055658b2379eeaaebb27446ac9506e7a51bc8c831",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/170.npz": "c0356ef368f43055dbaff6faf62dcb8003da0bdc75a877f0eaa34c2d5aea7ebf",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/171.npz": "11ba91b24f2d5b96180ea69133357767a65dd918805bd4a9cc646ab7f17cd118",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/182.npz": "f7a868e11f98429f2d52070a4b8a4401d99600dd7261bf0908b42bf2baf6d489",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/183.npz": "e823fa3bcd0d7f89dfb7903fbf10e55b188b6eac1b536600a2de6056fe8ce52f",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/184.npz": "5c92fd7ef553154b26b4defbbf7cdd26a3d3eacac42b6e7a30ce6262ac630a37",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/185.npz": "19575c434e6fff3152d663313e677e211b057a829bbce0cb87d9f050fc54c6e9",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/186.npz": "f5256dadf199132eafba0d4d66bdac5ef84f8c6af36ad0b444e6823c607e1794",
+    "runs/post_pilot_inference_audit_v1/P1/B0/6.npz": "b7352e18b4aec015bf68324f67f09755b17f05517da12d251683a0c7c07c4010",
+    "runs/post_pilot_inference_audit_v1/P1/B0/7.npz": "0fd04ecbc3a07bc5f245f1ea8afeb0f176a6834f67e695b61c65908ef7974547",
+    "runs/post_pilot_inference_audit_v1/P1/B0/8.npz": "74f92effe83582e2d4768bf832a7cd923dbba2dcdb8c26685b519bf072ae110f",
+    "runs/post_pilot_inference_audit_v1/P1/B0/9.npz": "43c044db49365dfe26247a6e959463eea887efc9c90aa5afa95a011d2b133b6a",
+    "runs/post_pilot_inference_audit_v1/P1/B0/10.npz": "826986390fb15c4d9e46efe765dc5a09d9056af79662190d6be47ab98a72d6dc",
+    "runs/post_pilot_inference_audit_v1/P1/B0/82.npz": "de3dffbc01db58fa8f559dc5f25047a0e6a10a2ffea83b9245a7b8a73577075f",
+    "runs/post_pilot_inference_audit_v1/P1/B0/83.npz": "63434bee143c857fb95c25d86fba20732a22daba531a22d5a12e0262e34fbced",
+    "runs/post_pilot_inference_audit_v1/P1/B0/84.npz": "9a9a5846d1d94c031143aff734444a00f65dcdd3a1f57dff1d1dc34454b69f00",
+    "runs/post_pilot_inference_audit_v1/P1/B0/85.npz": "298baf906702e35b4211858a3df899b349ae62d1a8d7711a9fb3af1cb846847b",
+    "runs/post_pilot_inference_audit_v1/P1/B0/86.npz": "27645bceed4c6e9eda53f479148fb22a20ba336e5530f379f00d992af03fddc9",
+    "runs/post_pilot_inference_audit_v1/P1/B0/92.npz": "0285a7287cd622fdf6aa4b507ba5a0f822e9c9ff7f87a5c02c227adfcf3aa4d3",
+    "runs/post_pilot_inference_audit_v1/P1/B0/93.npz": "2a6e3f419edca509df8ef8322dd9bfa4fedfb4dab13e7dc7108e6d435c3da1ef",
+    "runs/post_pilot_inference_audit_v1/P1/B0/94.npz": "99129f962e953ece62bfdf7e3c78747e01cd8662c6193ded1fe4f098b4fbb058",
+    "runs/post_pilot_inference_audit_v1/P1/B0/95.npz": "54fe674d473b65881c368b702ff2eb660e9287be7a0baad14b923dc19c494686",
+    "runs/post_pilot_inference_audit_v1/P1/B0/96.npz": "48e902e71e781909fd429b2166842cccf8a1d71ce55a13b6c870015225f84e1b",
+    "runs/post_pilot_inference_audit_v1/P1/B0/107.npz": "c7d3e178b99ea9b2db48e20e9f5b6a17c0ae93798484a51c7cc007ebdfcff710",
+    "runs/post_pilot_inference_audit_v1/P1/B0/108.npz": "74fbf8ec04928e4a73660b89a976a1c48edceec7f3f3a882a160a692aea5de91",
+    "runs/post_pilot_inference_audit_v1/P1/B0/109.npz": "816f08370a6b7aadb5b025592106519dd77af78bf3016516161933061786919f",
+    "runs/post_pilot_inference_audit_v1/P1/B0/110.npz": "53a0f19b2560012f068506cf91b00e978c2a1b1145d9007ee3bb1d342e363857",
+    "runs/post_pilot_inference_audit_v1/P1/B0/111.npz": "11cb3de7b1f7d8a4f0f49870e31896ce91600a6d3cd3aad7c0d87df6df02fe64",
+    "runs/post_pilot_inference_audit_v1/P1/B0/127.npz": "f6ec4ab572055f9a4e727370112fb50feadd4297ea61133bdfcd9240abef08e4",
+    "runs/post_pilot_inference_audit_v1/P1/B0/128.npz": "122a8e8a3e91a298475225d60aaed19e77e8152ee08bacf66c16e961bcbf0868",
+    "runs/post_pilot_inference_audit_v1/P1/B0/129.npz": "8b46b2fcfcf6d0a735cc9481b67a619d673900e10da29e464a0835f91cc4dfaa",
+    "runs/post_pilot_inference_audit_v1/P1/B0/130.npz": "c727d5b4e0a22c780910a417035ecd5d7c135d2266c0c9b5fa798fca450c7594",
+    "runs/post_pilot_inference_audit_v1/P1/B0/131.npz": "d1c2efb377cadc080d531fae78e93382bd1af9ce691430812bd1b2409fe92e36",
+    "runs/post_pilot_inference_audit_v1/P1/B0/152.npz": "673c558aafa15867a23a6e1647151b5af087988d2c4fc6652c5c440ee2b60102",
+    "runs/post_pilot_inference_audit_v1/P1/B0/153.npz": "0d9cbb181546d9acf73d73a08f8f83fa75c03d55c3404bd74f9e396fb6ff8e64",
+    "runs/post_pilot_inference_audit_v1/P1/B0/154.npz": "c3107f775009e8f0e6b8ab5de982d2cb9387014498c40430a97f99d3f8c3682a",
+    "runs/post_pilot_inference_audit_v1/P1/B0/155.npz": "7dcff74be0571cabf53e54d32c9b804d3553c6e11f9fc8dbeb90e67a5da124d6",
+    "runs/post_pilot_inference_audit_v1/P1/B0/156.npz": "7552df7b7064b91d0a4a30eeda8e8380961ce13c02c99b9b02fae864a4f3e0ff",
+    "runs/post_pilot_inference_audit_v1/P1/B0/167.npz": "9bc71a4880a6963e46c4d5dd2507df362331576d978ff5b762b8907c084d72d7",
+    "runs/post_pilot_inference_audit_v1/P1/B0/168.npz": "1f71b63aa8a8522c83786aa006d553d8aba4fe6b2531ba1ac5a36845ce711392",
+    "runs/post_pilot_inference_audit_v1/P1/B0/169.npz": "917746f5e3e6e7e5cefbba0d775a3e27517b8921d91a2a2a64089e9246a238bf",
+    "runs/post_pilot_inference_audit_v1/P1/B0/170.npz": "28b5e97fd10d807500ba4b031e6a6a2f021b3ae6bdd08439cb4be7eee2800503",
+    "runs/post_pilot_inference_audit_v1/P1/B0/171.npz": "1c93560f0e5f73b7214e961d3ca4188ef3d79307e1553554f1aabb85cfd7ad30",
+    "runs/post_pilot_inference_audit_v1/P1/B0/182.npz": "845537d85bf34d215cc9c8e8e9558fae2f47fe6212530b5bc85050f79cd025cc",
+    "runs/post_pilot_inference_audit_v1/P1/B0/183.npz": "7a889615139a5a6d5c961b38f3bfe549e01e8890655211cdc7aa4a2b1085ecc6",
+    "runs/post_pilot_inference_audit_v1/P1/B0/184.npz": "6affdad202b6424332ef0f5bd65205d110fb9f6f611c7226a3794d9af14133ac",
+    "runs/post_pilot_inference_audit_v1/P1/B0/185.npz": "c93df1bc0ea3605e855f76330791e1b92c00ee8ba17add3ae8024af6c2871b29",
+    "runs/post_pilot_inference_audit_v1/P1/B0/186.npz": "7226deb357a51f0d221470f1ca7a19d7152fc1b7586215dc967c6f53c839a62d"
+  },
+  "checkpoints_metadata_only": {
+    "NB2": {
+      "path": "runs\\nb2_rfdetr_context_v1\\continuation_01\\train\\final_EMA.pt",
+      "sha256": "4663ffab4c4a00e63049707071a926d1d929d1a56f2c0996892082a96e8a07c6",
+      "provenance": "completed EMA60 seed2026 metadata only; checkpoint not opened"
+    },
+    "B0": {
+      "path": "E:\\Project\\BinSpa_AI\\models\\candidates\\skin_multicondition_v1_rr1\\detector.pt",
+      "sha256": "fcf6a55130ff32db9ec92594f87f5eba4e6ced9725d7619e9b749add7c00709d",
+      "payload": "ema (served)"
+    },
+    "FT2_control_only": {
+      "path": "E:\\Project\\BinSpa_AI\\runs\\ft2_shifted_context_v1\\train\\final_EMA.pt",
+      "sha256": "df948cb79da68143f69f891e8495d3e997cdb19a6704dc79a502025efc36af76",
+      "note": "EMA after epoch 60 only; final_live/epoch checkpoints never used"
+    }
+  },
+  "no_train_inference_checkpoint_load": true,
+  "GPU_seconds": 0,
+  "selector": {
+    "common": "same raw P0 full+1920 overlap25%,native decoder/floor.001/remap/clip,class-aware NMS.70,proposal identity(source,raw_index),historical NMS ties",
+    "S0": "unmodified global cap2000 then stable top500",
+    "S1": "FULL after-NMS proposals,bypass globalcap2000:initial B0quota=ceil(500*B0classes/8),primary remainder;unused capacity moves to other source;select by unmodified score",
+    "quotas": {
+      "C3": {
+        "B0": 63,
+        "NB2": 437
+      },
+      "C2": {
+        "B0": 125,
+        "FT2": 375
+      }
+    },
+    "ties": "stable descending score preserving historical NMS order,including within each source and redistribution",
+    "output": "<=500 unique identities; final order same stable globalscore/NMS order; never operating threshold before selection",
+    "no_GT_input": true,
+    "no_rescaling": true,
+    "no_quota_sweep": true
+  },
+  "thresholds": {
+    "fixed_class4": "C2 historical threshold of current fold,for both systems/all4policies",
+    "free_classes": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      7
+    ],
+    "T0": "unmodified validated nb2 evaluate_01.search,provenance OUT bound to this round only",
+    "T1": "same J/base objective and grids/initials/budget/ties; add fit-only hard constraints; combined feasibility retains original base constraints AND added constraints",
+    "reference": "C2 historical S0-selector predictions evaluated ONLY on current35 fit IDs with the threshold vector from THIS fold,not each fit image own held-fold threshold",
+    "added_constraints": {
+      "recall_nodule": ">=reference",
+      "recall_hypertrophic": ">=reference",
+      "other_class_recall": ">=reference-.02",
+      "total_precision": ">=reference",
+      "FP_per_image": "<=reference"
+    },
+    "feasible_rank": "combined feasibility first,least sum(normalized original+added violations),then unchanged J,macro recall,tiny recall,lowerFP/image,lower canonical thresholds",
+    "normalization": {
+      "recall": 0.01,
+      "precision": 0.01,
+      "FP": "max(1,.05*referenceFP/image)"
+    },
+    "epsilon": 1e-12,
+    "no_feasible": "NO_FEASIBLE_POINT_FOUND_WITH_LOCKED_SEARCH;least-violation point is descriptive only;no nonexistence claim from heuristic",
+    "no_GT": "class recall constraint omitted with explicit unsupported status;free threshold grid .25 per historical rule;fixed nodule stays fixed;total fitGT0 is technical failure",
+    "no_predictions": "legacy precision0,recall0 for supported class;total precision0 andFP0;reference no-prediction targets use same definitions",
+    "grid": "same T0 fit-score65quantiles +.001/1/F1/starts,max70/class;nodule singleton;T1 reads exact T0 grids and6initial vectors,never its optimum as extra start",
+    "budget": "6starts x6rounds,canonical8coordinates,max21000 evaluations/fit;no expansion after held",
+    "full40": "one full fit per system/policy solely for unchanged4-part legacy gate;never enters primary decision"
+  },
+  "folds": {
+    "path": "reports/skin_multicondition_v3_1/fold_manifest.json",
+    "sha256": "2accc5af4fa2aa2d4615611f3e47af83c56305a37f31ba56f294959d652bb7a9",
+    "fit": 35,
+    "held": 5,
+    "count": 8
+  },
+  "scopes": {
+    "VAL40": "primary merged-held40",
+    "VAL38": "remove155/86 from held,no refit,not independent"
+  },
+  "AP": "pre-threshold selected<=500 outputs;same selector must give identical AP underT0/T1;S0 control AP reused only after exact reproduction",
+  "decision": {
+    "main_policy_fixed": "S1T1,never replaced by best auxiliary cell",
+    "epsilon": 1e-12,
+    "confirmation": {
+      "references": [
+        "C2_S1T1",
+        "C2_historical"
+      ],
+      "recall_delta_min": 0.01,
+      "tiny_delta_min": 0.02,
+      "precision_delta_min": 0,
+      "FP_per_image_delta_max": 0,
+      "AP50_95_delta_min": 0,
+      "protected": [
+        4,
+        7
+      ],
+      "protected_TP_delta_min": 0,
+      "protected_precision_delta_min": -0.02,
+      "other_per_class_recall_delta_min": -0.02,
+      "VAL38_recall_tiny": "bothstrictlypositive",
+      "require_all8_fit_folds_feasible_for": "bothC3S1T1 andC2S1T1;no missing/undefined required metric"
+    },
+    "partial_gain": "if main not promising:main noduleTP orpapuleTP increases vsC3historical,OR (overall recall ortiny improves with totalprecision notlower andFP/image nothigher).Pure classFP redistribution/precision/AP-only gain does not qualify.",
+    "matrix": [
+      [
+        "INSUFFICIENT_CACHE",
+        "required raw absent"
+      ],
+      [
+        "TECHNICAL_FAILURE",
+        "integrity/reproduction/algorithm/numerical failure"
+      ],
+      [
+        "PROMISING_FOR_CONFIRMATION",
+        "main meets ALL goals against bothrefs and all8folds feasible for bothmain systems"
+      ],
+      [
+        "INFERENCE_GAIN_BUT_SYSTEM_TRADEOFF",
+        "not promising and predeclared partial main target gain;infeasible folds remain descriptive/not a passing configuration"
+      ],
+      [
+        "NO_USEFUL_GAIN",
+        "valid remaining cases"
+      ]
+    ],
+    "auxiliary": "report each cell against corresponding C2 and C2historical,exploratory only;never promote over main"
+  },
+  "analysis": {
+    "nodule": "allB0 source boxes before/afterselector,per-image TP/FP andGT identity changes,no special annotation target",
+    "papule": "2x2 separate selector/threshold effects andFP cost;compare C2 and prior NB2_control;do not attribute whole model gap to threshold",
+    "tiny": "unchanged size_bin lt8px,GT gains/losses by class,no new crop/resolution/bin",
+    "interaction": "joint-minus-two main effects,not assumed independent",
+    "bounds": "scorefloor.001 threshold-prefix TP bound at fullNMS and each selector for papule/tiny;fixed nodule count below fitanchor flagged immutable for that selector.Only fixed-policy/matcher bounds,no architecture impossibility claim;no extra operating candidates"
+  },
+  "legacy": "unchanged gate function and B0deployed/full-refit/held-refit anchors,reported separately",
+  "latency": "GPU0,fullsystem NOT_MEASURED;CPU selection timings only;oldNB2system2.31s not a new measurement",
+  "budget": {
+    "CPU_wall_seconds": 7200,
+    "CPU_process_seconds": 7200,
+    "artifact_bytes": 1073741824,
+    "GPU_seconds": 0
+  },
+  "preserve_old_C3_conclusion": true,
+  "no_routing_or_model_change": true,
+  "no_test45": true,
+  "no_serving_deploy_commit_push": true,
+  "no_delete": true
+}

@@ -1,0 +1,31 @@
+{
+  "at": "2026-11-12T15:20:46.339153+07:00",
+  "weights": "E:\\Project\\BinSpa_AI\\runs\\skin_multicondition_v1\\skin_multicondition_v1_yolo26s_A_s44_full_20261111_01\\weights\\best.pt",
+  "weights_sha256": "1f6bd7e5a6d03b8775a6ac0a734ad2809a4c07971e62c6e2a15267b14c496b4f",
+  "data": "E:\\Project\\BinSpa_AI\\datasets\\skin_multicondition_v1\\recall_recovery_v1\\data.yaml",
+  "pool_manifest_sha256": "0772e1523b987b976dc56f9ae27cb233af3c6fbaa78a75b9a48e64ab7674a9ba",
+  "validation_profile": {
+    "imgsz": 1280,
+    "tile": 1920,
+    "cap": 2000
+  },
+  "checkpoint_metric": "common AP500 on frozen full+tile deployment profile, validation only",
+  "recipes": {
+    "A": 0.0001,
+    "B": 5e-05
+  },
+  "epochs": 30,
+  "patience": 8,
+  "pilot_epochs": 2,
+  "max_pilots": 2,
+  "max_search_runs": 2,
+  "max_confirmation_runs": 2,
+  "micro_batch": 2,
+  "effective_batch": 8,
+  "AMP": true,
+  "weight_decay": 0.0005,
+  "samples_per_epoch": 380,
+  "seed42_protocol": "190 full images + 190 parent-first sampled tiles per epoch",
+  "tile_augmentation": "recipe A except scale/translate=0; no mosaic/mixup/copy-paste",
+  "evaluation_rules": "RR protocol 27.4; no extra search after seeds43/44"
+}

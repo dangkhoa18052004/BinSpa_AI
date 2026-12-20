@@ -6,7 +6,7 @@
 
 **RF-DETR Small (NB2) + YOLO26s (B0) · Toàn ảnh và crop ngữ cảnh · C3 S1T1**
 
-[Số liệu tổng hợp](reports/publication/metrics.json) · [Phạm vi công bố](reports/publication/README.md)
+[Số liệu tổng hợp](reports/publication/metrics.json) · [Phạm vi công bố](reports/publication/README.md) · [Cài đặt và chạy](#cài-đặt-và-chạy) · [Hình ảnh và sơ đồ](#hình-ảnh-sơ-đồ-và-bảng-biểu)
 
 </div>
 
@@ -132,10 +132,99 @@ Validation đã được dùng qua nhiều vòng phát triển. Các nhóm ảnh
 
 45.600 lượt input là các lượt lấy mẫu/augmentation từ 190 ảnh train, không phải 45.600 ảnh độc lập. Kết quả mới nhất được báo cáo ở đây là một seed đã đánh giá đầy đủ; chưa công bố độ ổn định ba seed của NB2.
 
+## Hình ảnh, sơ đồ và bảng biểu
+
+Mọi hình dùng trong báo cáo đều nằm trong repository, chỉ gồm sơ đồ, biểu đồ và bảng số liệu tổng hợp (không có ảnh khuôn mặt).
+
+| Thư mục | Nội dung |
+|---|---|
+| [`docs/hinh_bao_cao/`](docs/hinh_bao_cao) | Hình và bảng chèn trong báo cáo Word: `hinh01`–`hinh08` (pipeline, chia tập, phân bố dữ liệu, quy trình, chuỗi huấn luyện, kết quả seed), `bang01`–`bang02` (kết quả detector/classifier) |
+| [`docs/figures/`](docs/figures) | Biểu đồ benchmark detector GĐ1: precision/recall/mAP, thời gian suy luận, kích thước model, đường cong PR/F1, thống kê dữ liệu |
+| [`docs/figures/research/`](docs/figures/research) | Ma trận nhầm lẫn từng model, so sánh GĐ1/GĐ2, chẩn đoán độ tin cậy; bản gộp [PDF](docs/figures/research/confusion_matrices/all_models_confusion_matrices.pdf) |
+| [`reports/publication/`](reports/publication) | Số liệu JSON, manifest có hash SHA-256 cho mọi hình đã công bố, model card |
+
+<p align="center">
+  <img src="docs/hinh_bao_cao/hinh05_quy_trinh_tong_the.png" width="720" alt="Quy trình tổng thể từ dữ liệu thô đến pipeline được chọn"><br>
+  <em>Quy trình tổng thể: dữ liệu → huấn luyện → đánh giá → chọn pipeline.</em>
+</p>
+
+<p align="center">
+  <img src="docs/hinh_bao_cao/hinh01_pipeline_suy_luan.png" width="720" alt="Pipeline suy luận của app"><br>
+  <em>Pipeline suy luận của dịch vụ đang phục vụ (detector → crop → classifier → ngưỡng hiển thị theo tầng).</em>
+</p>
+
+## Cấu trúc repository
+
+```text
+BinSpa_AI/
+├── api/                       # Dịch vụ HTTP cục bộ (Flask) và trang thử demo.html
+│   └── candidates/            # Demo nghiên cứu: C3 S1T1, skin_multicondition, cổng Skinive/Perfect (tắt mặc định)
+├── scripts/
+│   ├── phase1/ phase2/        # GĐ1 detector mụn, GĐ2 classifier loại mụn, pipeline theo tầng
+│   ├── data_v2/ train_v2/ evaluation_v2/   # selfie_v1: dữ liệu, huấn luyện, evaluator thống nhất
+│   ├── bench_v1/              # Benchmark 3 detector × 2 classifier
+│   ├── nb2_rfdetr_context_v1/ c3_*/        # RF-DETR NB2 và các vòng C3 (kết quả mới nhất)
+│   └── check_publication.py   # Kiểm tra allowlist, secret, đường dẫn cá nhân trước khi push
+├── configs/                   # YAML/JSON cấu hình và protocol đã khóa của từng thí nghiệm
+├── tests/                     # unittest (Python) và test frontend (.cjs)
+├── docs/hinh_bao_cao/         # Hình/bảng của báo cáo
+├── docs/figures/              # Biểu đồ và ma trận nhầm lẫn tổng hợp
+├── reports/publication/       # Số liệu công khai, manifest hash, model card
+└── requirements-phase1*.txt   # Phụ thuộc Python và bản lock
+```
+
+Không đưa lên GitHub: ảnh và nhãn gốc (`datasets/`, `raw/`), checkpoint (`models/`, `weights/`), báo cáo theo từng ảnh, môi trường ảo và mọi file `.env*` chứa khóa thật.
+
+## Cài đặt và chạy
+
+**Yêu cầu:** Windows 10/11 hoặc Linux, Python 3.12, GPU NVIDIA (CUDA 12.8) cho huấn luyện; suy luận demo chạy được trên CPU nhưng chậm.
+
+```powershell
+git clone https://github.com/dangkhoa18052004/BinSpa_AI.git
+cd BinSpa_AI
+python -m venv venv
+.\venv\Scripts\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+.\venv\Scripts\python.exe -m pip install -r requirements-phase1.txt
+.\venv\Scripts\python.exe -m pip check
+```
+
+Thiết bị không có GPU dùng `--index-url https://download.pytorch.org/whl/cpu`. [File lock](requirements-phase1-lock.txt) ghi phiên bản đã cài khi thực nghiệm.
+
+**Kiểm thử (không cần dữ liệu hay checkpoint):**
+
+```powershell
+.\venv\Scripts\python.exe -m unittest discover -s tests
+```
+
+**Chạy dịch vụ phân tích ảnh và trang demo** (cần thư mục `models/` với checkpoint và metadata tương ứng, không kèm trong repo):
+
+```powershell
+.\venv\Scripts\python.exe api\server.py --port 8008
+# Mở http://127.0.0.1:8008/       trang thử: chọn/chụp ảnh, xem box và loại mụn
+# GET  /health                     trạng thái model
+# POST /analyze                    multipart, trường "image" (JPEG/PNG/WebP, tối đa 15 MB)
+```
+
+Mặc định server chỉ nghe trên `127.0.0.1`, không lưu ảnh xuống đĩa và xử lý tuần tự một yêu cầu. Đặt biến môi trường `BINSPA_AI_KEY` để bắt buộc header `X-API-Key` cho `/health` và `/analyze`.
+
+**Demo nghiên cứu C3 S1T1** (RF-DETR cần môi trường riêng: PyTorch 2.11 + `rfdetr` 1.12): xem [api/candidates/c3_s1t1_local_demo_v1/README.md](api/candidates/c3_s1t1_local_demo_v1/README.md).
+
+**Huấn luyện và đánh giá lại** cần quyền truy cập các bộ dữ liệu gốc; hướng dẫn GĐ1 ở [scripts/phase1/README.md](scripts/phase1/README.md). Mỗi thư mục `scripts/<thí nghiệm>/` đi cùng `configs/<thí nghiệm>/` chứa protocol đã khóa.
+
+## Khóa API và thông tin bí mật
+
+Repository không chứa mật khẩu, API key hay token. Các tích hợp ngoài (Skinive, Perfect Corp) đều **tắt mặc định** và đọc khóa từ file `.env.*` ở gốc repo, đã bị `.gitignore` chặn. Muốn bật, sao chép mẫu rỗng rồi tự điền khóa của mình:
+
+```powershell
+Copy-Item api\candidates\c3_skinive_demo_v1\.env.example .env.c3_skinive_demo_v1
+```
+
+Trước khi commit/push, chạy `.\venv\Scripts\python.exe scripts\check_publication.py`: script kiểm tra allowlist file công khai, mẫu token/khóa, URL chứa mật khẩu, đường dẫn máy cá nhân, link Markdown hỏng và hash các hình đã công bố.
+
 ## Phạm vi repository
 
 README tập trung vào luồng nhận diện tám lớp và kết quả mới nhất đã hoàn tất. [Số liệu công khai](reports/publication/metrics.json) chỉ chứa thống kê tổng hợp; không có ảnh khuôn mặt, nhãn/dự đoán theo ảnh, tọa độ tổn thương, checkpoint hoặc đường dẫn máy cá nhân.
 
-Mã và artifact đầy đủ của vòng nghiên cứu NB2/C3 đang được quản lý trong workspace thực nghiệm; bản công khai hiện chưa đóng gói toàn bộ pipeline mới để tái lập bằng một lệnh. Việc cập nhật tài liệu này không chuyển model phục vụ hoặc phát hành bundle C3. Các báo cáo/mã của những vòng trước được giữ làm lịch sử trong repository.
+Mã nguồn và cấu hình của các vòng nghiên cứu NB2/C3 nằm trong `scripts/` và `configs/`; dữ liệu, checkpoint và manifest theo từng ảnh được lưu riêng nên chưa tái lập được toàn bộ pipeline bằng một lệnh. Việc cập nhật tài liệu này không chuyển model phục vụ hoặc phát hành bundle C3. Các báo cáo/mã của những vòng trước được giữ làm lịch sử trong repository.
 
 BinSpa AI là nguyên mẫu nghiên cứu hỗ trợ nhận diện hình ảnh. Cần đánh giá độc lập trước khi tuyên bố chất lượng trên selfie thực tế hoặc sử dụng kết quả cho quyết định chuyên môn.

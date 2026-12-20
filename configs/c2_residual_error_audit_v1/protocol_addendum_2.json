@@ -1,0 +1,14 @@
+{
+  "version": "c2_residual_error_audit_v1",
+  "addendum": 2,
+  "written_at": "2026-11-19, AFTER the primary FN distribution was computed (disclosed), BEFORE the control below was computed",
+  "reason": "a-type hits (same class, IoU>=.5, below threshold) dominate the FN taxonomy, and 63% of them score < 0.25 x threshold. With ~10-20k routed raw proposals per image a low-score IoU>=.5 hit can occur by chance. Without a chance baseline the a-category cannot be interpreted as model signal. The taxonomy, priority order and primary labels of protocol.json are NOT changed; this adds an interpretation control only.",
+  "placebo_control": {
+    "unit": "every C2_2026 FN GT (and, for reference, every C2_2026 TP GT)",
+    "placebo_boxes": "same class and same w/h as the GT, translated by d in the 4 directions (+x, -x, +y, -y) for d in (4, 6, 8) x max(w, h, 10 px), tried in that fixed order; a placebo is valid if it lies fully inside the image and has IoU < 0.1 with every GT of any class in the image; take the first 2 valid placebos per GT (fewer if not available)",
+    "measured": "for GT and placebo alike, against the C2_2026 routed raw proposals of the same image: highest score among same-class boxes with IoU >= .5 divided by the fold threshold (ratio; 0 if none); stage reached (raw/top500/above threshold)",
+    "report": "fraction of GT vs placebo with ratio in bands >=1, [0.75,1), [0.5,0.75), [0.25,0.5), (0,0.25), none; by tiny/non-tiny and class; excess over placebo = evidence of location-specific model signal",
+    "interpretation_rule (fixed now)": "an a-type band is called 'not distinguishable from chance' when the placebo rate in that band is >= 0.5 x the FN-GT rate in the same band; otherwise 'location-specific signal'",
+    "caveat": "placebo regions can contain unlabelled lesions (label completeness not verified), which would inflate the placebo rate; this makes the control conservative toward calling hits chance"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "name": "c2_b0_context_ab_v1",
+  "status": "DESIGN_LOCKED_NOT_RUN",
+  "written_at": "2026-11-21",
+  "written_in_round": "c2_post_lineage_development_v1 (no training, no GPU)",
+  "label_statement": "Nghiên cứu theo nhãn hiện tại; chưa loại trừ bất định về quy ước và độ đầy đủ của nhãn.",
+  "question": "Với cùng công thức tiếp tục học dựa trên quá trình tạo B0 (recipe RR-B), thay pool context của B0 bằng pool có thêm 464 cửa sổ dịch (tăng coverage nguyên vẹn nodule/hypertrophic) có cải thiện nodule/hypertrophic theo nhãn hiện tại và giữ lợi thế B0/C2 không?",
+  "what_is_new": "Only arm B (coverage-raising pool under B0's own low-LR 1:1 RR recipe) is new. Arm A is a concurrent control that approximately repeats V4 R0 (B0 init + RR recipe + B0 pool, 1425 steps) with B0's original Ultralytics trainer; it is not a hypothesis.",
+  "init": {
+    "checkpoint": "models/candidates/skin_multicondition_v1_rr1/detector.pt",
+    "sha256": "fcf6a55130ff32db9ec92594f87f5eba4e6ced9725d7619e9b749add7c00709d",
+    "payload": "ema weights (model key is None in the file)",
+    "state": "fresh AdamW, fresh Ultralytics ModelEMA (updates 0, decay 0.9999, tau 2000), fresh GradScaler, fresh sampler generator; B0 optimizer moments in the file are NOT loaded",
+    "naming": "fine-tune continuation from B0 final weights; NOT a resume (live weights and sampler RNG of the B0 run are not stored; optimizer state stored fp16)"
+  },
+  "recipe_common": {
+    "trainer": "scripts/skin_multicondition_v1/train_recovery.py classes (RecoveryTrainer, ParentSampler, TileAwareDataset) reused unchanged except: pool manifest path parameter, init weights, per-epoch validation disabled, patience disabled",
+    "optimizer": "AdamW lr0 5e-5, lrf 0.01 linear over 30 epochs, momentum/beta1 0.9, weight_decay 5e-4, warmup 0",
+    "batch": "micro 2, nbs 8 (accumulate 4), effective 8",
+    "epochs": 30,
+    "samples_per_epoch": "190 full + 190 tile draws (parent uniform over tile parents, tile uniform within parent)",
+    "inputs_total": {"full": 5700, "context": 5700},
+    "optimizer_steps_expected": 1425,
+    "imgsz": "1280 square letterbox (rect false)",
+    "augmentation": "full: hsv_h .015 hsv_s .3 hsv_v .2 translate .05 scale .2 fliplr .5, mosaic/mixup/copy_paste 0; tiles: same with translate=scale=0 (auto_augment/erasing are classification-only in Ultralytics 8.4.173)",
+    "loss": "Ultralytics native E2ELoss, box 7.5 cls 0.5 dfl 1.5, no class weighting",
+    "labels": "all 8 classes in every view; boundary policy unchanged (window rejected if any GT visible fraction in (0,0.5)); nevus/other never targets",
+    "AMP": true,
+    "seeds": [42, 43, 44],
+    "seed_policy": "paired: arm A and arm B use the same seed list; all 6 runs reported; no seed selection",
+    "checkpoint_scored": "EMA at end of epoch 30 (last.pt ema) only; epochs 10/20 saved for technical audit, never scored",
+    "per_epoch_validation": "disabled; Ultralytics final-epoch validation may run and is recorded only"
+  },
+  "arms": {
+    "A_control": {"pool": "datasets/skin_multicondition_v1/recall_recovery_v1/manifest.jsonl unchanged (sha 0772e152...): 190 full + 928 tile1920"},
+    "B_candidate": {"pool": "A pool + the 464 shift_* windows of configs/ft2_shifted_context_v1/pool_manifest.jsonl (crops, labels and IDs reproduced pixel-exact from source; selection rules locked in ft2_coverage_design_v1 on train only)", "tiles": 1392}
+  },
+  "pretrain_statistics_30_epochs": "reports/c2_post_lineage_development_v1/pool_design_stats.json",
+  "inference": "P0 profile identical to B0/C2 caches: full + tile1920 overlap 25%, 1280 rect, FP16, one2one head, floor 0.001, cap 2000/pass, class-aware NMS 0.70 cross-pass, top500",
+  "systems": {
+    "detector_level": ["B0", "A_s42", "A_s43", "A_s44", "B_s42", "B_s43", "B_s44"],
+    "system_level": {"C2": "FT2_2026 (fixed) + B0 for nodule/hypertrophic (existing)", "C2-A_s": "FT2_2026 + A_s for nodule/hypertrophic", "C2-B_s": "FT2_2026 + B_s for nodule/hypertrophic"},
+    "routing_merge": "unchanged (scripts/c2_ft2_b0_routing_v1/route.py): route, NMS 0.70 per class, cap 2000, global top500, thresholds; whole system re-scored"
+  },
+  "thresholds": "detector level: same per-fold search as B0_P0 (post_pilot_inference_audit_v1); system level: same per-fold search as C2 (c2_ft2_b0_routing_v1); merged_held40 primary, full40_refit secondary; identical procedure for every candidate",
+  "scopes": {"primary": "val40 S0 merged_held40", "secondary": "val40 S3 (without 155 and 86) merged_held40, same thresholds (no refit)"},
+  "endpoints": {
+    "primary_detector": "paired per seed: dAP_nodule = AP50-95_nodule(B_s) - AP50-95_nodule(A_s); dAP_hyp likewise (top500 pre-threshold)",
+    "secondary_detector": "TP nodule, TP hypertrophic, precision of both at merged-held; overall AP50-95",
+    "system": "C2-B_s vs C2-A_s and vs C2: recall, tiny recall, precision, FP/image, AP50-95, macro-F1, nodule/hypertrophic TP and precision, TP per FT2-routed class"
+  },
+  "meaningful_effect": {
+    "delta_nodule_AP50_95": 0.02,
+    "delta_hyp_AP50_95": 0.005,
+    "basis": "within-run SD over epochs >= 5 of past RR-B and V4 runs: nodule 0.009-0.025, hypertrophic 0.004-0.006 (historical_continuation_summary.json); across-seed SD of RR-B selected checkpoints: nodule 0.020, hypertrophic 0.004",
+    "consistency": "same sign in >= 2 of 3 paired seeds"
+  },
+  "guards": {
+    "detector_B_vs_A": {"AP50_95_overall_mean_delta_min": -0.003, "precision_nodule_mean_delta_min": -0.02, "precision_hyp_mean_delta_min": -0.02},
+    "system_C2B_vs_C2": {"recall_min": -0.003, "tiny_recall_min": -0.005, "precision_min": -0.003, "FP_per_image_max": 0.5, "AP50_95_min": -0.002, "FT2_routed_class_abs_dTP_max": 3},
+    "S3_consistency": "if the sign of mean dAP (B-A) for a target class differs between S0 and S3, IMPROVED is downgraded to SIGNAL_VS_CONTROL_ONLY"
+  },
+  "decision_matrix": {
+    "TECHNICAL_FAILURE": "any QA fails (step0 B0 reproduction on val 6/7/8, pool parity, incomplete 1425 steps, non-finite state, missing cache, budget exceeded) -> no metric conclusion; no rerun with changed settings without a new amendment",
+    "IMPROVED": "B>A meaningful (mean delta >= delta and >= 2/3 seeds) for >= 1 target class, the other target class not worse (mean delta > -delta), detector and system guards pass, AND C2-B >= C2 on mean AP50-95 of both nodule and hypertrophic and on combined nodule+hypertrophic TP at merged-held in >= 2/3 seeds -> propose a separate confirmation stage; no deployment",
+    "SIGNAL_VS_CONTROL_ONLY": "B>A as in IMPROVED and guards pass, but C2-B does not reach C2 -> keep C2_2026 and B0; record as research signal",
+    "TRADEOFF": "B>A meaningful on one target class but the other worse (mean delta <= -delta), or any guard fails -> keep C2_2026 and B0",
+    "NO_IMPROVEMENT": "no target class meaningfully better than A -> close 'coverage under RR-B recipe' for 3 paired seeds; keep C2_2026 and B0"
+  },
+  "never": ["select epoch/seed/checkpoint after seeing val", "use 18/32 nodule or rescuing a single GT as a target", "change threshold method, routing, NMS, evaluator, legacy gate", "add class weighting, loss change, backbone change, ignore regions, new labels", "use the 45 historical test images", "deploy"],
+  "legacy_gate": "reported unchanged with its original function and baselines; research criterion name C2B0X_RESEARCH_CRITERION_v1 is separate and limited to val40 development scope",
+  "budget": {"GPU_hours_max": 6.0, "GPU_estimate": "6 runs x ~42 min (RR-B s42 measured ~83 s/epoch training) + 6 P0 inferences (~0.01 h each)", "CPU_hours_max": 2.0, "new_disk_GiB_max": 5.0, "disk_estimate": "464 shift crops as PNG ~3.5 MB each (~1.6 GiB) + checkpoints 6 x ~0.3 GiB", "disk_free_reserve_GiB": 15}
+}

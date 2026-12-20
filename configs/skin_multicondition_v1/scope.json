@@ -1,0 +1,25 @@
+{
+  "version": "skin_multicondition_v1",
+  "task": "per-lesion eight-class bounding-box detection",
+  "purpose": "research and honest demo; not confirmed diagnosis",
+  "region": "facial skin including partial face crops",
+  "input": ["upload", "camera"],
+  "quality_is_blocking": false,
+  "no_detection_means_clean_skin": false,
+  "active_serving_change": false,
+  "baseline_source": "ACNE-DET author; mirror only for cross-check",
+  "source_40": "excluded pending group verification",
+  "annotation_completeness": "source-provided, not independently verified",
+  "technical_errors": ["corrupt_file", "unsupported_format", "resource_limit", "authentication", "model_exception"],
+  "excluded_tasks": ["whole-image classification", "segmentation", "severity", "area percentage", "body lesions", "keloid"],
+  "detectors": [
+    {"id": "D1", "name": "YOLO26s Detect", "initialization": "official COCO", "stage": "P06-P07"},
+    {"id": "D2", "name": "RT-DETRv2-S", "initialization": "official v2; verify at P08", "stage": "P08"},
+    {"id": "D3", "name": "RF-DETR Small", "initialization": "official; record pretraining at P09", "stage": "P09"},
+    {"id": "D4", "name": "Faster R-CNN ResNet50-FPN v2", "initialization": "torchvision COCO v2", "stage": "P10"},
+    {"id": "D5", "name": "two-stage detector with DSDH", "initialization": "author code; verify bbox-only at P11", "stage": "P11"}
+  ],
+  "conditional_classifiers": ["EfficientNet-B0", "ConvNeXt-Tiny", "DenseNet121", "Swin-Tiny"],
+  "classifier_activation": "validation error analysis after detector selection; at most one retained",
+  "prediction_schema": {"image_id": "integer", "image_size": "[width,height]", "predictions": "list of bbox_xyxy, class_id 0..7, label, detector_score"}
+}

@@ -1,0 +1,9 @@
+{
+  "at": "2026-11-15T09:59:24.794165+07:00",
+  "locked_before_final_L_results": true,
+  "maximum": 12,
+  "priority": "tiny, nodule, scars, other; source annotation ID",
+  "directions": "First up to6 gains and6 losses by fixed priority; refill unused slots from remaining cases by same priority; final cases sorted by priority",
+  "M_lost_nodule_panel": "All corrected-baseline A1000 A+B TP nodule and M1000 A+B FN, expected8",
+  "no_diagnosis_or_relabel": true
+}

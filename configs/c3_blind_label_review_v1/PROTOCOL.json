@@ -1,0 +1,154 @@
+{
+  "version": "c3_blind_label_review_v1",
+  "title": "LCA-1R module 1 (blind), C3 addendum: sampling, controls, blinding and analysis protocol",
+  "date_locked": "2026-11-28",
+  "status_at_lock": "NOT_RUN (no reviewer, no answers)",
+  "parents": [
+    "reports/c3_recall_precision_audit_v1/LABEL_REVIEW_DESIGN_C3.md",
+    "reports/c2_label_lineage_audit_v1/LCA1_DESIGN_REVIEW.md",
+    "reports/c2_post_lineage_development_v1/LCA1R_AMENDMENT_PROPOSAL.md",
+    "reports/c2_residual_error_audit_v1/NEXT_EXPERIMENT_DESIGN.md"
+  ],
+  "scope": {
+    "allowed": "sample and render NEW blind review items from existing C3 audit caches of VAL40 (seed2026 reference R; seeds 43/44 only as flags and as placebo exclusion boxes)",
+    "not_allowed": ["re-inventory or re-audit the dataset", "train or run any model", "GPU", "cloud", "send images anywhere", "fill any answer", "edit labels, splits, serving, demo, API", "use the 45 historical test images", "use train images"],
+    "compute": "CPU only, numpy+opencv, no torch, CUDA_VISIBLE_DEVICES=-1; budget CPU <= 0.5 h, new artifacts <= 0.3 GiB"
+  },
+  "reference": {
+    "R": "C3 S1T1 seed2026, VAL40 merged held (fit35/held5 x 8 folds)",
+    "FP_table": "reports/c3_recall_precision_audit_v1/FP_BY_PREDICTION.csv (seed=2026 rows)",
+    "GT_status_table": "reports/c3_recall_precision_audit_v1/SEED_ERROR_OVERLAP.csv",
+    "GT_and_images": "datasets/skin_multicondition_v1/coco/val.json",
+    "operating_boxes": "reports/c3_s1t1_seed_stability_v1/continuation_01/seed{2026,43,44}/predictions.jsonl with thresholds_by_seed.json held thresholds (detector_score >= held threshold of class)",
+    "nonTarget_regions": "reports/c2_label_lineage_audit_v1/annotation_lineage.csv rows split=val, target=False (author nevus/other), poly_bbox_raw"
+  },
+  "definitions": {
+    "box_xyxy": "source-pixel coordinates; GT from COCO bbox; FP from bbox_xyxy",
+    "recurrence_2of2": "a seed2026 FP has a same-class FP (any kind) with IoU>=0.5 in seed43 AND in seed44 (same rule as FP_SUMMARY.json)",
+    "same_region": "two boxes in the same image with IoU>=0.3, or centre distance < 0.5 x the larger of their long sides",
+    "hash_rank": "sha256('c3lr|<branch>|<key>') hex, ascending",
+    "round_robin": "group candidates by image; order within image by hash_rank; order images by the hash_rank of their first candidate; take one per image per round (as scripts/c3_recall_precision_audit_v1/d06_panels.py pick())"
+  },
+  "branches": {
+    "A_prime": {
+      "question_role": "FP of R lying on an author nevus/other polygon: lesion of the 8 classes, or structure the author put outside the ontology? descriptive only",
+      "pool": "seed2026 FP, kind=UNMATCHED_UNVERIFIED, nonTarget_overlap=True (55 predictions)",
+      "n": "census of unique regions (predictions in the same_region as an already kept A_prime item are merged into it and listed as members)",
+      "key": "<image_id>:<prediction_index>",
+      "marker_box": "prediction box"
+    },
+    "PP": {
+      "question_role": "class-boundary convention papule vs pustule / closed comedo; not whether the model is right",
+      "pool": "seed2026 FP, label=papule, kind=OVERLAP_OTHER_CLASS_GT, nearest_GT_label in {pustule, closed_comedo} (65 + 26)",
+      "n": 30,
+      "allocation": "largest-remainder proportional by nearest_GT_label (expected pustule 21, closed_comedo 9)",
+      "key": "<image_id>:<prediction_index>",
+      "marker_box": "prediction box"
+    },
+    "B1": {
+      "question_role": "is a repeatedly missed papule GT recognisable?",
+      "pool": "GT papule, FN_seeds=3, primary_seed2026=BELOW_THRESHOLD (109)",
+      "n": 40, "key": "<annotation_id>", "marker_box": "GT box"
+    },
+    "B2": {
+      "question_role": "is a repeatedly missed tiny GT recognisable?",
+      "pool": "GT size=lt8px, class != nodule, FN_seeds=3 (786), minus every GT in the B1 pool (13 overlap) so one GT belongs to one stratum",
+      "n": 40, "key": "<annotation_id>", "marker_box": "GT box"
+    },
+    "F": {
+      "question_role": "positive control for B (inherited from LCA-1 branch F; omitted from the C3 addendum count)",
+      "pool": "GT with primary_seed2026=TP",
+      "n": "1:1 with B1 and B2 (80)",
+      "matching": "for each kept B item in selection order: same class and same size bin, same image first, then any image; candidates ordered by hash_rank('F', annotation_id). If none: same class, nearest size bin. If still none: recorded as shortfall, never another class",
+      "marker_box": "GT box"
+    },
+    "A": {
+      "question_role": "FP of R not touching any GT (IoU<0.1) and not on a nevus/other polygon",
+      "pool": "seed2026 FP, kind=UNMATCHED_UNVERIFIED, nonTarget_overlap=False (1011-55=956). A_prime is excluded so no prediction is in two branches",
+      "n": 60,
+      "allocation": "strata = class x recurrence(2of2 | lt2); largest-remainder proportional to stratum pool size; remainder ties by stratum name",
+      "key": "<image_id>:<prediction_index>",
+      "marker_box": "prediction box"
+    },
+    "C_placebo": {
+      "question_role": "control region: an UNVERIFIED region of the same image and size where no operating box of any seed and no GT lies. NOT a true negative: it may contain unlabelled lesions",
+      "n": "1:1 with A (60), paired by image",
+      "generator": "shift the A item box by d = m x max(w, h, 10) px, m in (4, 6, 8, 10, 12); for each m try the 4 directions in hash_rank('C', '<A key>|<dir>') order; accept the first box that (i) lies fully inside the image, (ii) IoU<0.1 with every GT box and <50% of its area inside any GT box, (iii) IoU<0.1 with every operating box of seeds 2026/43/44, (iv) IoU<0.1 and <80% inside every nonTarget polygon bbox, (v) is not in the same_region as any kept item, (vi) has its centre inside the convex hull of the GT box centres of that image (skin proxy, no model). If none: recorded as missing; the A item stays",
+      "marker_box": "shifted box (same w, h as its A item)"
+    }
+  },
+  "selection_order_for_dedup": ["A_prime", "PP", "B1", "B2", "F", "A", "C_placebo"],
+  "dedup_rule": "a candidate in the same_region as any already kept item (any branch) is skipped and the next candidate in order is taken; skipped candidates are logged with the item they collide with",
+  "repeats": {
+    "purpose": "intra-reader consistency only; never enter the main estimates",
+    "n": "round(0.10 x unique items)",
+    "choice": "hash_rank('R', item_uid) over all unique items",
+    "placement": "inserted at positions >= 100 after the original where possible, identical image, new neutral item code"
+  },
+  "presentation": {
+    "order": "unique items shuffled with random.Random(2026); repeats inserted afterwards",
+    "item_code": "neutral sequential code by display position (MU-001...); the code-to-branch key is stored only in reports/c3_blind_label_review_v1/internal/ and is never sent to reviewers",
+    "panel": "one JPEG per item: context pane (6 x long side, >= 256 px source) + detail pane (2.5 x long side, >= 48 px source), each 380x380 display; upscale nearest, downscale area; no super-resolution",
+    "marker": "identical for every branch: square of side max(w,h) centred on the box (removes aspect-ratio cues), drawn 3 px outside the square; context pane full square, detail pane corner brackets only so the lesion is not covered; one colour (cyan). No GT, no predictions, no class, no score, no branch, no caption on the image",
+    "overview": "per val image one downscaled whole-image JPEG (long side 1600, neutral file name); the UI draws the same square marker on it",
+    "metadata": "items.js contains only item code, image file names and marker coordinates; no class, score, branch, image_id or annotation_id",
+    "order_with_M2": "this blind module must be completed and exported BEFORE the reviewer opens the M2/M3 convention package (which shows author labels)"
+  },
+  "questions_identical_for_all_items": {
+    "K1_presence": {"text": "Trong khung có tổn thương thuộc một trong 8 loại đích không?", "codes": ["yes", "no", "unsure", "na"], "na": "không đánh giá được: ảnh mờ, khuất, không phải da"},
+    "K2_class": {"active_if": "K1 in {yes, unsure}", "codes": ["closed_comedo", "open_comedo", "papule", "pustule", "nodule", "melasma", "atrophic_scar", "hypertrophic_scar", "unsure_class"]},
+    "K3_second_class": {"active_if": "K2 is one of the 8 classes", "text": "ranh giới với loại thứ hai?", "codes": ["none", "<one of the 8 classes, != K2>"]},
+    "comment": "free text, optional"
+  },
+  "analysis_locked": {
+    "when": "once, after every planned reviewer has returned a COMPLETE file (LCA-1 section 8); no interim looks at rates; the key is joined only at that moment; analysis code is written and hashed before the join",
+    "unit": "item; first presentation only; repeats used only for intra-reader agreement",
+    "cluster": "image (40 clusters); CI95 by image-cluster bootstrap, 2000 replicates, seed 2026; paired contrasts resample images once for both arms",
+    "endpoints": {
+      "E1_primary": "p_A = share of A items with K1=yes from BOTH readers, among items no reader marked na",
+      "E2": "p_C (same definition) and delta_AC = p_A - p_C",
+      "E3": "r_B1, r_B2 = share with K1=yes from both readers (recognisable, any class); r_F matched; delta_BF per stratum; secondary: K2 equals the GT class for both readers",
+      "E4": "A_prime: share K1=yes both readers; K2 class distribution; descriptive only",
+      "E5": "PP: share where both readers name the GT class (K2 or K3), the predicted class papule, both (boundary), or neither; descriptive only",
+      "agreement": "Cohen kappa on K1 binarised yes vs not-yes (na excluded), overall and per branch; intra-reader percent agreement and kappa from repeats"
+    },
+    "unsure_policy": {
+      "primary": "unsure counts as not-yes (conservative)",
+      "sensitivity_S1": "unsure items excluded",
+      "sensitivity_S2": "unsure counted as yes (upper bound)",
+      "inconclusive": "if either reader marks unsure on > 30% of a branch's items, that branch is INCONCLUSIVE for every decision rule (LCA-1R 2.7)"
+    },
+    "na_policy": "na excluded identically in every branch; a branch with > 10% na is reported separately (LCA-1 section 8); also reported with na counted as not-yes",
+    "sensitivity_VAL38": "every endpoint repeated without images 155 and 86",
+    "per_class": "reported per class; fewer than 8 items of a class in a branch -> 'không đủ mẫu', never pooled into another class",
+    "single_reader": "SINGLE_READER_DESCRIPTIVE: rates only; no thresholds 0.30/0.70/1/3/2/3, no kappa, never triggers or blocks an experiment (amendment #3)",
+    "no_reader": "NOT_RUN"
+  },
+  "decision_rules_locked": {
+    "D0_ambiguity": "kappa(K1) < 0.40 overall, or < 0.40 in >= 3 of the classes with >= 8 items -> INCONCLUSIVE_LABEL_AMBIGUITY; overrides D1-D2",
+    "D1_reference_incompleteness": "addendum rule kept verbatim: p_A >= 0.30 -> REFERENCE_INCOMPLETE_SUSPECTED. Qualifier added before data (C3B-1): suffix _LOCATION_SPECIFIC if the CI95 lower bound of delta_AC > 0, else _NOT_LOCATION_SPECIFIC (control regions show lesions at a similar rate: the reference may be incomplete in general, but the detector is not shown to pick lesions better than chance regions)",
+    "D2_recognisability": "per B stratum: (no + na) share >= 0.30 from both readers -> REFERENCE_RECOGNISABILITY_CONCERN; r_B >= 0.70 and r_B >= r_F - 0.15 -> 'chưa phát hiện vấn đề nhận ra được ở cỡ mẫu này' (amendment #1 wording; not proof that the model is the cause); otherwise MIXED",
+    "equivalence": "a CI containing 0 is reported as 'chưa phát hiện khác biệt ở cỡ mẫu này', never as equivalence (LCA-1R 2.6)",
+    "action_if_D1": "design a versioned, controlled relabel plan separately; still no training"
+  },
+  "prohibited_inferences": [
+    "No corrected / adjusted precision, FP per image, AP or recall is computed from these answers. A reviewer seeing a lesion inside a marker does not make the prediction a TP: TP also requires the right class and extent (IoU>=0.5 with a box an annotator would draw), the sample covers only some FP kinds, and the reviewer's convention may differ from the author's.",
+    "Placebo regions are not true negatives; A - C is a difference between two kinds of region, not a missing-label rate (amendment LCA-1R 2.2).",
+    "FP regions are not positives; no region becomes a hard negative, a new positive, an ignore region or a new class.",
+    "Results are not used to choose thresholds, checkpoints, routing or training samples.",
+    "M2 convention answers are not evidence about completeness (LCA-1R 2.5)."
+  ],
+  "time_estimate": {
+    "seconds_per_item": {"low": 12, "mid": 15, "high": 20},
+    "basis": "LCA-1 used 12 s per blind item; the C3 addendum assumed 20 s; most items need 1-3 clicks",
+    "note": "exact item count is written by the build to BUILD_SUMMARY.json"
+  },
+  "qa_before_handover": [
+    "items.js and file names carry no branch/class/score/image_id/annotation_id",
+    "every marker re-projected from its source box matches the drawn square within 1 display px",
+    "no two first-presentation items in the same_region",
+    "every placebo satisfies (i)-(vi)",
+    "counts per branch, shortfalls, skipped duplicates logged",
+    "protected inputs unchanged (hashes)"
+  ]
+}

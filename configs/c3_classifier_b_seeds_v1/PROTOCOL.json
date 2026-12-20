@@ -1,0 +1,18 @@
+{
+  "version": "c3_classifier_b_seeds_v1",
+  "question": "Does the B9 filter gain over C3 repeat when the classifier is trained again with other seeds?",
+  "seeds": [
+    2027,
+    2028
+  ],
+  "train": "identical to c3_classifier_b_v1 (same locked code, crops, 15 epochs, final EMA); only SEED differs",
+  "PRIMARY": "filter: score=sqrt(s*(1-p[not_a_lesion])), type kept. rescore and rename are exploratory here; the PRIMARY role printed by the old evaluate.py refers to the previous round",
+  "seed_pass": "VAL40, refit thresholds: recall, precision and macro-F1 all above C3, and small_recall >= C3 - .01",
+  "decision": {
+    "CONFIRMED": "both new seeds pass and the paired bootstrap CI of macro-F1 (counts averaged over the two new seeds) is above 0",
+    "WEAK": "both pass, CI includes 0",
+    "NOT_CONFIRMED": "otherwise"
+  },
+  "known_limit": "same VAL40 images on which filter was found to be best: this tests training randomness, not new images. Seed 2026 is shown but not counted",
+  "test45": "never read"
+}

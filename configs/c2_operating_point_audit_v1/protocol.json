@@ -1,0 +1,175 @@
+{
+  "name": "c2_operating_point_audit_v1",
+  "written_at": "2026-11-21",
+  "kind": "CPU-only development audit from existing caches. No training, no new inference, no checkpoint loading, no seed added, no checkpoint selection, no 45-image test set.",
+  "label_statement": "Nghiên cứu theo nhãn hiện tại; chưa loại trừ bất định về quy ước và độ đầy đủ của nhãn.",
+  "preserved_conclusion": "c2_b0_context_ab_v1 verdict TRADEOFF (C2B0X_RESEARCH_CRITERION_v1_A) is kept. Nothing in this round relabels, reopens or amends that verdict, its guards, its thresholds or its data.",
+  "serving": "B0 serving unchanged. C2_2026 is a research reference; this round makes no claim that C2 is deployed.",
+
+  "inputs": {
+    "val_coco": "datasets/skin_multicondition_v1/coco/val.json (40 images, 4491 GT; hypertrophic_scar GT 130, nodule GT 32)",
+    "fold_manifest": "reports/skin_multicondition_v3_1/fold_manifest.json (8 logo folds, 35 fit / 5 held each; every val image held exactly once)",
+    "detector_records_top500": {
+      "B0": "reports/full_train_lr_pilot_v1/validation/B0/predictions.jsonl (B0 P0 records)",
+      "A42|A43|A44|B42|B43|B44": "runs/c2_b0_context_ab_v1/predictions/<cell>/detector.jsonl"
+    },
+    "system_records_top500": {
+      "C2": "reports/c2_ft2_b0_routing_v1/predictions/predictions.jsonl (field 'source' stripped, as in c2_b0_context_ab_v1)",
+      "C2-<cell>": "runs/c2_b0_context_ab_v1/predictions/C2-<cell>/system.jsonl"
+    },
+    "raw_pass_caches": {
+      "FT2_2026": "runs/c2_ft2_b0_routing_v1/raw/FT2/<image>.npz",
+      "B0": "runs/post_pilot_inference_audit_v1/P1/B0/<image>.npz (first n0_pred rows = P0)",
+      "<cell>": "runs/c2_b0_context_ab_v1/raw/<cell>/<image>.npz"
+    },
+    "locked_thresholds": {
+      "B0": "reports/post_pilot_inference_audit_v1/threshold_search/B0_P0_logo_<i>/result.json",
+      "C2": "reports/c2_ft2_b0_routing_v1/threshold_search/C2_logo_<i>/result.json",
+      "<cell>, C2-<cell>": "reports/c2_b0_context_ab_v1/threshold_search/<name>_logo_<i>/result.json"
+    },
+    "training_logs": "runs/c2_b0_context_ab_v1/train/c2_b0_context_ab_v1_<cell>/epoch_log.jsonl + run_manifest.json; reports/c2_b0_context_ab_v1/run_summary.csv; runs/c2_b0_context_ab_v1/predictions/<cell>/inference_qa.json (verify block, written when last.pt was read in the A/B round)",
+    "models_and_seeds": "B0 = models/candidates/skin_multicondition_v1_rr1/detector.pt (sha fcf6a551...; NOT loaded, records only). A_s / B_s = EMA of last.pt epoch 30 of c2_b0_context_ab_v1, s in {42,43,44} (NOT loaded). FT2_2026 = runs/ft2_shifted_context_v1/train/final_EMA.pt (NOT loaded).",
+    "profile": "P0: full + tile1920 overlap 25%, 1280 rect, FP16, one2one head, floor 0.001, class-aware NMS 0.70, cap 2000, global top500 (scripts/post_pilot_inference_audit_v1/engine). All detector records above must be this profile; system records = scripts/c2_ft2_b0_routing_v1/route.routed (classes 0,1,2,3,5,6 from FT2_2026; 4,7 from B0 or the candidate).",
+    "hashes": "recorded in reports/c2_operating_point_audit_v1/protocol_lock.json before any new metric is computed"
+  },
+
+  "matching": "Project evaluator matching, unchanged: per image and class, predictions in descending detector_score, greedy one-to-one to unused GT with IoU >= 0.5 (highest IoU among candidates); threshold inclusive (score >= t). Implementation scripts/skin_multicondition_v4/cache.Cache (same as all earlier rounds). AP: pycocotools COCOeval bbox, maxDets 500, area all (scripts/skin_multicondition_v1/evaluation/evaluator.coco_metrics); AP75 read from the same precision tensor at IoU index 5.",
+  "scopes": {
+    "S0": "val40 (primary)",
+    "S3": "val40 without images 155 and 86; thresholds are those of the image's original fold; NO refit (secondary; NOT an independent test)"
+  },
+
+  "known_results_before_this_round": {
+    "source": "reports/c2_b0_context_ab_v1 (FINAL_REPORT.md, metrics_by_seed.csv, paired_comparison.csv, decision.json)",
+    "verdict": "TRADEOFF",
+    "detector_hyp_AP50_95_S0": {"B0": 0.0457, "A42": 0.047, "A43": 0.045, "A44": 0.046, "B42": 0.054, "B43": 0.049, "B44": 0.061},
+    "detector_hyp_TP_FP_merged_held_S0": {"B0": [37, 121], "A42": [39, 142], "A43": [36, 121], "A44": [37, 154], "B42": [38, 128], "B43": [34, 117], "B44": [41, 143]},
+    "system_ft2_six_class_dTP_C2B_minus_C2_S0": {"atrophic_scar": [-7, -11, -12], "pustule": [-4, -1, -5], "closed_comedo": [-4, 0, -1], "papule": [10, 14, 13], "open_comedo": [3, 13, 3], "melasma": [-1, -2, -2]},
+    "system_ft2_dTP_C2A_minus_C2_S0_partial": {"atrophic_scar": [-8, -3, -3], "papule": [-18, 11, 4]},
+    "system_nodule_TP_FP_S0": {"C2": [17, 18], "C2-B42": [11, 31], "C2-B43": [9, 21], "C2-B44": [12, 24]},
+    "system_hyp_TP_FP_S0": {"C2": [38, 129], "C2-B42": [39, 134], "C2-B43": [34, 117], "C2-B44": [39, 138]},
+    "historical_merged_held_TP_FP": {"B0_S0": [1780, 2580], "C2_S0": [1962, 2306], "B0_S3": [1615, 2297], "C2_S3": [1802, 2099]},
+    "statement_to_be_quantified": "A/B report attributed FT2 six-class shifts to 'refit ngưỡng theo hệ thống và cạnh tranh slot NMS/top500' without a decomposition; this round quantifies it and does not re-label the A/B verdict.",
+    "training_counts_reported": "1425 optimizer steps, 1425 EMA updates, AMP skipped 3-4 per run (run_summary.csv)"
+  },
+
+  "reproduction_before_new_analysis": {
+    "required": [
+      "sha256 of every detector/system record file equals the sha recorded by c2_b0_context_ab_v1 inference_qa.json (cells) / protected baseline (B0, C2)",
+      "system records C2 and C2-<cell> recomposed from the raw caches with route.routed equal the stored records (40/40 each)",
+      "detector records of each cell recomposed from its raw cache equal detector.jsonl (40/40)",
+      "merged_held40 TP/FP of B0 and C2 at S0/S3 equal the historical values above",
+      "for all 14 models (B0, C2, 6 detector cells, 6 system cells): merged_held40 TP, FP and per-class TP at S0 and S3, and AP50_95 (overall, nodule, hyp) equal reports/c2_b0_context_ab_v1/metrics_by_seed.csv (AP tolerance 1e-9)",
+      "fold thresholds read from locked result.json files; for each fold fit_ids/held_ids equal the fold manifest and are disjoint"
+    ],
+    "on_failure": "record exactly which input failed; every analysis that depends on it is NOT computed and its part of the decision becomes INSUFFICIENT_EVIDENCE. No GPU, no re-inference, no re-search."
+  },
+
+  "part3_step_accounting": {
+    "source": "epoch_log.jsonl per run (fields optimizer_steps, amp_skipped_steps, successful_steps, ema_updates, grad_norm.nonfinite, scaler_scale_end), run_manifest.json, inference_qa.json verify (ema_updates read from last.pt in the A/B round). No checkpoint is loaded in this round.",
+    "definitions": {
+      "optimizer_step_calls": "number of BaseTrainer.optimizer_step() calls (one per 4 micro-batches of 2, nbs 8)",
+      "amp_skipped": "calls where GradScaler skipped optimizer.step because of inf/nan gradients; detected in the A/B trainer as scale decrease across the call (growth_interval 2000 > 1425, so no growth event can mask a skip)",
+      "successful_parameter_updates": "optimizer_step_calls - amp_skipped",
+      "ema_updates": "ModelEMA.updates counter; Ultralytics calls ema.update(model) unconditionally after scaler.step, so it also counts skipped calls"
+    },
+    "wording_note": "list every place in earlier reports/protocols where 'update' is used for the 1425 optimizer_step calls; do not edit them; do not infer that AMP skips caused the nodule loss"
+  },
+
+  "part4_threshold_prediction_decomposition": {
+    "systems": ["C2-A42", "C2-A43", "C2-A44", "C2-B42", "C2-B43", "C2-B44"],
+    "definitions": {
+      "P0": "C2 system records (after routing, class-aware NMS, cap 2000, global top500; before threshold)",
+      "P1": "records of the candidate system C2-X_s (same pipeline)",
+      "T0": "C2 locked merged-held thresholds (per image: thresholds of the fold in which the image is held)",
+      "T1": "C2-X_s locked merged-held thresholds"
+    },
+    "cells": {"P0T0": "C2 historical", "P1T0": "prediction changed, thresholds kept", "P0T1": "prediction kept, thresholds changed", "P1T1": "candidate historical"},
+    "status": "analysis contrast only; no cell is a candidate configuration and none is selected",
+    "metrics": "per class TP, FP, FN, recall, precision; overall TP, FP, recall, tiny recall (lt8px), precision, FP/image; S0 primary, S3 secondary",
+    "formulas": {
+      "total": "m(P1T1) - m(P0T0)",
+      "prediction_at_T0": "m(P1T0) - m(P0T0)",
+      "threshold_at_P0": "m(P0T1) - m(P0T0)",
+      "interaction": "m(P1T1) - m(P1T0) - m(P0T1) + m(P0T0)",
+      "prediction_at_T1": "m(P1T1) - m(P0T1)  (= prediction_at_T0 + interaction)",
+      "threshold_at_P1": "m(P1T1) - m(P1T0)  (= threshold_at_P0 + interaction)",
+      "note": "both orders are reported; the two effects are NOT assumed additive"
+    },
+    "driver_label": {
+      "applies_to": "seed-mean of each component, per arm (A, B) and class, S0",
+      "THRESHOLD": "|threshold_at_P0| >= 2*|prediction_at_T0| AND |threshold_at_P1| >= 2*|prediction_at_T1| AND threshold component nonzero",
+      "PREDICTION_CAP": "|prediction_at_T0| >= 2*|threshold_at_P0| AND |prediction_at_T1| >= 2*|threshold_at_P1| AND prediction component nonzero",
+      "MIXED": "otherwise when total or a component is nonzero",
+      "NONE": "all components 0",
+      "wording_rule": "'mostly threshold' may be written only for THRESHOLD labels; 'mostly cap/prediction' only for PREDICTION_CAP"
+    },
+    "ft2_box_transitions": {
+      "classes": [0, 1, 2, 3, 5, 6],
+      "identity": "an FT2 box is identified by (image_id, index in the FT2_2026 raw array); FT2 boxes are the same proposals in C2 and C2-X because FT2_2026 raw is shared; matched to the stored records by exact bbox_xyxy + score + class",
+      "stages": "proposals (raw P0) -> kept after class-aware NMS 0.70 -> cap 2000 (first 2000 of NMS order) -> global top500 (stable score sort) -> threshold",
+      "kept_sets": "K00 = boxes in P0 top500 with score >= T0[class]; K11 = boxes in P1 top500 with score >= T1[class]",
+      "lost": "K00 minus K11, cause: CAP_ONLY (not in P1 top500, score >= T1), THRESHOLD_ONLY (in P1 top500, score < T1), CAP_AND_THRESHOLD (both)",
+      "added": "K11 minus K00, cause: CAP_ONLY (not in P0 top500, score >= T0), THRESHOLD_ONLY (in P0 top500, score < T0), CAP_AND_THRESHOLD",
+      "cap_stage": "for boxes not in a top500, record whether they fell at cap 2000 or at top500",
+      "tp_status": "TP/FP of each box from greedy matching inside the record where it is kept; the status must be identical in P0 and P1 when the box is present in both (checked)",
+      "nms_check": "code: torchvision batched_nms with class idxs; data: FT2-class kept indices after routing NMS equal NMS of the FT2-class proposals alone, for C2 and every C2-X, every image",
+      "wording": "losses caused by cap 2000 / global top500 are called 'global top500 (cap) competition', never 'NMS removed each other' unless the NMS check fails",
+      "explain": "atrophic/pustule losses and papule/open_comedo gains are explained from these counts and from per-fold threshold shifts T1 - T0"
+    }
+  },
+
+  "part5_hypertrophic_matched_FP": {
+    "models": ["B0", "A42", "A43", "A44", "B42", "B43", "B44"],
+    "level": "detector only (records above, P0 top500, before any operating threshold). Detector results are never mixed with system results and never used to claim a system effect.",
+    "class": "hypertrophic_scar (class 7, GT 130 in S0)",
+    "A_descriptive": {
+      "AP": "AP50, AP75, AP50-95 for class 7 (pycocotools, maxDets 500); AP_high = mean AP over IoU .55-.95 = (10*AP50_95 - AP50)/9",
+      "curves": "precision-recall and TP vs FP/image on full val40 with project matching (IoU 0.5), from all top500 class-7 predictions; descriptive only",
+      "localization_vs_detection": "deltas vs B0 and B_s - A_s of AP50 (detection at operating IoU), AP75 and AP_high (localization); mean IoU of matched class-7 TPs over all top500 predictions; TP ceiling in top500",
+      "rule": "full-val curves are descriptive; no threshold is read from them"
+    },
+    "B_foldwise": {
+      "folds": "historical fold manifest; per fold: fit = 35 images, held = 5 images",
+      "budget": "budget_f = FP_hyp(B0 records, fit_f, t_B0hist_f) / 35, t_B0hist_f = class-7 threshold of reports/post_pilot_inference_audit_v1/threshold_search/B0_P0_logo_f/result.json",
+      "candidates": "every distinct class-7 detector_score of model M on fit_f (threshold = that score, inclusive) plus NO_PREDICTION (threshold +inf: 0 TP, 0 FP)",
+      "selection": "maximize TP_fit subject to FP_fit/35 <= budget_f + 1e-12; ties: fewer FP_fit, then higher threshold",
+      "same_for_all": "B0 (refit), A_s, B_s use the identical procedure; B0 historical (t_B0hist_f) is reported separately and never mixed with B0 refit",
+      "held": "apply the fold threshold to the 5 held images without adjustment; pool held counts over the 8 folds (40 images, each once)",
+      "report": "per model and fold: threshold, fit TP/FP/FP-per-image, held TP/FP; pooled held TP, FP, FN, recall, precision, FP/image; S0 and S3",
+      "S3": "remove images 155 and 86 from the pooled held results; no refit",
+      "held_FP_note": "fit budget does not guarantee equal held FP; actual held FP/image is reported and is part of the criterion",
+      "never": "no second FP level, no change of matching, NMS, top500, IoU or fold manifest after seeing results"
+    },
+    "criterion_HYP_SIGNAL_v1": {
+      "formula": "dTP_s = TP_held(B_s) - TP_held(B0 refit), S0 pooled held; dFP_s = FP/image held(B_s) - FP/image held(B0 refit); dPrec_s = precision held(B_s) - precision held(B0 refit)",
+      "conditions": {
+        "C1": "mean_s dTP_s >= 3",
+        "C2": "#{s: dTP_s > 0} >= 2",
+        "C3": "mean_s dFP_s <= 0",
+        "C4": "mean_s dPrec_s >= 0 (undefined precision -> fail)",
+        "C5": "mean_s dTP_s on S3 > 0"
+      },
+      "signal": "all of C1..C5",
+      "tolerance": "x >= t iff x >= t - 1e-12; x <= t iff x <= t + 1e-12; positive iff x > 1e-12",
+      "note": "+3 TP is a practical threshold of this round, not statistical significance and not clinical confirmation",
+      "same_for_A": "the identical criterion is computed for A_s vs B0 refit and reported in full",
+      "attribution_to_pool": "POOL_ATTRIBUTABLE only if B meets the criterion AND A does not AND mean_s [TP_held(B_s) - TP_held(A_s)] >= 3 AND >= 2/3 seeds positive; otherwise the gain (if any) is not attributed to the extended pool"
+    }
+  },
+
+  "decision": {
+    "options": {
+      "INSUFFICIENT_EVIDENCE": "any input required by part 5 is missing, not reproducible, or of a different profile, so the criterion cannot be computed; name exactly what is missing",
+      "HYPERTROPHIC_SIGNAL_ONLY": "criterion_HYP_SIGNAL_v1 met for B. Action: write a separate integration design only (no routing run, no training); nodule stays from B0; state that FT2 + B0 + B would need THREE detectors, beyond the current two-model architecture; no default that a third model is worth deploying; no best-seed selection",
+      "NO_USEFUL_OPERATING_POINT_GAIN": "criterion not met for B (AP may rise without TP/FP gain on held). Action: close exploitation of the B checkpoints in this direction; no further threshold sweep, epochs or seeds proposed"
+    },
+    "priority": ["INSUFFICIENT_EVIDENCE", "HYPERTROPHIC_SIGNAL_ONLY", "NO_USEFUL_OPERATING_POINT_GAIN"],
+    "parts_3_4_do_not_enter_the_decision": "step accounting and threshold/prediction decomposition are explanatory; they cannot change the A/B verdict or this decision",
+    "scope": "val40 development set reused across many rounds; three seeds are training variation on the same images, not cohorts; S3 is not an independent test"
+  },
+
+  "limits": {"GPU_hours": 0, "CPU_hours_max": 2.0, "new_artifact_GiB_max": 1.0},
+  "writes_only": ["configs/c2_operating_point_audit_v1/", "scripts/c2_operating_point_audit_v1/", "reports/c2_operating_point_audit_v1/"],
+  "never": ["train", "new inference", "load a checkpoint", "add a seed", "select checkpoint/seed", "ensemble seeds", "run the 45 test images", "change labels, splits, serving, API/demo or historical artifacts", "deploy, commit, push, delete data", "change matching/NMS/top500/IoU/folds after seeing results", "pick the best decomposition cell as a candidate"]
+}

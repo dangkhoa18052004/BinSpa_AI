@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Canonical skin_multicondition_v1 image manifest record",
+  "type": "object",
+  "required": ["image_id", "source_id", "source_dataset", "source_path", "sha256", "width", "height", "group_id", "group_verified", "split", "annotation_path", "annotation_sha256", "annotation_completeness", "label_trust", "quarantine_reason", "annotations"],
+  "properties": {
+    "image_id": {"type": "integer", "minimum": 1},
+    "source_id": {"type": "string"},
+    "source_dataset": {"const": "acnedet_author"},
+    "source_path": {"type": "string"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "width": {"type": "integer", "minimum": 1},
+    "height": {"type": "integer", "minimum": 1},
+    "group_id": {"type": ["string", "null"]},
+    "group_verified": {"type": "boolean"},
+    "split": {"enum": ["train", "val", "test", "excluded"]},
+    "annotation_path": {"type": "string"},
+    "annotation_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "annotation_completeness": {"type": "string"},
+    "label_trust": {"type": "string"},
+    "quarantine_reason": {"type": ["string", "null"]},
+    "annotations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["annotation_id", "class_id", "source_label", "bbox_xyxy", "source_geometry", "validation_status", "correction_reason"],
+        "properties": {
+          "annotation_id": {"type": "integer", "minimum": 1},
+          "class_id": {"enum": [0, 1, 2, 3, 4, 5, 6, 7, null]},
+          "source_label": {"type": "string"},
+          "bbox_xyxy": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}},
+          "source_geometry": {"type": "object", "required": ["type", "points", "bbox_xyxy"]},
+          "validation_status": {"enum": ["geometry_valid", "clipped"]},
+          "correction_reason": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}

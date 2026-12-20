@@ -1,0 +1,157 @@
+{
+  "at": "2026-11-17T14:28:50.010558+07:00",
+  "version": "post_pilot_inference_audit_v1",
+  "plan_sha256": "2e507f3fcf36b8632804ce4d40fa34b8eddb02691f11a437a58ade40b56a1865",
+  "training": false,
+  "test_used": false,
+  "relabel": false,
+  "serving_change": false,
+  "weights": {
+    "B0": {
+      "path": "E:\\Project\\BinSpa_AI\\models\\candidates\\skin_multicondition_v1_rr1\\detector.pt",
+      "sha256": "fcf6a55130ff32db9ec92594f87f5eba4e6ced9725d7619e9b749add7c00709d"
+    },
+    "C": {
+      "path": "E:\\Project\\BinSpa_AI\\runs\\full_train_lr_pilot_v1\\candidate\\final_live.pt",
+      "sha256": "271311260631082573dfda8989a99f3460c8d45eca0507ba8f3b8310b6fc1e61",
+      "source": "pilot candidate LR0.0001 final_live epoch20; hash from run_manifest.json"
+    }
+  },
+  "excluded_weights": "pilot control, EMA, epoch5/10/15, L1000, BN variants: not used for selection",
+  "cells": [
+    "B0_P0",
+    "B0_P1",
+    "C_P0",
+    "C_P1"
+  ],
+  "new_inference_cells": [
+    "B0_P1",
+    "C_P1"
+  ],
+  "reused_cells": {
+    "B0_P0": "E:\\Project\\BinSpa_AI\\reports\\full_train_lr_pilot_v1\\validation\\B0",
+    "C_P0": "E:\\Project\\BinSpa_AI\\reports\\full_train_lr_pilot_v1\\validation\\candidate"
+  },
+  "profile": {
+    "P0": {
+      "head": "one2one",
+      "imgsz": 1280,
+      "rect": true,
+      "precision": "FP16 fused native predictor",
+      "windows": "full image + tile1920 overlap25% (pilot order unchanged)",
+      "tile": 1920
+    },
+    "P1": {
+      "base": "P0 windows unchanged, same order",
+      "detail": {
+        "size": 768,
+        "overlap": 0.25,
+        "stride": 576,
+        "axis_rule": "L<=768: origin0 extent L; else 0,576,..<=L-768 plus L-768 if missing",
+        "order": "y then x after all P0 windows",
+        "dedupe": "drop exact duplicate windows within addition and against P0; P0 list never modified",
+        "padding": false,
+        "source": "decoded image size only (read_bgr with EXIF transpose); annotations never read",
+        "retained_fraction_rule_at_inference": false,
+        "tile_cap": null,
+        "ROI": null,
+        "detail_input_scale": "768 crop letterboxed to long side 1280 (x1.667), same as pilot B768 training tensors"
+      }
+    }
+  },
+  "prediction": {
+    "score_floor": 0.001,
+    "per_pass_head_max_det": 2000,
+    "per_tile_cap500": false,
+    "remap": "to_parent: offset then clip to source image",
+    "merge": "class-aware batched_nms IoU0.70 over all passes in source coordinates",
+    "intermediate_cap": 2000,
+    "output_cap": 500,
+    "output_order": "stable sort by -score after cap2000",
+    "cap_before_threshold": true,
+    "WBF": false,
+    "per_view_threshold": false,
+    "calibration_change": false,
+    "decode_guard": "optimization_stability_diagnostic.precision_v1.inference.decode_guard on the real setup backend over all passes of an image"
+  },
+  "evaluation": {
+    "evaluator": "Cache greedy class-wise IoU0.5 (skin_multicondition_v4.cache) + coco_metrics AP cap500 raw floor",
+    "small": "lt8px at full1280 scale (size_bin)",
+    "FP_per_image": "40 source images after merge",
+    "AP": "AP50 and AP50:95 maxDets500 from raw floor0.001 cap500 predictions, never after thresholds",
+    "fold_manifest": "E:\\Project\\BinSpa_AI\\reports\\skin_multicondition_v3_1\\fold_manifest.json",
+    "fold_manifest_sha256": "2accc5af4fa2aa2d4615611f3e47af83c56305a37f31ba56f294959d652bb7a9",
+    "folds": 8,
+    "fit_held": "35/5 per fold",
+    "held_labels_in_fit": false
+  },
+  "threshold": {
+    "fixed_diagnostic": [
+      0.13427734375,
+      0.1370849609375,
+      0.20556640625,
+      0.25390625,
+      0.22265625,
+      0.259765625,
+      0.1949462890625,
+      0.052032470703125
+    ],
+    "fixed_note": "historical deployed B0 vector applied to all 4 cells; descriptive only",
+    "search": "pilot search.search (V3.1/V4): 65 fit-only score quantiles + {0.001,1,maxF1}, initials {.01,.05,.15,.35,.65}, <=70/class, 6 starts x <=6 rounds, <=21000 vectors/problem, same Objective/lexicographic tie",
+    "reference": "B0_P0 cache at historical thresholds for every cell",
+    "problems_per_cell": 9,
+    "total_problems": 36,
+    "reuse": "B0_P0/C_P0 18 problems may reuse pilot results only if equivalence proven by exact recomputation; else recompute with same budget"
+  },
+  "gates": {
+    "source": "skin_multicondition_v4.gates.gate (unchanged)",
+    "scopes": [
+      "full40",
+      "merged_held40"
+    ],
+    "all_cells_vs": [
+      "deployed: B0_P0 at historical thresholds (new_weights=False)",
+      "B0_new: B0_P0 refit same scope (new_weights=True)"
+    ],
+    "C_P1_extra": "C_P1 vs B0_P1 refit same scope (new_weights=True)",
+    "B0_P1_no_self_gate": true,
+    "unsupported_protected_fold_class": "not qualified"
+  },
+  "analysis": {
+    "comparisons": [
+      "B0_P1-B0_P0",
+      "C_P1-C_P0",
+      "C_P0-B0_P0",
+      "C_P1-B0_P1",
+      "(C_P1-C_P0)-(B0_P1-B0_P0)"
+    ],
+    "bootstrap": {
+      "repeats": 2000,
+      "seed": 2026,
+      "unit": "8 inferred source groups (fold held sets)",
+      "recompute": "numerator and denominator"
+    },
+    "latency": {
+      "warmup": "first 5 val images by id",
+      "measure": "1 pass over 40 val images, CUDA synchronize",
+      "end_to_end": "read+preprocess+forward+merge, no threshold search",
+      "report": [
+        "p50",
+        "p95",
+        "peak VRAM",
+        "passes/image",
+        "pixels/image",
+        "GPU session time",
+        "CPU process time"
+      ]
+    }
+  },
+  "budget": {
+    "GPU_hours": 4,
+    "CPU_hours": 8,
+    "artifact_GiB": 8,
+    "reserve_disk_GiB": 15,
+    "paid_services": false
+  },
+  "decision_table": "plan section 8, applied mechanically in decide.py"
+}

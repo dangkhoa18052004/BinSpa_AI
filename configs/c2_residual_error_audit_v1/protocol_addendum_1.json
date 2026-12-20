@@ -1,0 +1,12 @@
+{
+  "version": "c2_residual_error_audit_v1",
+  "addendum": 1,
+  "written_at": "2026-11-19, after protocol lock and before any trace/result of this round was computed",
+  "reason": "three descriptive measurements identified while writing the trace code; they do not change the taxonomy, scope, priority order or tables of protocol.json",
+  "added": {
+    "threshold_band_cost (diagnostic only, not a metric, not a threshold choice)": "for each class k and factor f in {0.75, 0.5, 0.25}: replace ONLY class k of every merged-held fold threshold by f x threshold, recount with the standard Cache; report dTP, dFP and marginal precision dTP/(dTP+dFP). Purpose: tell whether below-threshold hits are separable from FPs by score. Never adopted, never compared to gates, never used to reach 18/32 nodule.",
+    "B0_FN_taxonomy": "the same FN taxonomy applied to B0 alone (routed source = B0 for every class) to describe GTs that C2_2026 recovers and B0 misses",
+    "view_distribution": "for TP and FN tiny GT of C2_2026: view (full vs tile1920) of the matched box / best hit; descriptive",
+    "near_box_IoU_bands": "for d_localization and e1 cases: count of best same-class operating box IoU in [0.1,0.3), [0.3,0.4), [0.4,0.5); area ratio and centre offset medians; descriptive"
+  }
+}

@@ -1,0 +1,41 @@
+import inspect
+import numpy as np
+import torch,ultralytics
+from .common import *
+from .metrics import native
+from scripts.context_detail_diagnostic.scoring import score,canvas_coco
+
+def main():
+ for p in [RD,CD,UD]:p.mkdir(parents=True,exist_ok=True)
+ assert not(CD/'protocol.json').exists()
+ with session('cpu','preflight_lock_reproduction_and_trajectory'):
+  h=read_json(D3R/'protected_files.json')['hashes']
+  for root in [D3R,D3C,D3U,ROOT/'scripts/context_detail_diagnostic']:
+   for f in root.rglob('*'):
+    if f.is_file() and '__pycache__' not in f.parts and f.suffix!='.pyc':h[str(f)]=sha(f)
+  write_json(RD/'protected_files.json',dict(at=now(),hashes=h));write_json(RD/'preflight.json',dict(at=now(),plan_sha256=sha(PLAN),GPU=command(['nvidia-smi']),storage=storage(1.4),torch=torch.__version__,ultralytics=ultralytics.__version__,single_agent=True))
+  assert read_json(D3R/'handoff.json')['status']=='COMPLETE_DIAGNOSTIC_ROUND';assert sha(WEIGHTS)=='fcf6a55130ff32db9ec92594f87f5eba4e6ced9725d7619e9b749add7c00709d'
+  for p,v in read_json(D3R/'input_manifest.json')['input_hashes'].items():assert sha(p)==v
+  paths=[D2R/f for f in ['paired_manifest.json','tensor_manifest.json','geometry_checks.json','evaluation_checks.json']]+[D2U/'paired_tensors_uint8.pt',D3C/'mixed_order.json',D3C/'protocol.json',D3R/'run_verification.json',D3R/'training_lock.json']
+  weights={name:dict(path=str(path),sha256=sha(path),key='model LIVE') for name,path in [('A1000',D2U/'A/checkpoint_1000.pt'),('B1000',D2U/'B/checkpoint_1000.pt'),('M1000',D3U/'M/checkpoint_1000.pt')]}
+  paths.extend(Path(m['path']) for m in weights.values());paths.append(WEIGHTS)
+  cfg=dict(at=now(),plan_sha256=sha(PLAN),weights=weights,B0=dict(path=str(WEIGHTS),sha256=sha(WEIGHTS)),input_hashes={str(p):sha(p) for p in paths},classes=LABELS,cohort=dict(pairs=49,parents=38,tiny=100,nodule=20,atrophic_scar=152,hypertrophic_scar=29),scoring_protocol_sha256=sha(D3C/'protocol.json'),scoring='Exact D3 native evaluator and same canvas A-only/A+B; live primary, no calibration for L',BN=dict(models=list(weights),passes=1,batches=49,batch_size=2,order='pair0..48, each[A_i,B_i]',precision='FP32 no_grad',only_BN_train=True,reset_running_stats=True,momentum=None,restore_original_momentum=True,only_mutable_persistent_state=['running_mean','running_var','num_batches_tracked']),BN_gate=dict(mean_native_AP50_gain=.05,or_nodule_canvas_TP_gain=4,tiny_floor=82,nodule_floor=12,atrophic_floor=144,hypertrophic_floor=26,native_AP_drop_max=.02,precision_drop_max=.01,FP_increase_relative_max=.05),L=dict(enabled='only pre_L decision RUN_L',LR=.0001,control_LR=.001,other_recipe='Exact D3 M recipe/order, betas/eps/grouping verified before run',seed=2026,updates=1000,inputs=2000,microbatch=2,effective_batch=2,native_epochs=20,criterion_update_every=50,AMP_init_scale=1024,growth_interval=1000000,gradient_clip=10,augmentation=False,warmup=False,LR_decay=False,BN_calibration=False),stability=dict(a_t='mean native A/B AP50',collapse_steps=[50,100,150,200],collapse_threshold=.01,V='mean(max(0,a_previous-a_current)) over20 intervals',V_ratio_max=.75,a1000_drop_max=.02,V_control_zero='N/A, do not create epsilon'),L_quality=dict(tiny_floor=87,nodule_floor=12,atrophic_floor=144,hypertrophic_floor=26,P_not_lower=True,FP_not_higher=True,AP500_not_lower=True),pilot=dict(tiny_floor=94,nodule_floor=20,atrophic_floor=150,hypertrophic_floor=28,P_not_lower=True,FP_not_higher=True,AP500_not_lower=True),budget=dict(GPU_seconds=10800,CPU_seconds=7200,artifact_GiB=5,reserve_GiB=10),tolerance=dict(counts='exact',metric_float=1e-6,output_float=1e-6),no_val_test=True,no_V5=True,no_serving_change=True)
+  write_json(CD/'protocol.json',cfg);write_json(CD/'bn_order.json',dict(batches=[[2*i,2*i+1] for i in range(49)],labels_used=False));write_json(RD/'input_manifest.json',cfg);write_json(RD/'protocol_lock.json',dict(at=now(),sha256=sha(CD/'protocol.json'),bn_order_sha256=sha(CD/'bn_order.json'),before_any_new_model_inference=True));task(0,'DONE','preflight/protected files');task(1,'DONE','input_manifest/protocol and BN order locked')
+  cached=torch.load(D2U/'paired_tensors_uint8.pt',weights_only=False);manifest=read_json(D2R/'paired_manifest.json');coco=canvas_coco(manifest['pairs']);reproduction=[]
+  for path in sorted((D3R/'canvas').glob('*/metrics.json')):
+   original=read_json(path);records=read_jsonl(path.parent/'predictions.jsonl');assert sha(path.parent/'predictions.jsonl')==original['predictions_sha256'];m=score(coco,records,manifest['canonical_targets'],original['weights'],original['policy']);assert m['points']==original['points'] and m['cohorts']==original['cohorts'] and m['targets']==original['targets'];assert abs(m['AP500']-original['AP500'])<=1e-6;reproduction.append(dict(path=str(path),status='PASS',kind='canvas',predictions_sha256=sha(path.parent/'predictions.jsonl')))
+  paths=list((D3R/'native').glob('*/metrics.json'))+list((D3U/'M').glob('step_*/*/*/metrics.json'))
+  for path in sorted(paths):
+   original=read_json(path);view=original.get('native_view',path.parent.name[-1] if path.parent.name[-1] in ['A','B'] else None)
+   if view is None:view=path.parent.parent.name
+   items=cached[0::2] if view=='A' else cached[1::2];records=read_jsonl(path.parent/'predictions.jsonl');assert sha(path.parent/'predictions.jsonl')==original['predictions_sha256'];m=native(items,records,read_json(path.parent/'cap_trace.json'),manifest['canonical_targets'],original['arm'],view,original['step']);assert m['points']==original['points'] and m['canonical_cohorts']==original['canonical_cohorts'] and m['targets']==original['targets'];assert abs(m['AP500']-original['AP500'])<=1e-6;reproduction.append(dict(path=str(path),status='PASS',kind='native',predictions_sha256=sha(path.parent/'predictions.jsonl')))
+  write_json(RD/'reproduction.json',dict(at=now(),status='PASS',results=reproduction,checked=len(reproduction)));print('D4 CACHE REPRODUCTION PASS',len(reproduction),flush=True)
+  summary=[];exposures=[]
+  for name,folder in [('A',D2U/'A'),('B',D2U/'B'),('M',D3U/'M')]:
+   trace=read_jsonl(folder/'loss_trace.jsonl');assert len(trace)==1000 and [r['step'] for r in trace]==list(range(1,1001));exposures.append(dict(model=name,inputs=2000,GT_exposures=sum(r['GT_batch'] for r in trace),nodule_one2one_positive_assignments=sum(r['assignments']['one2one']['per_class'][4] for r in trace),AMP_skips=max(r['skips'] if 'skips' in r else r.get('skipped_steps',0) for r in trace)))
+   for low,high in [(1,100),(301,500),(901,1000)]:
+    rr=[r for r in trace if low<=r['step']<=high];grad=np.array([r['gradient_norm'] if 'gradient_norm' in r else r['grad_norm'] for r in rr]);summary.append(dict(model=name,window=f'{low}-{high}',n=len(rr),mean_loss=float(np.mean([r['loss'] for r in rr])),mean_preclip_gradient=float(grad.mean()),fraction_preclip_gt10=float((grad>10).mean()),AMP_skips=max(r.get('skips',0) for r in rr),o2m_first=rr[0].get('native_o2m'),o2m_last=rr[-1].get('native_o2m'),loss_components='native one2one box/cls/l1' if 'loss_components' in rr[0] else 'MISSING'))
+  assert [r['GT_exposures'] for r in exposures]==[87159,28469,57717];assert [r['nodule_one2one_positive_assignments'] for r in exposures]==[1466,853,1159]
+  write_csv(RD/'trajectory_summary.csv',summary,list(summary[0]));write_csv(RD/'exposure_comparison.csv',exposures,list(exposures[0]))
+  (RD/'optimization_audit.md').write_text('# Optimization audit\n\nD2A/B and D3M exposure totals and nodule positive assignments verified against all1000 update rows; these are repeated exposures, not independent lesions. See trajectory_summary.csv and exposure_comparison.csv.\n\nPreclip gradients>10 show clipping is active; not AMP overflow or proof of exploding gradients/LR cause. M native components are returned one2one box/cls/l1, not a decomposition whose sum equals weighted E2E total. D2 components MISSING. Source2.11 BatchNorm implementation and documentation checked; no package upgrade.\n\nD3 resumed exactly at300 with0 discarded optimizer rows for batched prediction parsing; its equivalence check and technical_resume.json are retained. D4 will inspect full inference flags/buffers and reinfer M before calibration.\n',encoding='utf8');task(3,'DONE','trajectory/exposure totals verified; clipping versus overflow separated')
+if __name__=='__main__':main()

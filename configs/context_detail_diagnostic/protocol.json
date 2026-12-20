@@ -1,0 +1,141 @@
+{
+  "at": "2026-11-15T08:09:51.245829+07:00",
+  "plan_sha256": "7846c4bb07fa98550d655a4cf9b8da0f1e76a5a1d041e32eeb4c614f8f9e6f20",
+  "weights": {
+    "B0": {
+      "path": "E:\\Project\\BinSpa_AI\\models\\candidates\\skin_multicondition_v1_rr1\\detector.pt",
+      "sha256": "fcf6a55130ff32db9ec92594f87f5eba4e6ced9725d7619e9b749add7c00709d",
+      "view": "frozen B0 bundle"
+    },
+    "A1000": {
+      "path": "E:\\Project\\BinSpa_AI\\runs\\small_lesion_scale_diagnostic\\shifted_windows_v1\\A\\checkpoint_1000.pt",
+      "sha256": "ef095f44a57141b06a1688237c4e53544f21eba49714ab172aca2e930976a8be",
+      "view": "checkpoint model key LIVE, never EMA"
+    },
+    "B1000": {
+      "path": "E:\\Project\\BinSpa_AI\\runs\\small_lesion_scale_diagnostic\\shifted_windows_v1\\B\\checkpoint_1000.pt",
+      "sha256": "6aba264889ef4d4f4470eb506a71466b8f669cf06df0e144dcec3c267da17b41",
+      "view": "checkpoint model key LIVE, never EMA"
+    }
+  },
+  "input_hashes": {
+    "E:\\Project\\BinSpa_AI\\reports\\small_lesion_scale_diagnostic\\shifted_windows_v1\\paired_manifest.json": "4c22831f1e55d63ea0634ecdda95190ece53b9dad9287c019a698c9df6ab5744",
+    "E:\\Project\\BinSpa_AI\\reports\\small_lesion_scale_diagnostic\\shifted_windows_v1\\tensor_manifest.json": "b35ae6837b35ed828e0b087ae5ce0217de613293f0a8a87cdc97fc9fb1492244",
+    "E:\\Project\\BinSpa_AI\\reports\\small_lesion_scale_diagnostic\\shifted_windows_v1\\geometry_checks.json": "e2299fb4d785f30de4ba963a42db2a653d95044fd2a8be9d27a61f92c0712b07",
+    "E:\\Project\\BinSpa_AI\\reports\\small_lesion_scale_diagnostic\\shifted_windows_v1\\evaluation_checks.json": "e1ea09e60f5a520caebacf0c611074c3353fb5ed322acfefd4c3645ffb5cd65f",
+    "E:\\Project\\BinSpa_AI\\reports\\small_lesion_scale_diagnostic\\shifted_windows_v1\\training_lock.json": "42ee0987d7908667ec9c58d21e393c22de92fedc0ed587215708239dd2938a04",
+    "E:\\Project\\BinSpa_AI\\reports\\small_lesion_scale_diagnostic\\shifted_windows_v1\\run_verification.json": "886a20f7af8c43841e2dc5622b5a8719613c091e9c4c451057e0308104052761",
+    "E:\\Project\\BinSpa_AI\\runs\\small_lesion_scale_diagnostic\\shifted_windows_v1\\paired_tensors_uint8.pt": "a0427af0d1efabbf5483fbc29133cd8aab5cb43d1d49edfb29e5d6cf3979c1d3",
+    "E:\\Project\\BinSpa_AI\\configs\\small_lesion_scale_diagnostic\\shifted_windows_v1\\pair_order.json": "b1020d66ac6199e5b8dbf3e0c174b13b59d8573a658e25ecb645d3a094a23cf8",
+    "E:\\Project\\BinSpa_AI\\runs\\small_lesion_scale_diagnostic\\shifted_windows_v1\\A\\checkpoint_400.pt": "658230136defea2fcaebb0529817391dca0289361d87628e5d43f625deb2bc58",
+    "E:\\Project\\BinSpa_AI\\runs\\small_lesion_scale_diagnostic\\shifted_windows_v1\\A\\checkpoint_1000.pt": "ef095f44a57141b06a1688237c4e53544f21eba49714ab172aca2e930976a8be",
+    "E:\\Project\\BinSpa_AI\\runs\\small_lesion_scale_diagnostic\\shifted_windows_v1\\B\\checkpoint_400.pt": "6f558b572cbffd1b24846e762421b533b7c2d5dc314b347528ee45492926e947",
+    "E:\\Project\\BinSpa_AI\\runs\\small_lesion_scale_diagnostic\\shifted_windows_v1\\B\\checkpoint_1000.pt": "6aba264889ef4d4f4470eb506a71466b8f669cf06df0e144dcec3c267da17b41"
+  },
+  "classes": [
+    "closed_comedo",
+    "open_comedo",
+    "papule",
+    "pustule",
+    "nodule",
+    "melasma",
+    "atrophic_scar",
+    "hypertrophic_scar"
+  ],
+  "thresholds": [
+    0.05,
+    0.1,
+    0.25
+  ],
+  "primary_threshold": 0.1,
+  "floor": 0.001,
+  "native_cap": 2000,
+  "view_cap": 500,
+  "canvas_cap": 500,
+  "NMS": {
+    "class_aware": true,
+    "IoU": 0.7,
+    "stable_tie": "score desc, A beforeB, original prediction index"
+  },
+  "canvas": "source-coordinate window A; invert actual padding/scale metadata; GT onlyA; all valid annotations before canonical subset",
+  "native_reproduction": "D2 predictions/metrics/traces at0/400/1000, no additional NMS",
+  "run_M": {
+    "enabled": "only after fixed pre_M_decision",
+    "initializer": "B0",
+    "updates": 1000,
+    "inputs": 2000,
+    "viewA": 1000,
+    "viewB": 1000,
+    "seed": 2026,
+    "LR": 0.001,
+    "weight_decay": 0,
+    "microbatch": 2,
+    "effective_batch": 2,
+    "gradient_clip": 10,
+    "AMP_init_scale": 1024,
+    "growth_interval": 1000000,
+    "native_epochs": 20,
+    "criterion_update_every": 50,
+    "quality_early_stop": false
+  },
+  "mixed_view_order": "choose orientation minimizing sum absolute per-pair cumulative A/B imbalance after batch; tie alternate orientation by update index; seed2026 initial parity0",
+  "milestones": [
+    0,
+    50,
+    100,
+    150,
+    200,
+    250,
+    300,
+    350,
+    400,
+    450,
+    500,
+    550,
+    600,
+    650,
+    700,
+    750,
+    800,
+    850,
+    900,
+    950,
+    1000
+  ],
+  "EMA_milestones": [
+    0,
+    400,
+    1000
+  ],
+  "budget": {
+    "GPU_seconds": 10800,
+    "CPU_seconds": 7200,
+    "artifact_GiB": 5,
+    "reserve_GiB": 10
+  },
+  "gates_preM": {
+    "tiny_TP": 95,
+    "nodule_TP": 20,
+    "atrophic_TP": 150,
+    "hypertrophic_TP": 28,
+    "P_drop": 0,
+    "FP_increase": 0
+  },
+  "gates_M": {
+    "tiny_TP_gain": 5,
+    "nodule_TP": 20,
+    "atrophic_TP_floor": 150,
+    "hypertrophic_TP_floor": 28,
+    "P_drop": 0.01,
+    "FP_relative_increase": 0.05
+  },
+  "panel": "9 D2B nodule errors; then first12 state-changing targets sorted tiny,nodule,scars,others then annotation_id",
+  "bootstrap": {
+    "repeats": 2000,
+    "seed": 2026,
+    "unit": "source parent"
+  },
+  "no_val_test": true,
+  "no_serving_change": true,
+  "no_V5": true
+}

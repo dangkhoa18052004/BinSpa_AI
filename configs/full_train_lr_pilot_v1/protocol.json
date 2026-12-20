@@ -1,0 +1,77 @@
+{
+  "at": "2026-11-15T14:05:46.309052+07:00",
+  "version": "full_train_lr_pilot_v1",
+  "B0": "E:\\Project\\BinSpa_AI\\models\\candidates\\skin_multicondition_v1_rr1\\detector.pt",
+  "B0_sha256": "fcf6a55130ff32db9ec92594f87f5eba4e6ced9725d7619e9b749add7c00709d",
+  "train_images": 190,
+  "val_images": 40,
+  "epochs": 20,
+  "seed": 2026,
+  "updates_per_epoch": 1118,
+  "updates_per_branch": 22360,
+  "inputs_per_branch": 44720,
+  "arms": {
+    "control": 0.001,
+    "candidate": 0.0001
+  },
+  "batch": 2,
+  "effective_batch": 2,
+  "optimizer": {
+    "type": "AdamW",
+    "groups": 1,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "weight_decay": 0
+  },
+  "AMP": {
+    "init_scale": 1024,
+    "growth_interval": 1000000
+  },
+  "gradient_clip": 10,
+  "criterion_update_every": 1118,
+  "augmentation": false,
+  "warmup": false,
+  "LR_decay": false,
+  "BN_calibration": false,
+  "teacher": false,
+  "result_checkpoint": "FINAL_BUDGET_LIVE_ONLY; EMA secondary only, no validation/checkpoint selection during train",
+  "profile": {
+    "head": "one2one",
+    "imgsz": 1280,
+    "tile": 1920,
+    "cap": 2000
+  },
+  "output_cap": 500,
+  "score_floor": 0.001,
+  "evaluation": "same V3.1/V4 profile and gate/search for B0/control/candidate; full40 val plus8 inferred-group held fits; historical B0 and refit B0 separate",
+  "historical_thresholds": [
+    0.13427734375,
+    0.1370849609375,
+    0.20556640625,
+    0.25390625,
+    0.22265625,
+    0.259765625,
+    0.1949462890625,
+    0.052032470703125
+  ],
+  "limits": {
+    "GPU_seconds": 43200,
+    "CPU_seconds": 28800,
+    "artifact_GiB": 32,
+    "reserve_GiB": 15
+  },
+  "projected_GPU_seconds_training": 6169.327272726976,
+  "projected_GPU_seconds_with_reserve": 12596.322727272207,
+  "projected_final_checkpoint_GiB": 2,
+  "manifest_sha256": "fe6949dba398d02d016a9915465c7c7293148f646df182d5286a516eaefb4fe4",
+  "order_sha256": "090cc233dd131748ac62c2103bc5cdcf8441450ca0591102aac3db822f4c59f2",
+  "tensor_manifest_sha256": "f44464027de5057a108a793a86c2f990c480e1742280ce8856c136cb05448a4c",
+  "V31_protocol_sha256": "8d7805cfe24b46a840caa5aba44deba4222b55c3ab1377f1d643ec025b780b63",
+  "V4_protocol_sha256": "810a5c8910812e550e97bdc73b1c7858e6d9c0d06f707fa000e1f8eada55434a",
+  "test_used": false,
+  "active_serving_change": false,
+  "paid_services": false
+}

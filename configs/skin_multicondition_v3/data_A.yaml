@@ -1,0 +1,9 @@
+{
+  "path": "E:\\Project\\BinSpa_AI\\datasets\\skin_multicondition_v1",
+  "train": "E:\\Project\\BinSpa_AI\\datasets\\skin_multicondition_v1\\yolo\\images\\train",
+  "val": "E:\\Project\\BinSpa_AI\\datasets\\skin_multicondition_v1\\yolo\\images\\val",
+  "nc": 1,
+  "names": {
+    "0": "acne_untyped"
+  }
+}

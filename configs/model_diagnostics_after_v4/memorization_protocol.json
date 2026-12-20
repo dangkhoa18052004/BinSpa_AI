@@ -1,0 +1,22 @@
+{
+  "base_protocol_sha256": "1a74066e2435ea101faa66675c35c8aba00556e22f3d525cb9cb209ac01d48f5",
+  "augmentation": false,
+  "loss": "native E2ELoss",
+  "LR": 0.001,
+  "weight_decay": 0,
+  "AMP_init_scale": 1024,
+  "microbatch": 2,
+  "effective_batch": 2,
+  "thresholds": [
+    0.05,
+    0.1,
+    0.25
+  ],
+  "check_steps": "0 and every50 actual updates",
+  "native_epoch_updates": 50,
+  "M2_max": 500,
+  "M16_max": 1000,
+  "stop": "joint precision/recall>=.9 at same threshold and AP50>=.9 for2 consecutive checks",
+  "best_rule": "max AP50, then recall at.1; live weights, EMA reported separately",
+  "cache_sha256": "7271c550678ddd5a127211d1ff1a221bb3b4ca96bf634427279602668fb3ec88"
+}

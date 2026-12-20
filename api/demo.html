@@ -37,6 +37,12 @@
   .staff input { display: inline; vertical-align: -2px; }
   .tech { border: 2px dashed #9aa5ab; }
   details summary { cursor: pointer; font-weight: 600; margin: 6px 0; }
+  button.sk { padding: 4px 10px; font-size: 13px; background: #e7eef0; color: var(--text); }
+  button.sk:disabled { opacity: .6; cursor: default; }
+  .skrow td { background: #f3f8f9; }
+  .skbox { display: flex; gap: 12px; align-items: flex-start; }
+  .skbox canvas { width: 112px; height: 112px; flex: none; border: 1px solid var(--line); }
+  .skbox ol { margin: 0 0 4px; padding-left: 20px; }
 </style>
 </head>
 <body>
@@ -69,7 +75,11 @@ const GROUP_NAMES = { inflammatory: 'Mụn viêm (chưa rõ loại)', non_inflam
 const LOC_COLOR = '#9aa5ab';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-let key = '';
+const SK_NAMES = { '2A_acne_vulgaris': 'Mụn trứng cá thông thường', '2A_acne_pustular': 'Mụn mủ', '2A_acne_cystic': 'Mụn nang',
+  '2A_comedone_closed': 'Mụn đầu trắng', '2A_comedone_open': 'Mụn đầu đen', '2A_milium': 'Mụn thịt (milium)', '2A_rosacea': 'Chứng đỏ mặt (rosacea)',
+  '1B_skin': 'Da không có bệnh lý' };
+const SK_RISK = { low: 'thấp', medium: 'trung bình', high: 'cao' };
+let lastFile = null, skinive = null, key = '';
 try { key = localStorage.getItem('binspa_key') || ''; } catch (e) {}
 $('key').value = key;
 
@@ -78,6 +88,7 @@ for (const id of ['cam', 'pick']) $(id).addEventListener('change', e => { if (e.
 async function analyze(file) {
   $('result').innerHTML = '';
   $('busy').style.display = 'block';
+  lastFile = file;
   key = $('key').value.trim();
   try { localStorage.setItem('binspa_key', key); } catch (e) {}
   const form = new FormData();
@@ -175,14 +186,85 @@ async function draw(canvasId, file, size, boxes) {
 
 function label(p) {
   if (p.tier === 'A') return { name: NAMES[p.type], color: COLORS[p.type], key: p.type };
-  const guess = p.guess_type ? `AI đoán: ${NAMES[p.guess_type]} (chưa chắc)` : '';
+  const guess = p.guess_type ? `AI đoán: ${NAMES[p.guess_type]}` : '';
   if (p.tier === 'B') return { name: GROUP_NAMES[p.group] + (guess ? ' · ' + guess : ''), color: GROUP_COLORS[p.group], key: p.group };
   if (guess) return { name: guess, color: COLORS[p.guess_type], key: 'guess' };
   return { name: 'Nghi là mụn (chưa rõ loại)', color: LOC_COLOR, key: 'loc' };
 }
 
+async function skStatus() {
+  try {
+    const res = await fetch('skinive/status', { headers: key ? { 'X-API-Key': key } : {} });
+    return res.ok ? await res.json() : null;
+  } catch (e) { return null; }
+}
+
+function skUsage(s) {
+  return s && s.calls_used != null ? `Đã dùng ${s.calls_used}/${s.cap} lần gọi Skinive của bản demo.` : '';
+}
+
+const SK_ERRORS = {
+  scan_budget_exhausted: 'Đã hết số lần gọi Skinive dành cho bản demo.',
+  previous_attempt_unreconciled: 'Lần gọi Skinive trước không rõ kết quả. Cần kiểm tra Skinive Dashboard trước khi gọi tiếp.',
+  provider_unauthorized_401: 'Skinive từ chối API key (401). Kiểm tra lại key trong .env.c3_skinive_demo_v1.',
+  provider_quota_or_access_expired_1: 'Gói Skinive đã hết lượt hoặc hết hạn.',
+  SKINIVE_DERM_API_TOKEN_empty: 'Chưa có API key Skinive trong .env.c3_skinive_demo_v1.',
+};
+
+function skRegion(canvas, region, bbox) {
+  const img = new Image();
+  img.src = URL.createObjectURL(lastFile);
+  return img.decode().then(() => {
+    const [x0, y0, x1, y1] = region, ctx = canvas.getContext('2d');
+    canvas.width = canvas.height = 224;
+    const k = 224 / (x1 - x0);
+    ctx.drawImage(img, x0, y0, x1 - x0, y1 - y0, 0, 0, 224, 224);
+    URL.revokeObjectURL(img.src);
+    ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.setLineDash([4, 3]);
+    ctx.strokeRect((bbox[0] - x0) * k - 3, (bbox[1] - y0) * k - 3, (bbox[2] - bbox[0]) * k + 6, (bbox[3] - bbox[1]) * k + 6);
+  });
+}
+
+async function askSkinive(i, bbox, btn) {
+  const cell = $('sk' + i).firstElementChild;
+  $('sk' + i).hidden = false;
+  btn.disabled = true;
+  cell.innerHTML = '<span class="muted">Đang hỏi Skinive…</span>';
+  const form = new FormData();
+  form.append('image', lastFile);
+  form.append('bbox', bbox.join(','));
+  let msg;
+  try {
+    const res = await fetch('skinive', { method: 'POST', body: form, headers: key ? { 'X-API-Key': key } : {} });
+    const d = await res.json();
+    if (!res.ok) throw new Error(SK_ERRORS[d.error] || `Lỗi Skinive: ${d.error || res.statusText}`);
+    skinive = { ...skinive, calls_used: d.calls_used, cap: d.cap };
+    $('skUsage').textContent = skUsage(skinive);
+    if (d.outcome === 'predict_success') {
+      const p = d.predict;
+      cell.innerHTML = `<div class="skbox"><canvas></canvas><div><b>Skinive nhận định</b> <span class="muted">(vùng ${d.region_size[0]}×${d.region_size[1]} px đã gửi, nét đứt là nốt #${i + 1})</span>
+        <ol>${p.top.map(t => `<li>${esc(SK_NAMES[t.class_raw] || t.class)} <span class="muted">(${esc(t.class)})</span>: ${t.probability}%${t.risk_level ? ` · rủi ro ${esc(SK_RISK[t.risk_level.toLowerCase()] || t.risk_level)}` : ''}</li>`).join('')}</ol>
+        ${p.recommendation ? `<span class="muted">${esc(p.recommendation)}</span>` : ''}</div></div>`;
+      await skRegion(cell.querySelector('canvas'), d.region, bbox);
+      return;
+    }
+    if (d.outcome === 'validate_rejected_no_predict')
+      msg = 'Skinive từ chối vùng ảnh này ở bước kiểm tra (thường do thấy khuôn mặt hoặc không phải ảnh da cận cảnh). Không có nhận định.';
+    else {
+      const code = d.error ? d.error.code : d.outcome.replace(/^stopped_/, '');
+      msg = SK_ERRORS[code] || `Skinive không trả kết quả: ${code}${d.error && d.error.http_status ? ' (HTTP ' + d.error.http_status + ')' : ''}.`;
+    }
+  } catch (err) {
+    msg = err.message;
+    btn.disabled = false;  // nothing reached Skinive (or the server refused first): asking again is safe
+  }
+  cell.innerHTML = `<p class="note">${esc(msg)}</p>`;
+}
+
 async function showTiered(file, data) {
   const preds = data.predictions || [], c = data.counts || {};
+  if (!skinive || !skinive.enabled) skinive = await skStatus();
+  const sk = !!(skinive && skinive.enabled && preds.length);
   const nA = preds.filter(p => p.tier === 'A').length, nB = preds.filter(p => p.tier === 'B').length;
   let html = '<div class="card">' + (data.warnings || []).map(w => `<p class="note">${esc(w.message)}</p>`).join('');
   html += `<p><b>AI khoanh ${preds.length} nốt</b>: ${nA} nốt ghi loại, ${nB} nốt ghi nhóm, ${c.location_only || 0} nốt chỉ khoanh vị trí
@@ -192,16 +274,20 @@ async function showTiered(file, data) {
   for (const t of Object.keys(NAMES)) if ((c.type || {})[t]) legend.push(`<span style="--c:${COLORS[t]}">${NAMES[t]}: ${c.type[t]}</span>`);
   for (const g of Object.keys(GROUP_NAMES)) if ((c.group || {})[g]) legend.push(`<span style="--c:${GROUP_COLORS[g]}">${GROUP_NAMES[g]}: ${c.group[g]}</span>`);
   const nGuess = preds.filter(p => p.tier === 'C' && p.guess_type).length;
-  if (nGuess) legend.push(`<span style="--c:${LOC_COLOR}">AI đoán loại (chưa chắc), nét đứt: ${nGuess}</span>`);
+  if (nGuess) legend.push(`<span style="--c:${LOC_COLOR}">AI đoán loại, nét đứt: ${nGuess}</span>`);
   if (c.location_only - nGuess > 0) legend.push(`<span style="--c:${LOC_COLOR}">Nghi là mụn (chưa rõ loại): ${c.location_only - nGuess}</span>`);
   html += `<canvas id="cv"></canvas><div class="legend">${legend.join('')}</div>`;
   if (preds.length) {
-    html += '<table><thead><tr><th>#</th><th>AI ghi</th><th>Khả năng đúng</th></tr></thead><tbody>' + preds.map((p, i) => {
+    html += `<table><thead><tr><th>#</th><th>AI ghi</th><th>Khả năng đúng</th>${sk ? '<th>Skinive</th>' : ''}</tr></thead><tbody>` + preds.map((p, i) => {
       const l = label(p);
       const prob = p.tier === 'C' ? (p.guess_type ? `${Math.round(p.guess_probability * 100)}% đúng loại` : `${Math.round(p.lesion_probability * 100)}% là mụn`)
         : `${Math.round(p.probability * 100)}%`;
-      return `<tr class="${p.tier === 'C' ? 'low' : ''}"><td class="num">${i + 1}</td><td>${esc(l.name)}</td><td>${prob}</td></tr>`;
+      return `<tr class="${p.tier === 'C' ? 'low' : ''}"><td class="num">${i + 1}</td><td>${esc(l.name)}</td><td>${prob}</td>` +
+        (sk ? `<td><button class="sk" data-i="${i}">Hỏi</button></td></tr><tr class="skrow" id="sk${i}" hidden><td colspan="4"></td></tr>` : '</tr>');
     }).join('') + '</tbody></table>';
+    if (sk) html += `<p class="muted">Cột Skinive: ý kiến thứ hai từ dịch vụ ngoài Skinive (Dermatology API). Bấm "Hỏi" thì một vùng vuông quanh nốt đó
+      được gửi tới Skinive và lưu phía Skinive. Skinive không nhận ảnh có khuôn mặt, không có lớp mụn sẩn, nám, sẹo và không khoanh nốt, nên chỉ để tham khảo.
+      <span id="skUsage">${skUsage(skinive)}</span></p>`;
   }
   html += `<p class="muted">${esc(data.statement || '')} ${esc(data.disclaimer || '')}</p></div>`;
   if (data.technical) {
@@ -215,6 +301,7 @@ async function showTiered(file, data) {
       '</tbody></table></details></div>';
   }
   $('result').innerHTML = html;
+  if (sk) document.querySelectorAll('button.sk').forEach(b => b.addEventListener('click', () => askSkinive(+b.dataset.i, preds[+b.dataset.i].bbox, b)));
   await draw('cv', file, data.image_size, preds.map(p => ({ bbox: p.bbox, color: label(p).color, dashed: p.tier === 'C' })));
   if (data.technical) await draw('cvTech', file, data.image_size, data.technical.boxes.map(b => ({ bbox: b.bbox, color: COLORS[b.type], dashed: true })));
 }

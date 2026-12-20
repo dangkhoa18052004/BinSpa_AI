@@ -1,0 +1,64 @@
+{
+  "contract_version": "skinive-face-scanner-2026-11-25-a",
+  "status": "DOCUMENTED_HOST_PENDING",
+  "status_rule": "Set to VERIFIED only after the account owner confirms direct_api.base_url from THEIR generated widget link (Dashboard > Products > globe action). Never infer a host.",
+  "integration_mode": "direct_api",
+  "product": "Skinive Face Scanner (separate from the Skinive Dermatology API)",
+  "sources": {
+    "in_app_docs": "my.skinive.com/app/inner/face-scanner/docs/{api-description,setup-access,widget-integration,api-reference} (login-gated pages; text read from the panel's public JS bundle assets/index.e60b260f.js on 2026-11-25)",
+    "marketing": "https://skinive.com/face-scanner/",
+    "caveat": "In-app docs say 'dev release' and use pharmacy terminology; confirm in the account."
+  },
+  "direct_api": {
+    "base_url": null,
+    "base_url_doc_placeholder": "SCANNER_BASE_URL",
+    "create": {
+      "method": "POST",
+      "path": "/api/widget/scan",
+      "auth_query_param": "key",
+      "credential": "SKINIVE_WIDGET_KEY (pharmacy-scoped widget key; spends scan credits)",
+      "content": "multipart",
+      "image_field": "image",
+      "optional_fields_documented": ["language", "image_base64", "image_front_b64", "image_left_b64", "image_right_b64"],
+      "language": "en"
+    },
+    "sync_result": true,
+    "response_documented": "scan_id, analysis and recommendations returned directly",
+    "result_route_with_widget_key": null,
+    "failures_documented": {"401": "invalid or inactive key", "402": "blocked subscription", "503": "quota-service failure; scan blocked"},
+    "accounting_documented": "One credit reserved before AI processing; confirmed failures release the hold; ambiguous failures may keep a reservation for admin review; do not blindly retry.",
+    "usage_per_scan": 1,
+    "image": {
+      "documented_formats": ["JPEG", "PNG", "WebP"],
+      "documented_views": "one primary image required; optional left/right views",
+      "format": "JPEG",
+      "max_side_px": 2048,
+      "min_side_px": 0,
+      "max_bytes": 10000000,
+      "local_choice_note": "max_side/max_bytes are local conservative choices; Skinive size limits are UNDOCUMENTED"
+    }
+  },
+  "management_api": {
+    "base_url": "https://api.skiniver.com/client/v0/face_scanner",
+    "auth": "Authorization: Bearer <Skinive access token> (SKINIVE_API_TOKEN); does NOT accept widget key",
+    "used_here": ["GET /products", "GET /usage", "GET /history/{scan_id}?product_id"],
+    "history_path_template": "/history/{scan_id}",
+    "never_used_here": ["POST/PUT/DELETE /catalog", "POST /catalog/import"],
+    "envelope": "{\"error\": {\"error_code\": -1}, \"data\": {...}}; -1 means success",
+    "history_fields": "UNDOCUMENTED; docs say history excludes face images, user identities, biometric estimates, raw assessments, feedback comments"
+  },
+  "output_documented": {
+    "concern_object": {"concern": "canonical English", "label": "localized", "confidence": "model estimate 0..1"},
+    "max_concerns_per_scan": 10,
+    "vocabulary": ["wrinkles", "fine lines", "aging", "loss of firmness", "sagging", "rough texture",
+                   "dryness", "dehydration", "flaking", "damaged skin barrier",
+                   "acne", "oiliness", "enlarged pores",
+                   "dark circles", "redness", "irritation", "sensitivity", "pigmentation", "uneven skin tone", "dullness", "dull complexion",
+                   "sun damage", "sun protection needed"],
+    "other_fields": ["sex (+label, NOT displayed)", "skin_texture_type (+label)", "detected_skin_types (+labels)", "overall_assessment (free text)"],
+    "boxes_masks_zones": "NOT DOCUMENTED",
+    "severity_scale": "NOT DOCUMENTED",
+    "nesting_inside_analysis": "NOT DOCUMENTED; to be recorded from the first live sample"
+  },
+  "retention_documented": "No central scan-delete endpoint; automatic scan deletion not enabled in this dev release."
+}

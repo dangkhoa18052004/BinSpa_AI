@@ -1,0 +1,99 @@
+{
+  "seed": 2026,
+  "epochs": 60,
+  "resolution": 1280,
+  "positional_encoding_size": 80,
+  "micro_batch": 2,
+  "accumulation": 4,
+  "effective_batch": 8,
+  "inputs": 45600,
+  "inputs_per_epoch": 760,
+  "optimizer_calls": 5700,
+  "recipe": {
+    "optimizer": "AdamW with official get_param_dict groups (ViT layer decay, component decay, encoder lr)",
+    "lr": 0.0001,
+    "lr_encoder": 0.00015,
+    "weight_decay": 0.0001,
+    "lr_vit_layer_decay": 0.8,
+    "lr_component_decay": 0.7,
+    "drop_path": 0.0,
+    "warmup_epochs": 0,
+    "schedule": "constant (official 'step' scheduler, lr_drop 100 never reached within 100 epochs)",
+    "ema_decay": 0.993,
+    "ema_tau": 100,
+    "clip_grad_norm": 0.1
+  },
+  "AMP": "float16",
+  "scaler": "torch default 65536, growth_interval2000",
+  "normalization": "ImageNet mean/std; padding114, zero padding mask (historical RF-DETR)",
+  "loss": "official SetCriterion normalized by each microbatch GT and training group_detr13; weighted sum divided by accumulation4 exactly once, then backward; average of microbatch-normalized losses, not concatenated GT-weighted batch",
+  "EMA": "historical ModelEMA decay .993 tau100, after each optimizer call including AMP skip; successful updates and skips logged separately",
+  "scheduler": "historical constant LambdaLR 1.0, stepped each call; official step lr_drop100 not reached",
+  "checkpoint": "only EMA at completed epoch60 scored; atomic latest for recovery",
+  "augmentation": "exact Inputs/ViewCache/augment from NB1 as FT2 uses: full affine fallback; context no affine; same seeds/order; all 8 classes retained",
+  "init": "COCO load followed by new canonical class heads (constructor initialization), box heads retained; never project-selected weights",
+  "query": {
+    "inference": 300,
+    "training": 3900,
+    "group_detr": 13,
+    "native_topk": 500,
+    "semantics": "500 query/class pairs from 300 boxes x8; not YOLO cap2000"
+  },
+  "inference": {
+    "full": true,
+    "tile": 1920,
+    "overlap": 0.25,
+    "resolution": 1280,
+    "precision": "FP32 no TF32",
+    "padding": "bottom/right114 to /32, zero mask as historical RF-DETR",
+    "score_floor": 0.001,
+    "native": "sigmoid, discard unused logit8, top500 query/class pairs; no native NMS",
+    "system": "route raw primary classes0,1,2,3,5,6 + unchanged B0 classes4,7; class NMS .70, cap2000 then stable global top500 before thresholds"
+  },
+  "threshold": {
+    "folds": "reports/skin_multicondition_v3_1/fold_manifest.json",
+    "fit": 35,
+    "held": 5,
+    "nfolds": 8,
+    "system": "freeze C2 historical classes4/7 thresholds per fold; fit six only for BOTH C2 refit and NB2",
+    "detector": "fit eight for RF-DETR with unchanged historical search; reuse historical B0/FT2",
+    "objective": "historical V4 Objective against B0 historical fit metrics",
+    "grid": "65 fit-score quantiles + .001,1,F1 and starts up to70/class",
+    "budget": "6 starts x6 coordinate rounds, <=21000 vectors/fold",
+    "ties": "feasible, least violation, J, tiny, precision, lower FP/image, lower thresholds in canonical order",
+    "S0": "40 held images merged",
+    "S3": "remove image155/86 from held results without refit"
+  },
+  "decision": {
+    "order": [
+      "TECHNICAL_NOT_READY",
+      "RESOURCE_NOT_READY",
+      "PROMISING_ONE_SEED",
+      "TRADEOFF",
+      "NO_IMPROVEMENT"
+    ],
+    "promising": "all criteria vs C2 six-threshold refit, AND same criteria vs historical C2 (conservative replacement veto)",
+    "conditions": {
+      "recall_delta_min": 0.01,
+      "tiny_delta_min": 0.02,
+      "precision_delta_min": 0,
+      "FP_per_image_delta_max": 0,
+      "AP50_95_delta_min": 0,
+      "B0_TP_delta_min": 0,
+      "B0_per_class_precision_delta_min": -0.02,
+      "other_per_class_recall_delta_min": -0.02,
+      "S3_recall_and_tiny_delta": "both>0"
+    },
+    "tradeoff": "not promising and any strict improvement in recall, tiny, precision, FP/image(lower), AP50-95 vs C2 refit",
+    "no_improvement": "otherwise after valid complete run",
+    "epsilon": 1e-12,
+    "note": "ordered exclusive states; practical one-seed development criteria, no statistical/clinical claim"
+  },
+  "budget": {
+    "gpu_seconds": 21600,
+    "cpu_seconds": 7200,
+    "new_bytes": 6442450944,
+    "reserve_bytes": 16106127360
+  },
+  "interruption": "resume same run only from full atomic state at optimizer boundary; never score partial EMA; stop at budget; no recipe rescue or extra run"
+}

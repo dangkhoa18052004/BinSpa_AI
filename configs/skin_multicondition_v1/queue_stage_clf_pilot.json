@@ -1,0 +1,40 @@
+{
+  "at": "2026-11-11T13:22:48.796731+07:00",
+  "task": "P18_pilot",
+  "lock": "reports/skin_multicondition_v1/gates/benchmark_lock.json",
+  "protocol": "configs/skin_multicondition_v1/classifier_branch.yaml",
+  "runs": [
+    {
+      "model": "clf_C1",
+      "clf": "C1",
+      "recipe": "A",
+      "seed": 42,
+      "mode": "pilot",
+      "run_id": "skin_multicondition_v1_clf_C1_A_s42_pilot_20261111_01"
+    },
+    {
+      "model": "clf_C2",
+      "clf": "C2",
+      "recipe": "A",
+      "seed": 42,
+      "mode": "pilot",
+      "run_id": "skin_multicondition_v1_clf_C2_A_s42_pilot_20261111_01"
+    },
+    {
+      "model": "clf_C3",
+      "clf": "C3",
+      "recipe": "A",
+      "seed": 42,
+      "mode": "pilot",
+      "run_id": "skin_multicondition_v1_clf_C3_A_s42_pilot_20261111_01"
+    },
+    {
+      "model": "clf_C4",
+      "clf": "C4",
+      "recipe": "A",
+      "seed": 42,
+      "mode": "pilot",
+      "run_id": "skin_multicondition_v1_clf_C4_A_s42_pilot_20261111_01"
+    }
+  ]
+}

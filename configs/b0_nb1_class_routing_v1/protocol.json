@@ -1,0 +1,69 @@
+{
+  "at": "2026-11-17T17:55:19.788799+07:00",
+  "version": "b0_nb1_class_routing_v1",
+  "hypothesis": "Route open_comedo and papule to NB1-EMA60; all other classes to B0; evaluated as one system against B0.",
+  "routing": {
+    "closed_comedo": "B0",
+    "open_comedo": "NB1",
+    "papule": "NB1",
+    "pustule": "B0",
+    "nodule": "B0",
+    "melasma": "B0",
+    "atrophic_scar": "B0",
+    "hypertrophic_scar": "B0"
+  },
+  "single_configuration": true,
+  "no_other_routing_tried": true,
+  "checkpoints": {
+    "B0": {
+      "path": "E:\\Project\\BinSpa_AI\\models\\candidates\\skin_multicondition_v1_rr1\\detector.pt",
+      "sha256": "fcf6a55130ff32db9ec92594f87f5eba4e6ced9725d7619e9b749add7c00709d"
+    },
+    "NB1": {
+      "path": "E:\\Project\\BinSpa_AI\\runs\\nb1_parent_context_v1\\train\\final_EMA.pt",
+      "sha256": "f0d6b9f82b30f7501874ad0af0f99a68016daba9a0279f62d2df8199f55b50b3",
+      "note": "EMA after epoch 60 only"
+    }
+  },
+  "pipeline": [
+    "P0 inference per checkpoint: full + tile1920 overlap25%, imgsz1280 rect, FP16 fused one-to-one, score floor .001, per-pass head cap 2000, remap/clip to source",
+    "class routing on raw pass proposals (B0 classes from B0, NB1 classes from NB1); one source per class; union ordered B0 then NB1",
+    "class-aware NMS IoU .70 on the union (no cross-class, hence no cross-model suppression)",
+    "intermediate cap 2000 by score (same as P0 helper)",
+    "global top500 by score for the whole system (not 500+500), before thresholds",
+    "per-class thresholds (V3.1/V4 search)",
+    "evaluator greedy class-wise IoU .5 matching; AP from raw top500 floor .001"
+  ],
+  "score_change": false,
+  "calibration": false,
+  "class_quota": false,
+  "GT_used_for_merging": false,
+  "per_image_or_per_lesion_model_choice": false,
+  "raw_source": {
+    "B0": "post_pilot_inference_audit_v1 runs P1/B0/*.npz P0 subset (pass-level raw, proven to reproduce the pilot B0 cache exactly)",
+    "NB1": "fresh P0 pass-level inference of NB1-EMA60 (no training); must reproduce the NB1 cache exactly"
+  },
+  "evaluation": {
+    "val": "40 images, 4491 GT",
+    "folds": "E:\\Project\\BinSpa_AI\\reports\\skin_multicondition_v3_1\\fold_manifest.json",
+    "folds_sha256": "2accc5af4fa2aa2d4615611f3e47af83c56305a37f31ba56f294959d652bb7a9",
+    "search": "pilot search.search V3.1/V4 (65 quantiles+endpoints+maxF1, <=70/class, 6 starts x 6 rounds, <=21000 vectors), reference B0 P0 at historical thresholds",
+    "scopes": [
+      "full40_fixed (descriptive)",
+      "full40_refit",
+      "merged_held40 (8 folds fit35/held5)"
+    ],
+    "gates": "skin_multicondition_v4.gates.gate vs B0 deployed and B0 refit, full and held",
+    "B0_reference": "post-pilot B0_P0 threshold results (proven equal to pilot)",
+    "bootstrap": "2000 paired, 8 inferred groups, seed 2026",
+    "latency": "same device, 40 val, warmup 5, CUDA sync; system = decode once + both models P0 + routing/merge; B0 alone in the same session"
+  },
+  "development_only": "Routing chosen after viewing validation; results are development evidence, not independent confirmation.",
+  "budget": {
+    "GPU_hours": 1,
+    "CPU_hours": 2,
+    "artifact_GiB": 3
+  },
+  "training": false,
+  "test_used": false
+}

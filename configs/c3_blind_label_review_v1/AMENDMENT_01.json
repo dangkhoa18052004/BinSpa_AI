@@ -1,0 +1,42 @@
+{
+  "amendment": "c3_blind_label_review_v1 / AMENDMENT_01",
+  "date": "2026-11-28",
+  "written_before_any_answer": true,
+  "does_not_change": "sampling, items, panels, questions, decision thresholds (0.30 / 0.70 / 0.15 / kappa 0.40 / unsure 30% / na 10%)",
+  "no_resampling": "items are NOT re-selected; every change below is a reporting or analysis rule",
+  "A1_repeat_gap": {
+    "finding": "protocol asked repeats >= 100 positions after the original 'where possible'; 27/36 reach it, 9/36 have gaps 28-99 because their original sits in the last 100 positions",
+    "rule": "keep all 36 (no re-selection). Primary intra-reader agreement uses the 27 repeats with gap >= 100; the 9 short-gap repeats are reported separately and in an 'all 36' sensitivity, labelled as possibly inflated by recall. Repeats never enter the main estimates"
+  },
+  "A2_unsure_semantics": {
+    "rule": "K1 'unsure' means NOT CONFIRMED, never a true negative. Per item with two readers the status is one of: CONFIRMED_YES (both yes), CONFIRMED_NO (both no), UNCONFIRMED (any unsure, or yes/no discordant), NOT_ASSESSABLE (any na). Every branch reports all four shares",
+    "primary_metric_wording": "share CONFIRMED_YES among assessable items; its complement is 'not confirmed', never 'negative' or 'no lesion'",
+    "D2_clarification": "the (no + na) share in D2 counts only items where BOTH readers chose no or na; unsure is not counted as no",
+    "S2_bound": "S2 (unsure counted as yes) remains an upper bound for presence; nothing is a lower bound for absence"
+  },
+  "A3_A_minus_C": {
+    "rule": "delta_AC is computed only on the 58 complete A-C pairs (2 A items have no valid placebo) and only on pairs where both items are assessable (no na from any reader); pairs are always in the same image. p_A on all 60 A items is reported separately and is the quantity tested by D1 (>= 0.30). p_A restricted to the 58 pairs is also shown so the two A numbers are never confused",
+    "counts": "report n pairs used and n dropped for missing placebo / na"
+  },
+  "A4_D1_wording": {
+    "replace": "_NOT_LOCATION_SPECIFIC",
+    "with": "_NOT_YET_DISTINGUISHABLE_FROM_CONTROL",
+    "meaning": "the CI95 of delta_AC includes values <= 0: at this sample size the A rate is not yet distinguishable from the control-region rate. This is NOT evidence that the detector is non-specific, nor that the two rates are equal",
+    "unchanged": "_LOCATION_SPECIFIC when the CI95 lower bound of delta_AC > 0; if branch C is INCONCLUSIVE the suffix is _CONTROL_INCONCLUSIVE"
+  },
+  "A5_clusters_B_F": {
+    "finding": "12 of 80 F controls come from a different image than their B item (B1 7, B2 5)",
+    "rule": "the bootstrap unit is the image of EACH item. B and F items are pooled per arm and the same resampled image multiset is applied to both arms; a matched B-F pair is never treated as one cluster. Cross-image pairs therefore contribute to two different clusters",
+    "sensitivity": "delta_BF restricted to the 68 same-image pairs (pair-complete: both items assessable)"
+  },
+  "A6_group_cluster_sensitivity": {
+    "rule": "in addition to image clusters (primary, 40), every CI is repeated with the 8 inferred groups (5 images each, SEED_ERROR_OVERLAP.csv 'group') as clusters, as a conservative sensitivity; 8 clusters give coarse CIs and are labelled as such"
+  },
+  "A8_known_limitation_kappa_prevalence": {
+    "finding": "synthetic testing showed that per-class kappa can fall below 0.40 for high-prevalence classes even with raw agreement around 0.95 (kappa prevalence paradox), so the locked D0 per-class clause (>= 3 classes) can override D1-D2 with good readers",
+    "rule": "D0 is NOT changed (locked threshold). Every kappa is reported together with raw agreement and the yes-prevalence of each reader; if D0 fires only through the per-class clause while overall kappa >= 0.40, the report states this explicitly so the user can decide on a separate, pre-data-style amendment. Not changed now because no rule change was requested"
+  },
+  "A7_analysis_code": {
+    "rule": "scripts/c3_blind_label_review_v1/analyze.py and test_analyze.py are tested on SEPARATE synthetic data only (synthetic key, synthetic images, reviewer ids SYN*), then hash-locked in reports/c3_blind_label_review_v1/ANALYSIS_LOCK.json before any real answer file is read or joined. Real mode refuses to run if any locked hash differs, if a file is not COMPLETE, if a reviewer id starts with SYN, or if an analysis output already exists (one analysis only)"
+  }
+}

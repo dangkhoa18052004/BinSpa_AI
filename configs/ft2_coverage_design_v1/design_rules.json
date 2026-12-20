@@ -1,0 +1,56 @@
+{
+  "at": "2026-11-18T11:04:51.206334+07:00",
+  "version": "shifted_context_v1",
+  "data": "train190 labels only (datasets/skin_multicondition_v1/coco/train.json); no val/test labels; no model inference",
+  "window": {
+    "size": 1920,
+    "inside_image": true,
+    "padding": false,
+    "resize": "unchanged NB1 data.py: long side 1280 ceil INTER_LINEAR + square letterbox 1280 pad 114, no affine for context"
+  },
+  "keep_old": {
+    "rule": "all 931 safe P0 tiles of the NB1 pool kept unchanged (same ids, windows, annotations); full views unchanged"
+  },
+  "candidates": {
+    "grid": "per parent: x0 in {0,64,128,...} U {W-1920}, y0 in {0,64,...} U {H-1920}; independent of GT positions",
+    "max_per_parent": "grid size (<= ~1100 for 3448x4600)",
+    "per_GT": "a candidate can count for a GT only if the GT is fully inside (retained = 1); valid candidates per GT are reported, not capped further"
+  },
+  "boundary": {
+    "rule": "reject window if any train GT has visible fraction in (0, 0.5) (identical to NB1 clipped_targets policy); GT with visible >= 0.5 kept with clipped box; no per-label deletion, no ignore region"
+  },
+  "border": "windows never extend past the image; image borders do not cut GT",
+  "large_GT": "GT with a side > 1920 cannot be a target (reported; expected 0)",
+  "duplicates": "reject candidate if IoU >= 0.85 with any old safe tile or already selected window of the same parent (exact duplicates included)",
+  "target": "GT not present (visible >= 0.5) in any old safe tile or already selected window of the parent",
+  "selection": {
+    "greedy": "per parent, repeat: pick the valid candidate maximizing the lexicographic score (newly covered nodule+hypertrophic, newly covered atrophic+melasma, newly covered other classes, -clipped GT count in window), counting only GT fully inside the window",
+    "tie_break": "smallest (y0, x0)",
+    "stop": "no candidate covers a new target GT, or 8 new windows for the parent, or 20 tiles total for the parent",
+    "empty": "never add a window without new GT"
+  },
+  "caps": {
+    "new_windows_per_parent": 8,
+    "tiles_per_parent_total": 20,
+    "reason": "3 context slots x 60 epochs = 180 slots per parent: every tile >= 9 uses; bounded dilution"
+  },
+  "schedule": "scripts/nb1_parent_context_v1/schedule.generate unchanged (seed 2026; least-used rotation, protected-exposure tie-break; position-wise interleave; augmentation seed SeedSequence(2026, epoch, position)); budget 190 parents, 1 full + 3 context per parent per epoch, 60 epochs, 45,600 inputs, microbatch 2 x accumulation 4",
+  "promising_criteria": {
+    "protected": "nodule and hypertrophic context-unique GT increase vs old",
+    "no_loss": "no class and no tiny loses context-unique GT (annotation-level lost list empty)",
+    "labels": "clipped-GT fraction among tile annotations <= 1.25 x old",
+    "concentration": "top-10 parent share of nodule/hypertrophic context exposures <= old + 0.10",
+    "repetition": "min tile use >= 9; full fallback parents not increased",
+    "status": [
+      "DATA_DESIGN_PROMISING if all criteria hold",
+      "DATA_DESIGN_TRADEOFF if protected coverage increases but any other criterion fails (listed)",
+      "NO_FEASIBLE_IMPROVEMENT if nodule and hypertrophic do not increase"
+    ]
+  },
+  "not_done": [
+    "no training/dry-run/inference",
+    "no loss/ignore/augmentation change",
+    "no label edits",
+    "boundary policy not relaxed in this design"
+  ]
+}

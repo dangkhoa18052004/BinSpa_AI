@@ -8,7 +8,13 @@ datasets/
 dataset/
 runs/
 models/
-docs/
+# docs/: only charts, report figures and the two public policy notes are published;
+# plans, prompts and .docx reports stay local.
+/docs/*
+!/docs/figures/
+!/docs/hinh_bao_cao/
+!/docs/PRIVACY.md
+!/docs/RELIABILITY_PLAN.md
 reports/phase1_label_check/
 reports/phase1_predictions/
 reports/logs/
@@ -110,3 +116,14 @@ id_ed25519*
 # Prompt giao việc cho Claude, giữ tại máy.
 /docs/CLAUDE_SELFIE_TASK.md
 /docs/figures/*.json
+
+# Machine-local maintenance scripts, per-image manifests and captured prompts stay local.
+/scripts/storage_restore_20261122.ps1
+/scripts/storage_restore_20261122_verify.py
+/scripts/update_public_readme_20261122.py
+/scripts/verify_public_readme_20261122.py
+/scripts/skin_multicondition_v2/cleanup_authorized.ps1
+/tests/c3_perfect_skin_v1/recover_active_task_*.py
+/configs/full_train_lr_pilot_v1/manifest.json
+/configs/**/*.jsonl
+/configs/**/user_request.txt
