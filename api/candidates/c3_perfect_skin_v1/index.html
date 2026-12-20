@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BinSpa · C3 + Perfect · Bản nghiên cứu</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body><main><header><div class="eyebrow">BINSPA AI / LOCALHOST 8013</div><h1>Quan sát da, từ hai nguồn</h1><p>C3 phát hiện tổn thương · Perfect Corp bổ sung lỗ chân lông và dầu</p><span class="badge">BẢN NGHIÊN CỨU</span><p class="muted">Chưa xác nhận độc lập trên selfie. Score không phải xác suất chẩn đoán; kết quả không phải chỉ định điều trị.</p></header>
+<div id="health" role="status">Đang kiểm tra kết nối…</div>
+<section class="controls"><h2>1. Chọn ảnh và mô hình</h2><label>Ảnh JPG, PNG hoặc WebP · tối đa 15 MiB / 40 MP<input id="image" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<label>Seed RF-DETR<select id="seed"><option value="2026">2026 · mặc định nghiên cứu</option><option value="43">43</option><option value="44">44</option></select></label>
+<p class="muted">B0 phụ trách nodule ở cả ba seed. Giữ routing S1 và ngưỡng T1 full-VAL40 đã đóng gói.</p>
+<label class="check"><input id="cloud" type="checkbox"> Bật chỉ số bổ sung từ Perfect Corp</label>
+<label class="check"><input id="consent" type="checkbox"> Tôi có quyền gửi ảnh này và đồng ý gửi bản ảnh dẫn xuất tới Perfect Corp để phân tích.</label>
+<p class="muted">Cloud mặc định tắt. Khi bật và đồng ý, ảnh được gửi ra ngoài máy; thời gian lưu ở nhà cung cấp tách biệt với RAM local. Ngân sách smoke tối đa 3 task / 10 units; dự toán SD hiện tại 9 units/task, cần dashboard xác nhận.</p>
+<button id="submit" type="button">Phân tích ảnh</button><p id="notice" role="status" aria-live="polite">Ảnh và kết quả local ở RAM, hết hạn 15 phút sau khi job kết thúc. Gửi lại thủ công có thể tạo task tính phí mới.</p></section>
+<section class="results"><article><div class="section-head"><h2>2. Tổn thương · C3</h2><span id="c3-status" class="badge">Chưa có job</span></div><p id="c3-meta" class="muted"></p><canvas id="canvas" aria-label="Ảnh và các box C3"></canvas><p id="counts"></p><div class="table-wrap"><table><thead><tr><th>Nhãn</th><th>Nguồn</th><th>Score</th><th>Box xyxy</th></tr></thead><tbody id="detections"></tbody></table></div><details><summary>Provenance nghiên cứu</summary><pre id="provenance"></pre></details></article>
+<article><div class="section-head"><h2>3. Chỉ số bổ sung · Perfect Corp</h2><span id="skin-status" class="badge">Chưa có job</span></div><p id="skin-meta" class="muted"></p><div id="metrics"></div><p class="muted">Hiển thị raw_score và thang điểm của nhà cung cấp. Thiếu dữ liệu ghi “chưa có”; không suy thành 0. Mask có hệ tọa độ chưa xác minh được hiển thị riêng, không chồng lên box C3.</p></article></section>
+<footer>Bản nghiên cứu · C3 SEED_SENSITIVE · Không tạo điểm sức khỏe da chung từ hai nguồn.</footer></main></body></html>

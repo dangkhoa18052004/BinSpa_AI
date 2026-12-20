@@ -17,8 +17,18 @@ ROOT_FILES = {'.gitignore','.gitattributes','README.md','requirements-phase1.txt
 REPORT_FILES = {'reports/publication/README.md','reports/publication/metrics.json',
                 'reports/publication/confusion_matrices.json','reports/publication/artifact_manifest.json',
                 'reports/publication/MODEL_CARD_selfie_v1.md'}
-DOC_FILES = {'docs/PRIVACY.md','docs/RELIABILITY_PLAN.md','docs/CLAUDE_SELFIE_DEVELOPMENT_PLAN.md'}
-CODE_DIRS = {'api':{'.py','.html'},'configs':{'.yaml','.json'},'tests':{'.py'}}
+DOC_FILES = {'docs/PRIVACY.md','docs/RELIABILITY_PLAN.md'}
+CODE_DIRS = {'api':{'.py','.html','.js','.css','.md','.cmd','.ps1','.example'},'configs':{'.yaml','.json'},
+             'tests':{'.py','.cjs'}}
+# Empty credential templates are the only dotfiles published; real .env files stay gitignored.
+PUBLIC_DOTFILES = {'.env.example'}
+# Machine-local maintenance scripts and oversized regenerable manifests stay out of the public tree.
+LOCAL_ONLY = {'scripts/storage_restore_20261122.ps1','scripts/storage_restore_20261122_verify.py',
+              'scripts/update_public_readme_20261122.py','scripts/verify_public_readme_20261122.py',
+              'scripts/skin_multicondition_v2/cleanup_authorized.ps1',
+              'tests/c3_perfect_skin_v1/recover_active_task_debugger.py',
+              'tests/c3_perfect_skin_v1/recover_active_task_in_process.py',
+              'configs/full_train_lr_pilot_v1/manifest.json'}
 LEGACY_FIGURES = {'1_precision_recall_map.png','2_map50_95.png','3_inference_time.png','4_model_size.png',
     '5_precision_vs_recall.png','6_tp_fp_fn.png','dataset_stats.png','forest_vs_yolo26s.png',
     'recall_by_density.png','yolo26s_test_F1_curve.png','yolo26s_test_PR_curve.png'}
@@ -36,12 +46,18 @@ SECRET_PATTERNS = {
 
 def allowed(path):
     p=PurePosixPath(path)
+    if path in LOCAL_ONLY:
+        return False
     if path in ROOT_FILES or path in REPORT_FILES or path in DOC_FILES:
         return True
     if p.parts[0] in CODE_DIRS and p.suffix in CODE_DIRS[p.parts[0]]:
-        return not any(part=='__pycache__' or part.startswith('.') for part in p.parts)
-    if p.parts[0]=='scripts' and p.suffix in {'.py','.ps1','.md'}:
+        if p.suffix=='.example' and p.name not in PUBLIC_DOTFILES:
+            return False
+        return not any(part=='__pycache__' or (part.startswith('.') and part not in PUBLIC_DOTFILES) for part in p.parts)
+    if p.parts[0]=='scripts' and p.suffix in {'.py','.ps1','.md','.cjs'}:
         return not any(part in {'__pycache__','Ultralytics','phase3'} or part.startswith('.') for part in p.parts)
+    if p.parent==PurePosixPath('docs/hinh_bao_cao'):
+        return p.suffix=='.png'
     if p.parent==PurePosixPath('docs/figures'):
         return p.name in LEGACY_FIGURES
     if path.startswith('docs/figures/research/'):
@@ -56,6 +72,7 @@ def allowed(path):
 def publication_paths():
     candidates=[ROOT / p for p in ROOT_FILES | REPORT_FILES | DOC_FILES]
     candidates+=[f for d in ['scripts',*CODE_DIRS] for f in (ROOT/d).rglob('*')]+list((ROOT/'docs/figures').rglob('*'))
+    candidates+=list((ROOT/'docs/hinh_bao_cao').glob('*'))
     return sorted({p.relative_to(ROOT).as_posix() for p in candidates if p.is_file() and allowed(p.relative_to(ROOT).as_posix())})
 
 
@@ -94,7 +111,8 @@ def check(paths, get_bytes):
                     errors.append((path,'link escapes workspace'))
                     continue
                 rel=resolved.relative_to(ROOT).as_posix()
-                if rel not in paths:
+                # A folder link is valid when the folder holds at least one published file.
+                if rel not in paths and not any(p.startswith(rel+'/') for p in paths):
                     errors.append((path,'unpublished local link: '+rel))
     manifest=json.loads(get_bytes('reports/publication/artifact_manifest.json'))
     for row in manifest['artifacts']:

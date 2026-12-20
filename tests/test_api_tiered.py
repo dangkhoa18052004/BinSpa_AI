@@ -122,7 +122,7 @@ class TestPresent(unittest.TestCase):
         self.assertIn('Chưa kiểm định trên selfie có nhãn chuyên gia', s)
         g = statement(dict(clinical_type_precision=0.919, phone_type_precision=0.835, guess_precision_clinical=0.612,
                            guess_precision_phone=0.526))
-        self.assertIn('"AI đoán (chưa chắc)" chỉ đúng khoảng 61% và 53%', g)
+        self.assertIn('"AI đoán" chỉ đúng khoảng 61% và 53%', g)
 
 
 class TestBundle(unittest.TestCase):

@@ -1,0 +1,119 @@
+{
+  "at": "2026-11-22T01:01:17.974498+07:00",
+  "status": "LOCKED",
+  "reason": "renewed user request and measured changed machine resources",
+  "request_sha256": "02b2208e46bac447fedb34d6adfbfbd8a63fdee5f3ae8ca6bcfd78382ba807a1",
+  "original_request_unchanged": true,
+  "original_protocol_lock_sha256": "76a8165c56f9e705ec966034deccd289a6758bc62189c167c6c4ce77beda4873",
+  "scientific_effective_config_sha256": "eed7a6971f2c83f32cb82d18e32a9099f1166aba86efa3582b34c85aad546b6c",
+  "change": {
+    "RAM_cache_GiB": {
+      "before": 2,
+      "after": 8
+    },
+    "affects": "I/O only; cached exact pre-augmentation uint8 images and pixel boxes",
+    "numerical_recipe_changed": false,
+    "model_architecture_changed": false,
+    "data_order_augmentation_changed": false
+  },
+  "threshold_rank_correction": {
+    "reason": "original prose summary misstated ties; installed historical source is authoritative",
+    "exact_rank": [
+      "feasible",
+      "least normalized violation",
+      "largest J",
+      "macro_recall",
+      "tiny_recall",
+      "lowest FP/image",
+      "lowest thresholds in canonical order"
+    ],
+    "code_unchanged_relative_to_historical_search": true,
+    "held_images_not_used_for_fit": true
+  },
+  "thresholds": {
+    "primary": "35fit/5held x8; freeze C2 historical4/7 per fold, fit six for both system arms",
+    "full40": "same six-only constraint with historical full40 C2 thresholds4/7; descriptive only",
+    "detector": "unconstrained eight-class historical search; report separately",
+    "budget": "6 starts x6 rounds, <=21000 evaluations per fit, <=70 values/class; fixed classes singleton"
+  },
+  "resume": {
+    "exact_serialization_and_discrete_state": true,
+    "floating_continuation_contract": {
+      "at": "2026-11-22T00:55:45.485597+07:00",
+      "exact": [
+        "serialization restore before next forward",
+        "RNG",
+        "optimizer counters",
+        "sampler position",
+        "schedule",
+        "scaler",
+        "EMA counter"
+      ],
+      "floating_continuation": {
+        "atol": 1e-06,
+        "rtol": 1e-05,
+        "next_loss_atol": 1e-05
+      },
+      "inference_reload": {
+        "box_atol": 0.0001,
+        "score_atol": 1e-06,
+        "canonical_class_order": "exact"
+      },
+      "reason": "non-bitwise CUDA attention backward observed at <=1.91e-6 in floating state; no state or recipe change; no quality metrics used"
+    },
+    "original_bitwise_failure_preserved": true,
+    "no_numerical_backend_or_recipe_change": true
+  },
+  "budget": {
+    "GPU_session_wall_seconds": 21600,
+    "CPU_only_phase_wall_seconds": 7200,
+    "artifact_bytes": 6442450944,
+    "reserve_bytes": 16106127360,
+    "convention": "same as historical project ledgers: GPU phase wall time includes its host CPU work; CPU phase budget counts separately executed non-GPU phases. Also record process CPU-seconds separately, not equated with wall time."
+  },
+  "reserve_evaluation_seconds": 1800,
+  "scored_checkpoint": "runs/nb2_rfdetr_context_v1/continuation_01/train/final_EMA.pt",
+  "evaluated_models": [
+    "NB2_detector",
+    "FT2_2026",
+    "B0",
+    "NB2_system RFDETR+B0",
+    "C2_refit FT2+B0",
+    "C2_historical"
+  ],
+  "decision": {
+    "order": [
+      "TECHNICAL_NOT_READY",
+      "RESOURCE_NOT_READY",
+      "PROMISING_ONE_SEED",
+      "TRADEOFF",
+      "NO_IMPROVEMENT"
+    ],
+    "promising": "all criteria vs C2 six-threshold refit, AND same criteria vs historical C2 (conservative replacement veto)",
+    "conditions": {
+      "recall_delta_min": 0.01,
+      "tiny_delta_min": 0.02,
+      "precision_delta_min": 0,
+      "FP_per_image_delta_max": 0,
+      "AP50_95_delta_min": 0,
+      "B0_TP_delta_min": 0,
+      "B0_per_class_precision_delta_min": -0.02,
+      "other_per_class_recall_delta_min": -0.02,
+      "S3_recall_and_tiny_delta": "both>0"
+    },
+    "tradeoff": "not promising and any strict improvement in recall, tiny, precision, FP/image(lower), AP50-95 vs C2 refit",
+    "no_improvement": "otherwise after valid complete run",
+    "epsilon": 1e-12,
+    "note": "ordered exclusive states; practical one-seed development criteria, no statistical/clinical claim"
+  },
+  "no_early_stop_or_validation_selection": true,
+  "no_test45": true,
+  "no_third_detector": true,
+  "no_serving_API_commit_push": true,
+  "main_runs": 1,
+  "seed": 2026,
+  "epochs": 60,
+  "planned_inputs": 45600,
+  "main_fresh_COCO": true,
+  "no_dryrun_init": true
+}

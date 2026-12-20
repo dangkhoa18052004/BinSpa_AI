@@ -1,0 +1,15 @@
+# Benchmark classifier (docs/TRAINING_COMPARISON_PLAN_2026-11-05.md section 5), generated; do not edit by hand.
+# R2: R1 with the learning rate halved. Pool: datasets/selfie_v1/crops_bench_v1
+# (crops_v1 GT + jitter + seed-42 R1 detector crops; val = val_select groups). Selection: mean per-source val macro-F1.
+name: bench_v1_cls_effnet_R2_s42
+crops: datasets/selfie_v1/crops_bench_v1
+timm_name: efficientnet_b0.ra_in1k
+lr: 0.00015
+weight_decay: 0.05
+batch: 32
+epochs: 30
+patience: 6
+label_smoothing: 0.1
+sampler: class_sqrt
+degrade: 0.5
+seed: 42

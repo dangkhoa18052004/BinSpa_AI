@@ -1,0 +1,94 @@
+{
+  "at": "2026-11-13T07:30:07.440829+07:00",
+  "plan_sha256": "2300015e6dd021690dcf47c0bde69c820131d67ca42ac4febe7dc73dd5297086",
+  "baseline_sha256": "1f415e0d6864be57b965ed9ed34f80c3b76c21d038ee829faa20bddc90925a52",
+  "weights": "E:\\Project\\BinSpa_AI\\models\\candidates\\skin_multicondition_v1_rr1\\detector.pt",
+  "weights_sha256": "fcf6a55130ff32db9ec92594f87f5eba4e6ced9725d7619e9b749add7c00709d",
+  "profiles": {
+    "I0": {
+      "head": "one2one",
+      "imgsz": 1280,
+      "tile": 1920,
+      "cap": 2000
+    },
+    "I1": {
+      "head": "one2one",
+      "imgsz": 1280,
+      "tile": null,
+      "cap": 2000
+    },
+    "I2": {
+      "head": "one2many",
+      "imgsz": 1280,
+      "tile": null,
+      "cap": 2000
+    },
+    "I3": {
+      "head": "one2many",
+      "imgsz": 1280,
+      "tile": 1920,
+      "cap": 2000
+    }
+  },
+  "output_cap": 500,
+  "overlap": 0.25,
+  "score_floor": 0.001,
+  "FP_budget": 63.95,
+  "intra_pass_NMS_IoU": 0.7,
+  "cross_pass_NMS_IoU": 0.7,
+  "class_aware": true,
+  "pre_NMS_max_candidates": 100000,
+  "max_nms_time_seconds": 60,
+  "threshold_grid": [
+    0.25,
+    0.35,
+    0.5,
+    0.7,
+    1.0,
+    1.4,
+    2.0,
+    3.0,
+    4.0
+  ],
+  "threshold_clip": [
+    0.001,
+    1.0
+  ],
+  "threshold_fit": "per-class validation max-F1",
+  "keep": {
+    "recall_gain": 0.02,
+    "AP500_drop": 0.005,
+    "macro_F1_drop": 0.01,
+    "group_recall_drop": 0.02
+  },
+  "aspiration": {
+    "recall_gain": 0.05,
+    "small_recall_gain": 0.1
+  },
+  "tie": {
+    "recall_band": 0.01,
+    "then": [
+      "p95",
+      "passes",
+      "params"
+    ]
+  },
+  "seed_confirmation": "freeze seed42 choice first; all confirmation paired gains must pass, else fallback v1",
+  "latency": {
+    "warmup": 5,
+    "repeats": 3,
+    "images": 40,
+    "device": 0,
+    "batch": 1,
+    "FP16": true,
+    "rect": true,
+    "sync": true
+  },
+  "bootstrap": {
+    "repeats": 1000,
+    "seed": 2026,
+    "unit": "inferred group"
+  },
+  "max_new_classifiers": 0,
+  "historical_test": "already viewed; not used in v2 development"
+}

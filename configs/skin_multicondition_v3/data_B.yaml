@@ -1,0 +1,16 @@
+{
+  "path": "E:\\Project\\BinSpa_AI\\datasets\\skin_multicondition_v1",
+  "train": "E:\\Project\\BinSpa_AI\\datasets\\skin_multicondition_v1\\yolo\\images\\train",
+  "val": "E:\\Project\\BinSpa_AI\\datasets\\skin_multicondition_v1\\yolo\\images\\val",
+  "nc": 8,
+  "names": {
+    "0": "closed_comedo",
+    "1": "open_comedo",
+    "2": "papule",
+    "3": "pustule",
+    "4": "nodule",
+    "5": "melasma",
+    "6": "atrophic_scar",
+    "7": "hypertrophic_scar"
+  }
+}

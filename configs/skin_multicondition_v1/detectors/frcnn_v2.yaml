@@ -1,0 +1,30 @@
+version: frcnn_v2_recipe_v1.3  # v1.0 diverged (D018); v1.1/v1.2 VRAM peak from RPN box_iou fixed by chunked IoU (D019, D020)
+model: frcnn_v2
+plan_id: D4
+locked_at_task: P10
+pretrained: torchvision FasterRCNN_ResNet50_FPN_V2_Weights.COCO_V1
+input:
+  train: long side 1280 cached (INTER_AREA) -> square letterbox 1280 pad114 -> affine scale+-0.2 translate+-0.05 -> HSV .015/.3/.2 -> fliplr .5
+  val: long side 1280, aspect kept, model-internal /32 padding, batch 1
+  internal_transform_scale: 1.0 (min_size=max_size=1280)
+  normalization: model-internal ImageNet mean/std
+batch: {micro_batch: 2, accumulate: 4, effective_batch: 8, amp: true}  # D020: same as YOLO after memory fix
+recipe_A:
+  optimizer: SGD
+  lr: 0.01            # torchvision detection reference 0.02 @ batch16, linearly scaled to effective batch 8
+  momentum: 0.9
+  weight_decay: 0.0001
+  norm_weight_decay: 0.0
+  warmup_epochs: 1
+  warmup_factor: 0.001
+  schedule: linear warmup then cosine to final_lr_fraction over the run's epoch horizon
+  final_lr_fraction: 0.01
+  ema: false
+  clip_grad_norm: 10.0   # project FRCNN recipes (scripts/phase1/train_faster_rcnn.py, scripts/bench_v1/train_frcnn.py)
+recipe_B: {lr_multiplier: 0.5}
+budget: {epochs: 100, patience: 20, pilot_epochs: 2, search_seed: 42, finalist_seeds: [43, 44]}
+caps: {rpn_pre_nms_test: 1000, rpn_post_nms_test: 1000, box_nms_class_wise: 0.5, score_floor: 0.001, detections_per_image: 500}
+notes:
+  - backbone.body BatchNorm statistics frozen (eval) because micro-batch 2; FPN/RPN/RoI-head BN train normally.
+  - Not the torchvision v2 COCO 400-epoch LSJ/copy-paste recipe; a transfer recipe on the common augmentation.
+  - box_batch_size_per_image 512 / positive fraction .25 caps positives per image at 128 RoIs per step on dense images; recorded limitation.

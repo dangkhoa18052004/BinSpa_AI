@@ -1,0 +1,93 @@
+{
+  "name": "c2_b0_context_ab_v1",
+  "written_at": "2026-11-21",
+  "label_statement": "Nghiên cứu theo nhãn hiện tại; chưa loại trừ bất định về quy ước và độ đầy đủ của nhãn.",
+  "base_design": {"path": "configs/c2_post_lineage_development_v1/ab_design_lock.json", "sha256": "SEE protocol_lock.json design_sha256", "status": "kept unchanged as root document; this protocol only adds amendments A1-A10 (reports/c2_b0_context_ab_v1/AMENDMENT.md)"},
+  "research_criterion": "C2B0X_RESEARCH_CRITERION_v1 as amended here (C2B0X_RESEARCH_CRITERION_v1_A); valid only for val40 development scope",
+
+  "arms": {
+    "common": {
+      "init": "models/candidates/skin_multicondition_v1_rr1/detector.pt sha256 fcf6a55130ff32db9ec92594f87f5eba4e6ced9725d7619e9b749add7c00709d, EMA payload through Ultralytics fine-tune path; optimizer, EMA (updates 0), GradScaler, sampler generator fresh. Name: fine-tune from B0, NOT a resume of the B0 run.",
+      "trainer": "scripts/c2_b0_context_ab_v1/trainer.py = RecoveryTrainer/ParentSampler/TileAwareDataset of scripts/skin_multicondition_v1/train_recovery.py with only the changes listed in AMENDMENT A1-A3, A7, A8",
+      "settings": "configs/skin_multicondition_v1/benchmark.yaml yolo_recipe_A + {lr0 5e-5, lrf 0.01 (linear), epochs 30, batch 2, nbs 8, seed s, workers 0, max_det 2000, patience 0 (disabled), val false (validate() no-op), save_period -1}",
+      "inputs_per_epoch": "190 full + 190 context draws (ParentSampler: parent uniform over tile parents, tile uniform within parent), shuffled",
+      "inputs_total": 11400,
+      "optimizer_updates_expected": 1425,
+      "ema_updates_expected": 1425,
+      "e2e_loss_updates_expected": 30,
+      "labels": "all 8 classes; boundary policy unchanged; no class weighting; loss/backbone unchanged",
+      "checkpoint_scored": "EMA of last.pt at end of epoch 30 only; epoch 10/20 EMA snapshots for technical audit only"
+    },
+    "A": {"pool": "RR pool unchanged: 190 full + 928 tile1920 (datasets/skin_multicondition_v1/recall_recovery_v1/manifest.jsonl sha 0772e152...)", "manifest": "runs/c2_b0_context_ab_v1/data/A/manifest.jsonl"},
+    "B": {"pool": "A + 464 shift_* windows of configs/ft2_shifted_context_v1/pool_manifest.jsonl (1392 tiles); the 3 empty P0 tiles are NOT added; windows not re-optimised", "manifest": "runs/c2_b0_context_ab_v1/data/B/manifest.jsonl"},
+    "seeds": [42, 43, 44],
+    "run_order": ["A42", "B42", "B43", "A43", "A44", "B44"],
+    "run_order_rule": "fixed before any run; one GPU process at a time; no candidate metric is computed before all six runs and their inference finish; all six runs reported"
+  },
+
+  "amendments": {
+    "A1_branch_classification": "full/context branch from manifest kind (not stem prefix); same implementation for A and B; every context view (old tile_* and new shift_*) uses the tile transform (translate=scale=0), full views use the full transform; checked on all 1118/1582 views; old views must produce identical tensors to the original dataset for the same input and RNG",
+    "A2_sampler_manifest": "ParentSampler built from the arm manifest (original get_dataloader always read the fixed RR manifest and cannot index arm-B files); arm A draws must equal the original path for seeds 42/43/44 over 30 epochs",
+    "A3_label_isolation": "label files resolved to this round's byte-identical copies; Ultralytics label caches written only under runs/c2_b0_context_ab_v1/data; no behaviour change",
+    "A4_ft2_six_class_guard": "replaces |dTP| <= 3 with one-sided dTP >= -3; applied PER SEED and PER CLASS for the six FT2-routed classes (0,1,2,3,5,6), C2-B_s vs C2 at merged_held40 S0; TP increases are never violations; overall precision/FP/recall/tiny/AP system guards unchanged",
+    "A5_target_class_guards": "per-class non-inferiority of C2-B_s vs C2 for nodule and hypertrophic (see guards.target_class_vs_C2)",
+    "A6_interpretation_and_matrix": "see decision; priorities, ties, S3 sign, undefined metrics fixed here",
+    "A7_checkpoint_io": "no per-epoch validation and no final-epoch validation (validate() no-op, fitness None); no best.pt; no epochN.pt every epoch; epoch10/epoch20 EMA-only fp16 snapshots; resume.pt each epoch",
+    "A8_resume_policy": "epoch-boundary resume snapshot carries live fp32 model, EMA, optimizer fp32, scaler, scheduler, E2E criterion schedule, RNG (python/numpy/torch/cuda/loader generator), pending accumulated gradients and step cadence; the loader generator is restored after the persistent iterator is created. Resume of a main run is ALLOWED only if the preflight resume check passed (identical consumed sample order and batch digests, identical optimizer-step/EMA/LR/o2m trajectory, and final weights differing from the uninterrupted reference by no more than two uninterrupted runs differ from each other). Otherwise an interrupted main run is restarted from B0 under the same seed with a new run name; the interrupted run is archived and never scored.",
+    "A9_incomplete_resource": "separate outcome INCOMPLETE_RESOURCE; before each main run the runner requires remaining GPU budget >= measured mean run time x 1.10 + inference reserve for all remaining models; otherwise stop, record state, do not start a run that cannot finish",
+    "A10_evaluation_details": "AP50-95 per class and overall from top500 pre-threshold records (pycocotools via scripts/skin_multicondition_v1/evaluation/evaluator.coco_metrics); thresholds via scripts/full_train_lr_pilot_v1/search.search with the B0_P0 cache as reference for every candidate (as B0_P0 and C2); S3 uses each image's original fold thresholds, never refit"
+  },
+
+  "inference": {
+    "profile": "P0: full + tile1920 overlap 25%, 1280 rect, FP16, one2one head, floor 0.001, cap 2000/pass, class-aware NMS 0.70 cross-pass, cap 2000, global top500 (scripts/post_pilot_inference_audit_v1/engine.PassPredictor, include_detail=False)",
+    "detector_level": ["B0", "A42", "A43", "A44", "B42", "B43", "B44"],
+    "system_level": {"C2": "existing C2_2026 records (FT2_2026 + B0)", "C2-A_s": "route(FT2_2026 raw cache, A_s raw)", "C2-B_s": "route(FT2_2026 raw cache, B_s raw)"},
+    "routing": "scripts/c2_ft2_b0_routing_v1/route.routed unchanged: classes 0,1,2,3,5,6 from FT2_2026; 4,7 from candidate; union -> NMS .70 per class -> cap 2000 -> top500",
+    "raw_cache_checks": "B0 raw (runs/post_pilot_inference_audit_v1/P1/B0, P0 part) and FT2 raw (runs/c2_ft2_b0_routing_v1/raw/FT2) hashed; C2 recomposed from both caches must reproduce reports/c2_ft2_b0_routing_v1/predictions exactly; B0 detector records recomposed from the raw cache must equal the B0 P0 records"
+  },
+
+  "thresholds": {"method": "scripts/full_train_lr_pilot_v1/search.search (unchanged algorithm/grid/budget), reference cache B0 P0 records", "problems_per_candidate": "full40 + 8 logo folds (reports/skin_multicondition_v3_1/fold_manifest.json)", "primary": "merged_held40", "secondary": "full40_refit", "references_reused": "B0_P0 (post_pilot_inference_audit_v1) and C2 (c2_ft2_b0_routing_v1) results; their reproduction is checked"},
+  "scopes": {"S0": "val40", "S3": "val40 without images 155 and 86, thresholds of the original fold, no refit; NOT an independent test"},
+
+  "endpoints": {
+    "primary": "paired per seed dAP_k,s = AP50-95_k(B_s) - AP50-95_k(A_s), k in {nodule, hypertrophic_scar}, detector level, S0, top500 pre-threshold",
+    "secondary": "TP/FP/FN/precision nodule and hyp (merged-held), overall AP; system: recall, tiny recall, precision, FP/image, AP50-95, macro-F1, per-class TP/precision; S3 versions; full40_refit versions"
+  },
+
+  "criteria": {
+    "tolerance": 1e-12,
+    "inclusive_rule": "x >= t is satisfied when x >= t - 1e-12; x <= t when x <= t + 1e-12; 'positive' means x > 1e-12; sign(x)=0 when |x| <= 1e-12",
+    "meaningful_better_M_k": "mean_s dAP_k,s >= delta_k AND #{s: dAP_k,s > 0} >= 2 (S0, detector, B - A)",
+    "meaningful_worse_W_k": "mean_s dAP_k,s <= -delta_k",
+    "delta": {"nodule": 0.02, "hypertrophic_scar": 0.005},
+    "delta_note": "practical improvement thresholds from historical within-run / across-seed SD; NOT a test of statistical significance",
+    "guards": {
+      "detector_B_vs_A_mean_over_seeds": {"AP50_95_overall_min": -0.003, "precision_nodule_min": -0.02, "precision_hyp_min": -0.02, "scope": "S0 merged_held40 (precision), top500 (AP)"},
+      "system_C2B_vs_C2_mean_over_seeds": {"recall_min": -0.003, "tiny_recall_min": -0.005, "precision_min": -0.003, "FP_per_image_max": 0.5, "AP50_95_min": -0.002, "scope": "S0 merged_held40 (AP: top500)"},
+      "system_ft2_six_classes_per_seed": {"dTP_min": -3, "classes": [0, 1, 2, 3, 5, 6], "applied": "every seed, every class; C2-B_s minus C2; S0 merged_held40"},
+      "target_class_vs_C2": {
+        "formula": "dTP_k,s = TP_k(C2-B_s) - TP_k(C2); dPrec_k,s = TP/(TP+FP) of C2-B_s minus that of C2; S0 merged_held40; units: GT count and precision fraction",
+        "nodule": {"GT": 32, "mean_dTP_min": -1, "per_seed_dTP_min": -2, "mean_dPrec_min": -0.03, "per_seed_dPrec_min": -0.06},
+        "hypertrophic_scar": {"GT": 130, "mean_dTP_min": -2, "per_seed_dTP_min": -4, "mean_dPrec_min": -0.02, "per_seed_dPrec_min": -0.04},
+        "undefined": "precision undefined (no predictions above threshold) -> that guard fails"
+      }
+    },
+    "reach_C2_R": "mean_s [AP_k(C2-B_s) - AP_k(C2)] >= 0 for BOTH nodule and hyp (top500) AND #{s: TP_4+TP_7 of C2-B_s >= that of C2 (merged-held S0)} >= 2",
+    "S3_consistency": "for each target class k: sign(mean_s dAP_k(B-A) at S0) == sign(... at S3); any mismatch downgrades IMPROVED to SIGNAL_VS_CONTROL_ONLY",
+    "undefined_primary": "AP_k undefined for any detector run -> TECHNICAL_FAILURE"
+  },
+
+  "decision": {
+    "priority": ["TECHNICAL_FAILURE", "INCOMPLETE_RESOURCE", "NO_IMPROVEMENT", "TRADEOFF", "SIGNAL_VS_CONTROL_ONLY", "IMPROVED"],
+    "TECHNICAL_FAILURE": "any QA failure: pool/label/pixel parity, branch check, step0, optimizer updates != 1425 or EMA updates != 1425 or inputs != 11400 in any main run, non-finite final weights, missing or non-reproducing cache, inference QA failure, protected file changed, undefined primary endpoint",
+    "INCOMPLETE_RESOURCE": "no QA failure, but not all six runs + inference + evaluation completed within GPU 6 h / CPU 2 h / new disk 5 GiB / free >= 15 GiB; state saved for continuation; no metric conclusion",
+    "NO_IMPROVEMENT": "neither M_nodule nor M_hyp",
+    "TRADEOFF": "M_k for some k AND (W for the other target class OR a detector guard fails OR a system guard (aggregate or FT2 six-class) fails)",
+    "SIGNAL_VS_CONTROL_ONLY": "M_k for some k, no W on the other, detector and system guards pass, BUT reach_C2_R fails OR a target-class guard vs C2 fails OR S3 sign mismatch",
+    "IMPROVED": "M_k for some k, no W on the other, detector + system + target-class guards pass, reach_C2_R holds, S3 consistent -> propose separate confirmation stage only; no deployment",
+    "actions": {"all_except_IMPROVED": "keep C2_2026 and B0 serving", "NO_IMPROVEMENT": "close 'pool + shift under RR-B recipe' for 3 paired seeds", "IMPROVED": "propose a separate confirmation round; no deployment, no replacement claim"}
+  },
+  "legacy_gate": "scripts/skin_multicondition_v4/gates.gate reported unchanged for C2-A_s and C2-B_s with its original comparators (deployed thresholds / B0 refit, full40 and merged-held); separate from the research criterion",
+  "never": ["select epoch/seed/checkpoint after seeing val", "use 18/32 nodule or a single annotation as a target", "change thresholds method, routing, NMS, evaluator, legacy gate", "class weighting, loss/backbone change, ignore regions, new labels", "use the 45 historical test images", "deploy, commit, push, delete data", "change recipe (lr, epochs, batch, loss, augmentation) to rescue a metric"],
+  "budget": {"GPU_hours_max": 6.0, "CPU_hours_max": 2.0, "new_disk_GiB_max": 5.0, "free_disk_reserve_GiB": 15}
+}

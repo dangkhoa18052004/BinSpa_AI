@@ -1,0 +1,149 @@
+{
+  "version": "c2_residual_error_audit_v1",
+  "written_at": "2026-11-19",
+  "purpose": "Diagnose the residual errors of C2 (FT2 main + B0 for nodule/hypertrophic) after the 3-seed stability round and propose exactly one supported next experiment (or INSUFFICIENT_EVIDENCE). Diagnostic only: no training, no deployment, no new metric for C2.",
+  "locked_before_new_results": true,
+  "inputs": {
+    "val": "datasets/skin_multicondition_v1/coco/val.json (40 images, 4491 GT; sha af182889a311...)",
+    "folds": "reports/skin_multicondition_v3_1/fold_manifest.json (8 inferred groups, fit35/held5; sha 2accc5af4fa2...)",
+    "checkpoints_not_loaded": {
+      "B0": "models/candidates/skin_multicondition_v1_rr1/detector.pt fcf6a55130ff32db9ec92594f87f5eba4e6ced9725d7619e9b749add7c00709d",
+      "FT2_2026": "runs/ft2_shifted_context_v1/train/final_EMA.pt df948cb79da68143f69f891e8495d3e997cdb19a6704dc79a502025efc36af76",
+      "FT2_43": "runs/c2_seed_stability_v1/seed43/train/final_EMA.pt a65d1dd65e41e93f71a10e749c20edad5ca7df97a4e5a49dce3f953fffee8ad3",
+      "FT2_44": "runs/c2_seed_stability_v1/seed44/train/final_EMA.pt 1e2b53c2684530d119405f00d25f8a4d10e41ec71f7b125b7f01991e4b419f31",
+      "note": "hashes re-verified in preflight; weights are NOT loaded in this round unless section supplementary_inference is triggered"
+    },
+    "raw_pass_caches": {
+      "B0": "runs/post_pilot_inference_audit_v1/P1/B0/{id}.npz, first n0_pred rows = P0 passes (full + tile1920)",
+      "FT2_2026": "runs/c2_ft2_b0_routing_v1/raw/FT2/{id}.npz",
+      "FT2_43": "runs/c2_seed_stability_v1/seed43/raw/FT2/{id}.npz",
+      "FT2_44": "runs/c2_seed_stability_v1/seed44/raw/FT2/{id}.npz",
+      "cache_position": "per pass, AFTER score floor 0.001 and per-pass head cap max_det 2000 (one2one head) and after remap/clip to source coordinates and removal of non-positive-area boxes; BEFORE routing, class-aware NMS 0.70, cap 2000, top500 and thresholds"
+    },
+    "system_predictions": {
+      "C2_2026": "reports/c2_ft2_b0_routing_v1/predictions/predictions.jsonl (top500, before thresholds)",
+      "C2_43": "reports/c2_seed_stability_v1/seed43/predictions_C2/predictions.jsonl",
+      "C2_44": "reports/c2_seed_stability_v1/seed44/predictions_C2/predictions.jsonl",
+      "B0": "reports/full_train_lr_pilot_v1/validation/B0/predictions.jsonl"
+    },
+    "thresholds": {
+      "C2_2026": "reports/c2_ft2_b0_routing_v1/threshold_search/C2_logo_{0..7}/result.json (held) and C2_full",
+      "C2_43/44": "reports/c2_seed_stability_v1/seed{s}/threshold_search/C2_logo_{0..7}/result.json",
+      "B0": "reports/post_pilot_inference_audit_v1/threshold_search/B0_P0_logo_{0..7}/result.json"
+    }
+  },
+  "pipeline_replayed_from_raw": [
+    "routing: classes 0,1,2,3,5,6 from FT2_s raw; classes 4,7 from B0 raw P0; union order FT2 then B0",
+    "class-aware NMS IoU 0.70 (torchvision batched_nms, same function merge_trace of scripts/post_pilot_inference_audit_v1/engine.py)",
+    "cap 2000 in NMS order, then stable top500 by score",
+    "per-class threshold of the fold whose held set contains the image (merged_held40)",
+    "evaluator matching: per class, predictions sorted by score desc (stable), each takes the unused GT with the highest IoU >= 0.5 (scripts/skin_multicondition_v4/cache.py, unchanged)"
+  ],
+  "replay_QA": [
+    "replayed top500 equals the stored predictions.jsonl of C2_2026/C2_43/C2_44 and B0 for 40/40 images (exact), else STOP INCOMPLETE_TECHNICAL",
+    "TP/FP and matched annotation IDs from the replay equal Cache.metrics/matched_ids of the standard evaluator for each system (merged_held40)",
+    "reproduce published residual counts: GT TP in 0 of 3 C2 seeds: tiny 812/1489, nodule 15/32, hypertrophic 92/130, atrophic 584/1233; C2_2026 merged_held TP 1962, FP 2306; B0 TP 1780, FP 2580"
+  ],
+  "scope": {
+    "primary": "merged_held40 (each image scored with the thresholds of the fold in which it is held out) for operating-point errors",
+    "pre_threshold": "analyses on raw / NMS / cap / top500 levels are reported separately and labelled pre-threshold; they are not metrics of C2",
+    "systems": "C2_2026 is the reference candidate; C2_43 and C2_44 are only used for stability flags (no best-seed choice, no ensemble); B0 alone is the same-scope comparator"
+  },
+  "definitions": {
+    "tiny": "size_bin == lt8px: sqrt(w*h) * 1280/max(W,H) < 8 (scripts/skin_multicondition_v1/error_analysis.py size_bin, GT box)",
+    "IoU": "evaluator iou() on xyxy source pixels",
+    "hit": "same-class box with IoU >= 0.5 to the GT",
+    "near": "same-class box with 0.1 <= IoU < 0.5",
+    "routed_source": "FT2_s for classes 0,1,2,3,5,6; B0 for 4,7",
+    "other_model": "the model that is NOT the routed source for the GT class (B0 for FT2-routed classes, FT2_s for nodule/hypertrophic); its boxes never reach C2 by design",
+    "view": "pass tile_id 0 = full image; 1..n = tile1920 windows",
+    "operating_output": "top500 boxes with score >= fold threshold of their class"
+  },
+  "FN_taxonomy": {
+    "unit": "annotation ID that is not TP for C2_2026 at merged_held40",
+    "flags_recorded_independently": [
+      "hit_in_operating_output (same class, IoU>=.5, above threshold) but GT unmatched",
+      "hit stage reached: raw / NMS-kept / cap2000 / top500 / above threshold",
+      "best routed-source same-class IoU and its score; highest score among routed-source hits; view (full/tile) of that box",
+      "other-class box with IoU>=.5: class, score, IoU, whether above its threshold in operating output, whether it is itself a TP of another GT",
+      "near same-class box above threshold in operating output (0.1<=IoU<0.5): IoU, area ratio pred/GT, centre offset / GT side",
+      "other_model same-class hit (score)",
+      "overlapping GT of the same class (IoU>=.5) or of another class (IoU>=.5)",
+      "evidence_status: observed_to_floor (all passes covering the GT below the head cap) or head_cap_truncated(min visible score) when a covering pass returned exactly 2000 boxes"
+    ],
+    "primary_error_priority (first rule that applies)": [
+      "g_matching_contention: a hit is in the operating output but the evaluator assigned it to another GT",
+      "b_postprocessing: a routed-source hit with score >= fold threshold exists in raw but is removed by NMS, cap2000 or top500 (removal_stage records which)",
+      "a_below_threshold: routed-source hit(s) exist but every hit has score < fold threshold; subtype a1_in_top500 (reached top500) or a2_raw_only (removed before top500 while already below threshold); score ratio best_hit_score/threshold recorded",
+      "b_routing: no routed-source hit at any score >= 0.001, but the other model has a same-class hit with score >= the C2 fold threshold of that class (routing-away evidence; thresholds are not calibrated for the other model, so this is a flag-level primary only)",
+      "c_wrong_class: no routed-source hit; an other-class box with IoU>=.5 is in the operating output",
+      "d_localization: no routed-source hit; a same-class near box (0.1<=IoU<0.5) is in the operating output",
+      "e_no_suitable_proposal_observed: none of the above in the saved outputs (raw floor 0.001, per-pass head cap 2000); subtype e1_weak_evidence (only below-threshold near/other-class raw boxes) or e2_nothing (no same-class raw box IoU>=0.1 and no other-class raw box IoU>=0.5)",
+      "f_insufficient_data: required cache/threshold missing or inconsistent for the GT"
+    ],
+    "wording_rules": [
+      "e is 'no suitable proposal observed in saved outputs above floor/head cap', never 'model produced no box'",
+      "a near box is not evidence that the lesion was detected; d is reported with IoU/area/offset only",
+      "recoverability counts use one-to-one assignment (scipy linear_sum_assignment on IoU, one box per GT, boxes already TP excluded); they are ideal diagnostics, not achievable performance"
+    ],
+    "stability_flags": "TP status for B0, C2_2026, C2_43, C2_44 (merged_held40 each with its own thresholds); missed_in_all_3_seeds; missed_in_1_or_2; B0_TP_C2_2026_FN; C2_2026_TP_B0_FN; the same taxonomy is also computed for C2_43/C2_44 FN (distribution only)"
+  },
+  "FP_taxonomy": {
+    "unit": "prediction in the operating output not matched by the evaluator (C2_2026 and B0, merged_held40)",
+    "priority": [
+      "duplicate: same-class GT IoU>=.5 already matched by another prediction",
+      "wrong_class: IoU>=.5 with a GT of another class (sub-flag whether that GT is TP for its class)",
+      "localization_same_class: best same-class GT IoU in [0.1,0.5)",
+      "localization_other_class: only other-class GT IoU in [0.1,0.5)",
+      "no_gt_overlap_unverified: IoU<0.1 to every GT; label completeness is source-provided and not independently verified, so these are NOT declared true background and NOT hard negatives"
+    ],
+    "cross_seed_recurrence": "a C2_2026 FP recurs in seed s if an unmatched operating-output box of C2_s has the same class and IoU>=0.5 with it; one-to-one greedy in descending C2_2026 score then descending IoU; recurrence_count in {0,1,2}; same rule against B0 FP. Recurring FPs are counted once (as the C2_2026 box), never as independent lesions",
+    "no_label_edits": "no GT added, removed or modified; no region turned into a hard negative"
+  },
+  "tables": [
+    "FN_by_annotation.csv (all C2_2026 FN + rows for GT TP in C2_2026 but FN in another system are not FN rows; columns as task list plus extra flags)",
+    "FN_summary (in error_summary.json): primary_error x class, x size_bin, x group, x stability flag; tiny and protected classes first",
+    "FP_by_prediction.csv (C2_2026 and B0 FP rows, system column)",
+    "FP_summary_by_class_group.csv (system x class x group x kind counts)",
+    "error_summary.json, evidence_inventory.json"
+  ],
+  "panels": {
+    "rule": "deterministic: within each stratum cases are ordered by sha256('c2rea|'+annotation_or_prediction_key) ascending and taken round-robin over groups (sorted by group name); no score-based or severity-based choice",
+    "sets": {
+      "P1_tiny_FN": "tiny C2_2026 FN; strata = primary_error (subtype level); up to 4 per stratum; max 32 cases (2 sheets)",
+      "P2_nodule_FN": "all C2_2026 nodule FN (expected 15)",
+      "P3_hypertrophic_FN": "hypertrophic C2_2026 FN; strata = primary_error; up to 16 cases",
+      "P4_B0_TP_C2_lost": "B0 TP and C2_2026 FN; strata = class; up to 16 cases",
+      "P5_FP": "C2_2026 FP; strata = kind (no_gt_overlap recurring in all 3 seeds; no_gt_overlap other; wrong_class; localization_same_class; duplicate); up to 4 per stratum; max 20 cases"
+    },
+    "content": "per case: whole-image thumbnail with location marker, context crop (side = clamp(5 x GT long side, 120, 1600) px source, upsampled), target GT (green), other GT (white), operating-output boxes in the crop (same class yellow, other class magenta) with score, best routed-source hit or near box (cyan) with score; caption with IDs, class, size, primary error, threshold",
+    "review": "panels are viewed directly before any visual statement is written; observations, automatic matching results and items needing expert confirmation are recorded separately in visual_review.json; viewed/total counts are published; if a panel cannot be viewed it is recorded as not reviewed"
+  },
+  "supplementary_inference": {
+    "default": "NOT RUN: pass-level raw caches above floor 0.001 exist for every model in C2 (all 3 seeds), so every stage from per-pass proposals to matching can be replayed on CPU",
+    "trigger": "only if replay QA fails or if a decision depends on proposals below floor 0.001 / beyond the per-pass head cap 2000; then a single declared diagnostic run on val40 with unchanged weights and config plus trace logging, output parity checked; never used as a C2 metric; no search over floors/caps"
+  },
+  "limits_of_conclusions": [
+    "val40 has been used in many rounds; development evidence only",
+    "3 seeds share B0 initialisation and the same 40 images; not 3 cohorts",
+    "proposals below floor 0.001 and beyond the per-pass head cap are unobservable",
+    "FP without GT overlap may be unlabelled lesions; label completeness is not verified",
+    "8 inferred groups are not verified patients",
+    "no validation GT is used to build training crops, pseudo labels or to choose training samples"
+  ],
+  "next_experiment_rules": [
+    "exactly one experiment, or INSUFFICIENT_EVIDENCE with the missing measurement",
+    "must cite the measured problem and the artifact; one changed component vs a matched control; same threshold search for all arms; per-class protection criteria; stop and refutation conditions",
+    "not chosen: extra seeds, more epochs, LR change, new detector, classifier for no-box cases, repetition of grid768/crop768/NB1/FT1/FT2/C1/C2 routing without a stated new difference",
+    "if the cause sits in nodule/hypertrophic (B0-routed), the design must target the B0/routing component explicitly",
+    "a future protocol is written separately; previous protocols, gates and conclusions are not edited"
+  ],
+  "resource_budget": {
+    "GPU_hours": 0,
+    "GPU_note": "0 planned; a triggered supplementary run is capped at 0.25 GPU-hour, one process",
+    "CPU_hours": 1.5,
+    "artifact_GiB": 1.0,
+    "reserve_GiB": 15
+  },
+  "not_done": ["training", "deployment", "API/demo changes", "45 historical test images", "dataset download", "threshold/gate/evaluator changes", "commit/push", "edits to completed rounds"]
+}

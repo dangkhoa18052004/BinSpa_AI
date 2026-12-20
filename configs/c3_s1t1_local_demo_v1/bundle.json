@@ -1,0 +1,509 @@
+{
+  "version": "c3_s1t1_local_demo_v1",
+  "at": "2026-11-22T20:49:40.518905+07:00",
+  "research_only": true,
+  "statement": "Bản nghiên cứu C3 S1T1 · SEED_SENSITIVE · Chưa xác nhận độc lập trên selfie. Điểm mô hình không phải xác suất đúng.",
+  "stability_status": "SEED_SENSITIVE",
+  "labels": [
+    "closed_comedo",
+    "open_comedo",
+    "papule",
+    "pustule",
+    "nodule",
+    "melasma",
+    "atrophic_scar",
+    "hypertrophic_scar"
+  ],
+  "labels_vi": [
+    "Mụn đầu trắng",
+    "Mụn đầu đen",
+    "Sẩn viêm",
+    "Mụn mủ",
+    "Nốt mụn",
+    "Nám",
+    "Sẹo lõm",
+    "Sẹo phì đại"
+  ],
+  "models": {
+    "2026": {
+      "seed": 2026,
+      "name": "C3 S1T1 · RF-DETR seed2026 + B0 nodule",
+      "checkpoint": "runs/nb2_rfdetr_context_v1/continuation_01/train/final_EMA.pt",
+      "checkpoint_sha256": "4663ffab4c4a00e63049707071a926d1d929d1a56f2c0996892082a96e8a07c6",
+      "recipe": "configs/nb2_rfdetr_context_v1/effective_config.json",
+      "thresholds": [
+        0.4934368431568146,
+        0.5892196074128151,
+        0.602333914488554,
+        0.6582130920141935,
+        0.22265625,
+        0.5002930499613285,
+        0.6153961047530174,
+        0.4756603706628084
+      ],
+      "threshold_profile": "FULL_VAL40_T1_NEW_IMAGE_RESEARCH",
+      "threshold_source": "reports/c3_inference_policy_v1/threshold_search/C3_S1T1_full/result.json",
+      "threshold_source_sha256": "7feaf58606f151445b3444eb649c93d6c64f563b8be4702fa927d4d2ec7a041d",
+      "fit_images": 40,
+      "held_images": 0,
+      "fit_feasible": true,
+      "fit_calibration_metrics": {
+        "TP": 2046,
+        "FP": 2201,
+        "FN": 2445,
+        "GT": 4491,
+        "images": 40,
+        "recall": 0.45557782231128924,
+        "precision": 0.48175182481751827,
+        "FP_per_image": 55.025,
+        "small_recall": 0.3646742780389523,
+        "macro_recall": 0.45072266021645024,
+        "macro_acne_recall": 0.4686715739088686,
+        "macro_F1": 0.4629186459244134,
+        "per_class": [
+          {
+            "label": "closed_comedo",
+            "TP": 310,
+            "FP": 486,
+            "FN": 466,
+            "GT": 776,
+            "recall": 0.39948453608247425,
+            "precision": 0.38944723618090454,
+            "F1": 0.3944020356234097
+          },
+          {
+            "label": "open_comedo",
+            "TP": 233,
+            "FP": 194,
+            "FN": 278,
+            "GT": 511,
+            "recall": 0.45596868884540115,
+            "precision": 0.5456674473067916,
+            "F1": 0.4968017057569296
+          },
+          {
+            "label": "papule",
+            "TP": 465,
+            "FP": 502,
+            "FN": 434,
+            "GT": 899,
+            "recall": 0.5172413793103449,
+            "precision": 0.4808686659772492,
+            "F1": 0.4983922829581994
+          },
+          {
+            "label": "pustule",
+            "TP": 80,
+            "FP": 76,
+            "FN": 116,
+            "GT": 196,
+            "recall": 0.40816326530612246,
+            "precision": 0.5128205128205128,
+            "F1": 0.45454545454545453
+          },
+          {
+            "label": "nodule",
+            "TP": 18,
+            "FP": 18,
+            "FN": 14,
+            "GT": 32,
+            "recall": 0.5625,
+            "precision": 0.5,
+            "F1": 0.5294117647058824
+          },
+          {
+            "label": "melasma",
+            "TP": 393,
+            "FP": 339,
+            "FN": 321,
+            "GT": 714,
+            "recall": 0.5504201680672269,
+            "precision": 0.5368852459016393,
+            "F1": 0.5435684647302904
+          },
+          {
+            "label": "atrophic_scar",
+            "TP": 508,
+            "FP": 524,
+            "FN": 725,
+            "GT": 1233,
+            "recall": 0.4120032441200324,
+            "precision": 0.49224806201550386,
+            "F1": 0.4485651214128035
+          },
+          {
+            "label": "hypertrophic_scar",
+            "TP": 39,
+            "FP": 62,
+            "FN": 91,
+            "GT": 130,
+            "recall": 0.3,
+            "precision": 0.38613861386138615,
+            "F1": 0.33766233766233766
+          }
+        ],
+        "per_size": {
+          "lt8px": {
+            "GT": 1489,
+            "TP": 543,
+            "recall": 0.3646742780389523
+          },
+          "8_16px": {
+            "GT": 2158,
+            "TP": 1109,
+            "recall": 0.5139017608897127
+          },
+          "16_32px": {
+            "GT": 734,
+            "TP": 362,
+            "recall": 0.49318801089918257
+          },
+          "ge32px": {
+            "GT": 110,
+            "TP": 32,
+            "recall": 0.2909090909090909
+          }
+        }
+      },
+      "threshold_warning": "FullVAL40 development fit; not a heldfold vector and not independently validated for newselfies"
+    },
+    "43": {
+      "seed": 43,
+      "name": "C3 S1T1 · RF-DETR seed43 + B0 nodule",
+      "checkpoint": "runs/c3_s1t1_seed_stability_v1/continuation_01/seed43/train/final_EMA.pt",
+      "checkpoint_sha256": "d5dd651c43f67b62d9563bac52c3daf4319549fa769f06d297dbb3519021778b",
+      "recipe": "configs/nb2_rfdetr_context_v1/effective_config.json",
+      "thresholds": [
+        0.5291565824300051,
+        0.5762126594781876,
+        0.5840661525726318,
+        0.671005617827177,
+        0.22265625,
+        0.4829258918762207,
+        0.6095725297927856,
+        0.5414415113627911
+      ],
+      "threshold_profile": "FULL_VAL40_T1_NEW_IMAGE_RESEARCH",
+      "threshold_source": "reports/c3_s1t1_seed_stability_v1/continuation_01/seed43/threshold_search/T1_full/result.json",
+      "threshold_source_sha256": "2535f13baf7fa8ea2552d03b260ff2cb7cd14efefd51eb8052847d0a9e1e4027",
+      "fit_images": 40,
+      "held_images": 0,
+      "fit_feasible": true,
+      "fit_calibration_metrics": {
+        "TP": 2064,
+        "FP": 2170,
+        "FN": 2427,
+        "GT": 4491,
+        "images": 40,
+        "recall": 0.45958583834335337,
+        "precision": 0.4874822862541332,
+        "FP_per_image": 54.25,
+        "small_recall": 0.348556077904634,
+        "macro_recall": 0.46056733545224127,
+        "macro_acne_recall": 0.4703074832963683,
+        "macro_F1": 0.4757832952226556,
+        "per_class": [
+          {
+            "label": "closed_comedo",
+            "TP": 258,
+            "FP": 387,
+            "FN": 518,
+            "GT": 776,
+            "recall": 0.3324742268041237,
+            "precision": 0.4,
+            "F1": 0.36312456016889516
+          },
+          {
+            "label": "open_comedo",
+            "TP": 240,
+            "FP": 203,
+            "FN": 271,
+            "GT": 511,
+            "recall": 0.46966731898238745,
+            "precision": 0.5417607223476298,
+            "F1": 0.5031446540880503
+          },
+          {
+            "label": "papule",
+            "TP": 479,
+            "FP": 558,
+            "FN": 420,
+            "GT": 899,
+            "recall": 0.5328142380422692,
+            "precision": 0.46190935390549664,
+            "F1": 0.49483471074380164
+          },
+          {
+            "label": "pustule",
+            "TP": 89,
+            "FP": 71,
+            "FN": 107,
+            "GT": 196,
+            "recall": 0.45408163265306123,
+            "precision": 0.55625,
+            "F1": 0.5
+          },
+          {
+            "label": "nodule",
+            "TP": 18,
+            "FP": 18,
+            "FN": 14,
+            "GT": 32,
+            "recall": 0.5625,
+            "precision": 0.5,
+            "F1": 0.5294117647058824
+          },
+          {
+            "label": "melasma",
+            "TP": 411,
+            "FP": 384,
+            "FN": 303,
+            "GT": 714,
+            "recall": 0.5756302521008403,
+            "precision": 0.5169811320754717,
+            "F1": 0.5447316103379721
+          },
+          {
+            "label": "atrophic_scar",
+            "TP": 526,
+            "FP": 511,
+            "FN": 707,
+            "GT": 1233,
+            "recall": 0.42660178426601786,
+            "precision": 0.5072324011571842,
+            "F1": 0.46343612334801765
+          },
+          {
+            "label": "hypertrophic_scar",
+            "TP": 43,
+            "FP": 38,
+            "FN": 87,
+            "GT": 130,
+            "recall": 0.33076923076923076,
+            "precision": 0.5308641975308642,
+            "F1": 0.4075829383886256
+          }
+        ],
+        "per_size": {
+          "lt8px": {
+            "GT": 1489,
+            "TP": 519,
+            "recall": 0.348556077904634
+          },
+          "8_16px": {
+            "GT": 2158,
+            "TP": 1152,
+            "recall": 0.5338276181649676
+          },
+          "16_32px": {
+            "GT": 734,
+            "TP": 361,
+            "recall": 0.49182561307901906
+          },
+          "ge32px": {
+            "GT": 110,
+            "TP": 32,
+            "recall": 0.2909090909090909
+          }
+        }
+      },
+      "threshold_warning": "FullVAL40 development fit; not a heldfold vector and not independently validated for newselfies"
+    },
+    "44": {
+      "seed": 44,
+      "name": "C3 S1T1 · RF-DETR seed44 + B0 nodule",
+      "checkpoint": "runs/c3_s1t1_seed_stability_v1/continuation_01/seed44/train/final_EMA.pt",
+      "checkpoint_sha256": "4dbd13781160c8c6a17d2d91d81662122bd982131819eb60683a2e31639ec70f",
+      "recipe": "configs/nb2_rfdetr_context_v1/effective_config.json",
+      "thresholds": [
+        0.5652519762516022,
+        0.5553001761436462,
+        0.5600561499595642,
+        0.49557653069496155,
+        0.22265625,
+        0.5106636062264442,
+        0.574614092707634,
+        0.4010795736685395
+      ],
+      "threshold_profile": "FULL_VAL40_T1_NEW_IMAGE_RESEARCH",
+      "threshold_source": "reports/c3_s1t1_seed_stability_v1/continuation_01/seed44/threshold_search/T1_full/result.json",
+      "threshold_source_sha256": "506969fd0743405a75fa730d06af792c84381ff15299b8acb75766aa1bdaf879",
+      "fit_images": 40,
+      "held_images": 0,
+      "fit_feasible": true,
+      "fit_calibration_metrics": {
+        "TP": 2044,
+        "FP": 2204,
+        "FN": 2447,
+        "GT": 4491,
+        "images": 40,
+        "recall": 0.4551324871966155,
+        "precision": 0.4811676082862524,
+        "FP_per_image": 55.1,
+        "small_recall": 0.3445265278710544,
+        "macro_recall": 0.4602551142718361,
+        "macro_acne_recall": 0.48181482237639905,
+        "macro_F1": 0.45870516762688596,
+        "per_class": [
+          {
+            "label": "closed_comedo",
+            "TP": 246,
+            "FP": 334,
+            "FN": 530,
+            "GT": 776,
+            "recall": 0.3170103092783505,
+            "precision": 0.4241379310344828,
+            "F1": 0.36283185840707965
+          },
+          {
+            "label": "open_comedo",
+            "TP": 240,
+            "FP": 217,
+            "FN": 271,
+            "GT": 511,
+            "recall": 0.46966731898238745,
+            "precision": 0.5251641137855579,
+            "F1": 0.49586776859504134
+          },
+          {
+            "label": "papule",
+            "TP": 485,
+            "FP": 536,
+            "FN": 414,
+            "GT": 899,
+            "recall": 0.5394883203559511,
+            "precision": 0.47502448579823703,
+            "F1": 0.5052083333333334
+          },
+          {
+            "label": "pustule",
+            "TP": 102,
+            "FP": 136,
+            "FN": 94,
+            "GT": 196,
+            "recall": 0.5204081632653061,
+            "precision": 0.42857142857142855,
+            "F1": 0.4700460829493088
+          },
+          {
+            "label": "nodule",
+            "TP": 18,
+            "FP": 18,
+            "FN": 14,
+            "GT": 32,
+            "recall": 0.5625,
+            "precision": 0.5,
+            "F1": 0.5294117647058824
+          },
+          {
+            "label": "melasma",
+            "TP": 393,
+            "FP": 338,
+            "FN": 321,
+            "GT": 714,
+            "recall": 0.5504201680672269,
+            "precision": 0.5376196990424077,
+            "F1": 0.5439446366782007
+          },
+          {
+            "label": "atrophic_scar",
+            "TP": 521,
+            "FP": 541,
+            "FN": 712,
+            "GT": 1233,
+            "recall": 0.42254663422546634,
+            "precision": 0.4905838041431262,
+            "F1": 0.45403050108932463
+          },
+          {
+            "label": "hypertrophic_scar",
+            "TP": 39,
+            "FP": 84,
+            "FN": 91,
+            "GT": 130,
+            "recall": 0.3,
+            "precision": 0.3170731707317073,
+            "F1": 0.308300395256917
+          }
+        ],
+        "per_size": {
+          "lt8px": {
+            "GT": 1489,
+            "TP": 513,
+            "recall": 0.3445265278710544
+          },
+          "8_16px": {
+            "GT": 2158,
+            "TP": 1127,
+            "recall": 0.5222428174235403
+          },
+          "16_32px": {
+            "GT": 734,
+            "TP": 367,
+            "recall": 0.5
+          },
+          "ge32px": {
+            "GT": 110,
+            "TP": 37,
+            "recall": 0.33636363636363636
+          }
+        }
+      },
+      "threshold_warning": "FullVAL40 development fit; not a heldfold vector and not independently validated for newselfies"
+    }
+  },
+  "B0": {
+    "checkpoint": "models/candidates/skin_multicondition_v1_rr1/detector.pt",
+    "checkpoint_sha256": "fcf6a55130ff32db9ec92594f87f5eba4e6ced9725d7619e9b749add7c00709d",
+    "classes": [
+      4
+    ],
+    "precision": "native FP16 fused one2one",
+    "internal_cap": 2000
+  },
+  "inference": {
+    "resolution": 1280,
+    "full": true,
+    "tile": 1920,
+    "overlap": 0.25,
+    "score_floor": 0.001,
+    "RFDETR_precision": "FP32 no TF32",
+    "NMS_IoU": 0.7,
+    "routing": {
+      "NB2": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6,
+        7
+      ],
+      "B0": [
+        4
+      ]
+    },
+    "quota_B0": 63,
+    "quota_NB2": 437,
+    "output_cap": 500,
+    "prequota_shared_cap": null,
+    "selector": "scripts.c3_inference_policy_v1.selector.source_budget"
+  },
+  "threshold_policy": {
+    "profile": "FULL_VAL40_T1_NEW_IMAGE_RESEARCH",
+    "fixed_nodule_anchor_source": "reports/c2_ft2_b0_routing_v1/threshold_search/C2_full/result.json",
+    "fixed_nodule_anchor_sha256": "922a361844097eca770693a38fd94c88e8e11b3c0223f989c4a5d078ef73805e",
+    "fixed_nodule_threshold": 0.22265625,
+    "method": "unchangedT1",
+    "independent_confirmation": false,
+    "upload_time_fit": false
+  },
+  "frozen_source_hashes": {
+    "scripts/c3_inference_policy_v1/selector.py": "07768562b057e5c4dd52b09524589f876e143284f9b79e60a908ef6b7715d289",
+    "scripts/c3_inference_policy_v1/search.py": "d46c2ef07c968c5e6c8c20a69d2565e1a671068e6d052181f9b230fd77803405",
+    "scripts/nb2_rfdetr_context_v1/infer_01.py": "736e6e817a0c00cef4887d7b329d35306a08cf9e59bfc052ed33d244637c9049",
+    "scripts/post_pilot_inference_audit_v1/engine.py": "fec7f7d2a1bd544ee099eeb5a6a29f30d872204819d1c5dcc0c97553e694c1d6",
+    "scripts/optimization_stability_diagnostic/precision_v1/inference.py": "8e3ca229cee7442b3dff3c58681042082760876a3902a15f2d2fcb03543c1763"
+  },
+  "protocol_sha256": "df77700a4854a2fd05ab7ad17f23787c0c3bc4825ea89156efb070218413eb56"
+}

@@ -1,0 +1,30 @@
+{
+  "version": "c3_acne04_pretrain_v1",
+  "at": "2026-12-16T13:27:08.431851+07:00",
+  "status": "LOCKED_BEFORE_TRAINING",
+  "question": "Does inserting an ACNE04 one-class localization stage before the unchanged ACNE-DET stage improve C3?",
+  "arms": {
+    "A": "C3 RF-DETR seed2026 EMA60 (COCO->ACNE-DET), reused",
+    "B": "COCO->ACNE04 stage1 EMA->ACNE-DET"
+  },
+  "single_factor": "initial weights of the ACNE-DET stage (all tensors except class heads, which get the same fresh seed2026 init as A)",
+  "stage1": {
+    "name": "stage1",
+    "epochs": 10,
+    "slots": 4,
+    "recipe": "same as C3",
+    "label": "all ACNE04 lesions = class 0",
+    "checkpoint": "final EMA, no selection"
+  },
+  "stage2": "byte-identical C3 config, pool, order; 60 epochs; final EMA60",
+  "system": "C3 routing: B0 nodule model, NMS .7, S1, T1 thresholds refitted by the same fit35/held5 x8 procedure",
+  "gates": "unchanged G1-G9,S,F and decision order of c3_rf_lr_ab_v1 evaluate.py",
+  "use_for_B": "detector for the classifier step = arm B only if it beats A under these gates, or on a clear recall gain reviewed with the user; else A",
+  "test45_used": false,
+  "limits": {
+    "GPU_wall_seconds": 57600,
+    "CPU_wall_seconds": 10800,
+    "artifact_bytes": 8589934592,
+    "reserve_bytes": 16106127360
+  }
+}

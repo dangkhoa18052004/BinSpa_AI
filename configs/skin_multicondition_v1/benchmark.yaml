@@ -1,0 +1,91 @@
+version: skin_protocol_v1.0
+dataset_version: skin_multicondition_v1
+authorized_stage: A_P00_P07
+profile:
+  long_side: 1280
+  preserve_aspect_ratio: true
+  padding: framework_stride
+  primary_cap: 500
+  supplementary_coco_cap: 100
+  ap_score_floor: 0.001
+  prediction_cap_semantics: global_per_image_before_classwise_COCO_evaluation
+  size_bins: original_pixel_bbox_area_COCO_32sq_96sq
+  inference_head: native_end_to_end_no_external_nms
+  val_batch: 1
+  latency: {warmup: 5, repeats: 3, batch: 1, synchronize_cuda: true, report: [model_only_p50_p95, end_to_end_p50_p95]}
+budget:
+  pilot_epochs: 2
+  recipes_per_detector: 2
+  recipe_B_lr_multiplier: 0.5
+  detector_epochs: 100
+  patience: 20
+  search_seed: 42
+  finalist_seeds: [43, 44]
+  max_detector_full_runs: 14
+  max_classifier_search_runs: 8
+  max_classifier_finalist_runs: 4
+  max_oof_detector_runs: 3
+  classifiers_conditional: true
+  cloud: false
+selection:
+  checkpoint: common_evaluator_AP_primary
+  threshold: val_per_class_max_F1_at_IoU_0.5_tie_higher_threshold
+  finalists: top_two_architectures_by_best_recipe_val_AP_primary
+  winner: highest_three_seed_mean_AP_primary
+  tie_absolute_AP: 0.01
+  tie_breakers: [highest_worst_group_AP, lowest_latency_p95]
+  deploy_checkpoint: best_validation_seed_of_selected_architecture
+  convergence_warning: best_epoch_in_last_two
+  extension_policy: no_automatic_extension
+  test: historical_only_after_bundle_freeze_no_tuning
+  calibration: raw_scores_not_probabilities
+  classifier_keep: {min_end_to_end_macro_F1_gain: 0.01, max_group_recall_drop: 0.02, latency_budget: null}
+yolo_recipe_A:
+  imgsz: 1280
+  batch: 2
+  nbs: 8
+  optimizer: AdamW
+  lr0: 0.0002
+  lrf: 0.01
+  weight_decay: 0.0005
+  momentum: 0.9
+  warmup_epochs: 0.0
+  warmup_bias_lr: 0.0
+  amp: true
+  seed: 42
+  deterministic: true
+  workers: 0
+  cache: false
+  mosaic: 0.0
+  mixup: 0.0
+  copy_paste: 0.0
+  close_mosaic: 0
+  degrees: 0.0
+  translate: 0.05
+  scale: 0.2
+  shear: 0.0
+  perspective: 0.0
+  flipud: 0.0
+  fliplr: 0.5
+  hsv_h: 0.015
+  hsv_s: 0.3
+  hsv_v: 0.2
+  multi_scale: 0.0
+  max_det: 500
+  conf: 0.001
+  nms: false
+  plots: false
+  save: true
+  save_period: 1
+  val: true
+  patience: 20
+  epochs: 100
+  verbose: false
+  cos_lr: false
+  fraction: 1.0
+notes:
+  - Effective batch 8 = microbatch 2 x accumulation 4; no warmup avoids variable accumulation during pilot.
+  - Train tensor 1280 square letterbox with moderate affine; validation batch1 rectangular stride padding.
+  - Four later detector recipes and official pretrained provenance must be frozen before P12; never copy YOLO LR blindly.
+  - Profile changes after another architecture pilot require a versioned decision before full comparison.
+  - Pilot does not select a product model or display thresholds.

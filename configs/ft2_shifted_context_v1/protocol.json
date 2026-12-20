@@ -1,0 +1,282 @@
+{
+  "at": "2026-11-18T12:34:10.561548+07:00",
+  "version": "ft2_shifted_context_v1",
+  "request": "user prompt: full FT2 experiment with shifted_context_v1 (prepare -> QA -> lock -> train -> evaluate -> report)",
+  "candidate": "FT2: one 8-class detector, B0 init + FT1 recipe + shifted_context_v1 pool/schedule",
+  "hypothesis": "wider context coverage (nodule/hypertrophic) vs FT1 manifest, everything else equal",
+  "controls": {
+    "direct": "FT1 (same init, recipe, budget; NB1 pool/order)",
+    "quality_marks": [
+      "B0 (served)",
+      "C1 (B0+NB1 routed research benchmark)"
+    ],
+    "reference": "NB1"
+  },
+  "seed": 2026,
+  "runs": 1,
+  "init": {
+    "path": "E:\\Project\\BinSpa_AI\\models\\candidates\\skin_multicondition_v1_rr1\\detector.pt",
+    "sha256": "fcf6a55130ff32db9ec92594f87f5eba4e6ced9725d7619e9b749add7c00709d",
+    "payload": "ema",
+    "load": "DetectionModel(pretrained yaml, nc=8) seeded 2026 as NB1, then load_state_dict(B0 fp32, strict=True); no head re-init; BN buffers kept",
+    "note": "fresh from B0; never from FT1, NB1 or dry-run weights"
+  },
+  "source_FT1_protocol": {
+    "path": "E:\\Project\\BinSpa_AI\\configs\\b0_ft_nb1_v1\\protocol.json",
+    "sha256": "74d147e9f134c8a710cdc46ba367235f014712b8ec38b41df91e234432e0d8bd"
+  },
+  "data": {
+    "train": "E:\\Project\\BinSpa_AI\\datasets\\skin_multicondition_v1\\coco\\train.json",
+    "train_sha256": "3f16171acc067bcc91859e06087d98e3b6781c9e9c52e1af8a8dd1146de5aef7",
+    "val": "E:\\Project\\BinSpa_AI\\datasets\\skin_multicondition_v1\\coco\\val.json",
+    "val_sha256": "af182889a31125dceeebb1bc0554c0e97ea22ddbf75a69ec9ae2f4be508d0cf9",
+    "parents": 190,
+    "groups_source": "E:\\Project\\BinSpa_AI\\reports\\skin_multicondition_v4\\virtual_pool.jsonl",
+    "test_opened": false,
+    "pool": {
+      "path": "E:\\Project\\BinSpa_AI\\configs\\ft2_shifted_context_v1\\pool_manifest.jsonl",
+      "sha256": "36dd87d34712336e759a9f749d074502e9fc3151a5bc98115cbd4f9e451903d9",
+      "source": "E:\\Project\\BinSpa_AI\\configs\\ft2_coverage_design_v1\\pool_manifest.jsonl",
+      "byte_copy": true,
+      "design_lock_sha256": "36dd87d34712336e759a9f749d074502e9fc3151a5bc98115cbd4f9e451903d9",
+      "views": 1585,
+      "shifted_windows": 464,
+      "P0_tiles": 931,
+      "full": 190
+    },
+    "order": {
+      "path": "E:\\Project\\BinSpa_AI\\configs\\ft2_shifted_context_v1\\sample_order.jsonl",
+      "sha256": "92d7b0a488b6206294c3767b538d0d9acc32749317e2000ba0ae95b7d958cc39",
+      "source": "E:\\Project\\BinSpa_AI\\configs\\ft2_coverage_design_v1\\sample_order.jsonl",
+      "byte_copy": true,
+      "schedule_summary_sha256": "92d7b0a488b6206294c3767b538d0d9acc32749317e2000ba0ae95b7d958cc39",
+      "regenerated": false,
+      "generator": "scripts.nb1_parent_context_v1.schedule.generate (unchanged)"
+    }
+  },
+  "pool": {
+    "full": "one per parent, all GT",
+    "context": "931 P0 tile1920 windows (unchanged) + 464 shifted 1920 windows (design shifted_context_v1, train labels only)",
+    "boundary": "visible fraction from exact source geometry; any intersecting GT with fraction in (0,0.5) rejects the WHOLE tile; else keep all clipped boxes (no size/class filter)",
+    "empty_tile": "empty_unverified_negative (kept in pool, flagged; not a verified negative)",
+    "fallback": "1 parent (276) without any safe window: context slots = full repeated, FULL_FALLBACK_NO_SAFE_TILE",
+    "design_rules": {
+      "path": "E:\\Project\\BinSpa_AI\\configs\\ft2_coverage_design_v1\\design_rules.json",
+      "sha256": "a22e4b82ac2644eda43e8414a58d93fac9bc8e1cb4f2be90a3fd19a3f71d5d2e"
+    }
+  },
+  "schedule": {
+    "epochs": 60,
+    "slots_per_parent": 4,
+    "inputs_per_epoch": 760,
+    "microbatch": 2,
+    "accumulation": 4,
+    "updates_per_epoch": 95,
+    "updates": 5700,
+    "rotation": "least-used tile; tie: tile holding protected GT with lowest cumulative context exposure; then most protected GT unseen in context; then seeded tie order and tile id; no repeat within an epoch when pool>=3",
+    "interleave": "per epoch: 4 slot passes (full, ctx1, ctx2, ctx3), each a seeded permutation of 190 parents; interleaved position-wise [full_j, ctx1_j, ctx2_j, ctx3_j] for j=0..189; microbatch = 2 consecutive inputs; collisions of the same parent inside a microbatch repaired by deterministic swap with the next index of the later pass",
+    "augmentation_seed": "per input, from SeedSequence(2026, epoch, position)",
+    "same_parent_microbatches": 0,
+    "collision_repairs": 122,
+    "note": "same generator/seed rule as NB1/FT1; only the pool differs"
+  },
+  "recipe": {
+    "optimizer": "AdamW",
+    "lr0": 0.0002,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "weight_decay": 0.0005,
+    "decay_groups": "weights ndim>=2 decay; BN/norm weights and biases no decay (V4 grouping)",
+    "nbs": 8,
+    "wd_scale": 1.0,
+    "lr_schedule": "LambdaLR epoch e: 1 - e/59*(1-0.01), e=0..59; no warmup",
+    "criterion": "native E2ELoss (o2m+o2o), args.epochs=60, criterion.update() once after each epoch",
+    "loss_semantics": "native batch-scaled loss (sum over images) summed over 4 microbatches",
+    "AMP": {
+      "init_scale": 1024,
+      "growth_interval": 1000000
+    },
+    "clip_grad_norm": 10,
+    "EMA": "native ModelEMA, update after each successful optimizer step",
+    "primary": "EMA after epoch 60",
+    "secondary": "live after epoch 60 (technical only)",
+    "AMP_skip": "zero grads and retry the whole 8-input window at reduced scale; schedule/EMA/criterion do not advance; stop after 5 consecutive retries",
+    "checkpoints": "atomic last every 25 successful updates and each epoch end; keep epoch20/40/60",
+    "not_used": [
+      "mosaic",
+      "mixup",
+      "copy_paste",
+      "KD",
+      "teacher",
+      "BN calibration",
+      "freezing",
+      "detail grid",
+      "albumentations",
+      "early stopping",
+      "val-based selection"
+    ],
+    "reference_V1_recipe_A": {
+      "lr0": 0.0002,
+      "lrf": 0.01,
+      "weight_decay": 0.0005,
+      "batch": 2,
+      "nbs": 8,
+      "fliplr": 0.5,
+      "hsv_h": 0.015,
+      "hsv_s": 0.3,
+      "hsv_v": 0.2,
+      "translate": 0.05,
+      "scale": 0.2
+    }
+  },
+  "augmentation": {
+    "all": {
+      "fliplr": 0.5,
+      "hsv": [
+        0.015,
+        0.3,
+        0.2
+      ],
+      "flipud": 0,
+      "rotation": 0,
+      "shear": 0,
+      "perspective": 0
+    },
+    "full_only": {
+      "translate": 0.05,
+      "scale": 0.2,
+      "fallback": "if any GT lost or retains <50% area after affine+clip: identity geometry for that input (color/flip kept), AFFINE_FALLBACK; one draw, no reseeding"
+    },
+    "context": "no affine",
+    "input": "long side 1280 (ceil, INTER_LINEAR) then square letterbox 1280 pad 114; inference keeps P0 rect letterbox"
+  },
+  "inference": {
+    "profile": "P0: full + tile1920 overlap25%, imgsz1280 rect, FP16 fused one-to-one, floor .001, per-pass cap2000, NMS .70 class-aware, cap2000, global top500",
+    "wrapper": "scripts.post_pilot_inference_audit_v1.engine.PassPredictor (pilot CorrectedPredictor + decode guard)"
+  },
+  "only_change_vs_FT1": "pool_manifest.jsonl + sample_order.jsonl (shifted_context_v1); init, recipe, LR schedule, loss, optimizer, augmentation, resize, budget, inference, evaluation unchanged",
+  "not_added": [
+    "boundary policy relaxation",
+    "small crops",
+    "ignore regions",
+    "class weighting",
+    "classifier",
+    "KD",
+    "pseudo-labels",
+    "extra epochs/seeds/checkpoints"
+  ],
+  "data_evidence": {
+    "all_predeclared_data_criteria_pass": true,
+    "tradeoffs_persist": [
+      "closed_comedo: median context exposures per seen GT 60 -> 40 (fixed 34,200 context slots shared by more GT/tiles)",
+      "open_comedo: median context exposures per seen GT 60 -> 51 (fixed 34,200 context slots shared by more GT/tiles)",
+      "papule: median context exposures per seen GT 60 -> 40 (fixed 34,200 context slots shared by more GT/tiles)",
+      "pustule: median context exposures per seen GT 60 -> 45 (fixed 34,200 context slots shared by more GT/tiles)",
+      "nodule: median context exposures per seen GT 60 -> 45 (fixed 34,200 context slots shared by more GT/tiles)",
+      "melasma: median context exposures per seen GT 46 -> 36 (fixed 34,200 context slots shared by more GT/tiles)",
+      "atrophic_scar: median context exposures per seen GT 60 -> 52 (fixed 34,200 context slots shared by more GT/tiles)",
+      "hypertrophic_scar: median context exposures per seen GT 60 -> 51 (fixed 34,200 context slots shared by more GT/tiles)",
+      "tiny_all: median context exposures per seen GT 60 -> 45 (fixed 34,200 context slots shared by more GT/tiles)"
+    ],
+    "hypertrophic_parent_concentration": {
+      "old": 0.38073855243722304,
+      "new": 0.42458766149149263,
+      "pass_": true
+    },
+    "design_status_recorded": "DATA_DESIGN_TRADEOFF",
+    "design_status_note": "DATA_DESIGN_TRADEOFF is a data-design label, not a model-quality result; see reports/ft2_shifted_context_v1/DATA_DESIGN_CLARIFICATIONS.md (status-rule wording mismatch; zero-valid-window scope)",
+    "residual_full_only": "12 nodule / 12 hypertrophic / 229 atrophic / 108 melasma GT without a valid intact window in the searched grid (not a proof of infeasibility)"
+  },
+  "evaluation": {
+    "B0_reference": "E:\\Project\\BinSpa_AI\\reports\\post_pilot_inference_audit_v1\\threshold_search",
+    "folds": "E:\\Project\\BinSpa_AI\\reports\\skin_multicondition_v3_1\\fold_manifest.json",
+    "folds_sha256": "2accc5af4fa2aa2d4615611f3e47af83c56305a37f31ba56f294959d652bb7a9",
+    "search": "pilot search.search V3.1/V4 (65 quantiles, <=70/class, 6 starts x 6 rounds, <=21000), reference B0_P0 at historical thresholds",
+    "gates": "skin_multicondition_v4.gates.gate, full40 and merged_held40, vs B0 deployed and B0 refit",
+    "bootstrap": "2000 paired, 8 inferred groups, seed 2026",
+    "latency": "40 val, warmup 5, CUDA sync, end-to-end",
+    "models": [
+      "B0",
+      "NB1_EMA60",
+      "C1",
+      "FT1",
+      "FT2"
+    ],
+    "scopes": [
+      "full40_fixed",
+      "full40_refit",
+      "merged_held40 (primary development analysis)"
+    ],
+    "C1_pipeline": [
+      "P0 inference per checkpoint: full + tile1920 overlap25%, imgsz1280 rect, FP16 fused one-to-one, score floor .001, per-pass head cap 2000, remap/clip to source",
+      "class routing on raw pass proposals (B0 classes from B0, NB1 classes from NB1); one source per class; union ordered B0 then NB1",
+      "class-aware NMS IoU .70 on the union (no cross-class, hence no cross-model suppression)",
+      "intermediate cap 2000 by score (same as P0 helper)",
+      "global top500 by score for the whole system (not 500+500), before thresholds",
+      "per-class thresholds (V3.1/V4 search)",
+      "evaluator greedy class-wise IoU .5 matching; AP from raw top500 floor .001"
+    ],
+    "threshold_search": "FT2 only (full40 + 8 folds, same algorithm/objective/tie-break/budget as FT1); B0/NB1/C1/FT1 results reused with provenance",
+    "axes": [
+      "A legacy gate vs B0 (4 comparisons, gates.py unchanged)",
+      "B relation to C1 (FT1 plan 8.3 rules, eps 1e-12)",
+      "C FT2 vs FT1 (manifest effect)"
+    ]
+  },
+  "decision": {
+    "protected_loss_vs_B0": "merged_held40: recall nodule < B0, or recall hypertrophic < B0, or recall atrophic < B0 - 0.01 (same definition as FT1 decide())",
+    "no_improvement": "merged_held40: FT2 not better than B0 AND not better than FT1 on any of recall, tiny recall, precision, FP/image (lower better)",
+    "rows": [
+      {
+        "row": 1,
+        "condition": "legacy gate PASS and C1 relation OBSERVED_DOMINANCE_OVER_C1 or MATCHED_C1_OBSERVED",
+        "action": "KEEP_FT2_AS_SINGLE_DETECTOR_CANDIDATE_PROPOSE_CONFIRMATION"
+      },
+      {
+        "row": 2,
+        "condition": "legacy gate PASS, other C1 relation",
+        "action": "KEEP_FT2_AND_C1_AS_CANDIDATES"
+      },
+      {
+        "row": 4,
+        "condition": "legacy gate not PASS and (protected loss vs B0 or no improvement)",
+        "action": "CLOSE_FT2_MANIFEST_HYPOTHESIS_ONE_SEED"
+      },
+      {
+        "row": 3,
+        "condition": "legacy gate not PASS, no protected loss, C1 relation TRADEOFF_WITH_C1 or OBSERVED_DOMINANCE_OVER_C1",
+        "action": "REPORT_RESEARCH_IMPROVEMENT_KEEP_B0_SERVING_AND_C1_CANDIDATE"
+      },
+      {
+        "row": 4,
+        "condition": "otherwise",
+        "action": "CLOSE_FT2_MANIFEST_HYPOTHESIS_ONE_SEED"
+      },
+      {
+        "row": 5,
+        "condition": "QA/parity/resource failure before a valid run",
+        "action": "INCOMPLETE_TECHNICAL / INCOMPLETE_RESOURCE (no model quality verdict)"
+      }
+    ],
+    "order": "rows evaluated top to bottom exactly as listed (same order as FT1 decide())",
+    "manifest_effect_vs_FT1": {
+      "per_metric": "FT2 - FT1 deltas for recall, tiny, precision, FP/image, AP50-95, macro acne recall, macro-F1, per-class recall/precision; both scopes; GT gain/loss by annotation ID; paired bootstrap",
+      "protected_recovery": "per class nodule/hypertrophic/atrophic/melasma: RECOVERED_VS_FT1 if FT2 recall > FT1 in both full40_refit and merged_held40; NOT_RECOVERED if <= in both; MIXED otherwise",
+      "level_vs_B0": "per protected class: AT_OR_ABOVE_B0 if merged_held40 recall >= B0 (atrophic: >= B0 - 0.01), else BELOW_B0; C1 equals B0 on these classes by routing, reported too",
+      "caution": "an improvement over FT1 that stays below B0/C1 on a protected class is reported as such and never as success (e.g. nodule 9 -> 12/32 is still below 17/32)"
+    }
+  },
+  "primary": "EMA after epoch 60; live technical only; no epoch 20/40 scoring",
+  "test": "historical 45 not used (no inference, no thresholds, no mining)",
+  "budget": {
+    "GPU_hours": 4,
+    "CPU_hours": 4,
+    "artifact_GiB": 6,
+    "reserve_GiB": 15,
+    "dryrun_updates_max": 50,
+    "main_runs": 1
+  }
+}

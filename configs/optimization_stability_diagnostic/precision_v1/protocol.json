@@ -1,0 +1,189 @@
+{
+  "at": "2026-11-15T09:21:18.803867+07:00",
+  "plan_sha256": "8e2bfceb65cfb43265697fab733bc11f86c6fa3b1b3162d36c15c8b8f140980d",
+  "weights": {
+    "A1000": {
+      "path": "E:\\Project\\BinSpa_AI\\runs\\small_lesion_scale_diagnostic\\shifted_windows_v1\\A\\checkpoint_1000.pt",
+      "sha256": "ef095f44a57141b06a1688237c4e53544f21eba49714ab172aca2e930976a8be",
+      "key": "model LIVE"
+    },
+    "B1000": {
+      "path": "E:\\Project\\BinSpa_AI\\runs\\small_lesion_scale_diagnostic\\shifted_windows_v1\\B\\checkpoint_1000.pt",
+      "sha256": "6aba264889ef4d4f4470eb506a71466b8f669cf06df0e144dcec3c267da17b41",
+      "key": "model LIVE"
+    },
+    "M1000": {
+      "path": "E:\\Project\\BinSpa_AI\\runs\\context_detail_diagnostic\\M\\checkpoint_1000.pt",
+      "sha256": "f6adb0d3b95bb828f9e6310a053fee0348d4a0d88591d858377c298e81d0b49b",
+      "key": "model LIVE"
+    }
+  },
+  "B0": {
+    "path": "E:\\Project\\BinSpa_AI\\models\\candidates\\skin_multicondition_v1_rr1\\detector.pt",
+    "sha256": "fcf6a55130ff32db9ec92594f87f5eba4e6ced9725d7619e9b749add7c00709d"
+  },
+  "input_hashes": {
+    "E:\\Project\\BinSpa_AI\\reports\\small_lesion_scale_diagnostic\\shifted_windows_v1\\paired_manifest.json": "4c22831f1e55d63ea0634ecdda95190ece53b9dad9287c019a698c9df6ab5744",
+    "E:\\Project\\BinSpa_AI\\reports\\small_lesion_scale_diagnostic\\shifted_windows_v1\\tensor_manifest.json": "b35ae6837b35ed828e0b087ae5ce0217de613293f0a8a87cdc97fc9fb1492244",
+    "E:\\Project\\BinSpa_AI\\reports\\small_lesion_scale_diagnostic\\shifted_windows_v1\\geometry_checks.json": "e2299fb4d785f30de4ba963a42db2a653d95044fd2a8be9d27a61f92c0712b07",
+    "E:\\Project\\BinSpa_AI\\reports\\small_lesion_scale_diagnostic\\shifted_windows_v1\\evaluation_checks.json": "e1ea09e60f5a520caebacf0c611074c3353fb5ed322acfefd4c3645ffb5cd65f",
+    "E:\\Project\\BinSpa_AI\\runs\\small_lesion_scale_diagnostic\\shifted_windows_v1\\paired_tensors_uint8.pt": "a0427af0d1efabbf5483fbc29133cd8aab5cb43d1d49edfb29e5d6cf3979c1d3",
+    "E:\\Project\\BinSpa_AI\\configs\\context_detail_diagnostic\\mixed_order.json": "f434a32d725b811e12308fcb745ee1dd69d75dc0dee6063dbf58c7ddaee3fa34",
+    "E:\\Project\\BinSpa_AI\\configs\\context_detail_diagnostic\\protocol.json": "7f77f38d1e11ec10b5cd210a1487c9896d00fb548703095da01f71949015a75f",
+    "E:\\Project\\BinSpa_AI\\reports\\context_detail_diagnostic\\run_verification.json": "0bef3688c2fcd111c964190038de9e7143c5017665d8a53a28ab3904ff89e30a",
+    "E:\\Project\\BinSpa_AI\\reports\\context_detail_diagnostic\\training_lock.json": "86827688e79b70ad0075b761f88e3dd98b082e50506b955c4f4c768765cde656",
+    "E:\\Project\\BinSpa_AI\\runs\\small_lesion_scale_diagnostic\\shifted_windows_v1\\A\\checkpoint_1000.pt": "ef095f44a57141b06a1688237c4e53544f21eba49714ab172aca2e930976a8be",
+    "E:\\Project\\BinSpa_AI\\runs\\small_lesion_scale_diagnostic\\shifted_windows_v1\\B\\checkpoint_1000.pt": "6aba264889ef4d4f4470eb506a71466b8f669cf06df0e144dcec3c267da17b41",
+    "E:\\Project\\BinSpa_AI\\runs\\context_detail_diagnostic\\M\\checkpoint_1000.pt": "f6adb0d3b95bb828f9e6310a053fee0348d4a0d88591d858377c298e81d0b49b",
+    "E:\\Project\\BinSpa_AI\\models\\candidates\\skin_multicondition_v1_rr1\\detector.pt": "fcf6a55130ff32db9ec92594f87f5eba4e6ced9725d7619e9b749add7c00709d"
+  },
+  "classes": [
+    "closed_comedo",
+    "open_comedo",
+    "papule",
+    "pustule",
+    "nodule",
+    "melasma",
+    "atrophic_scar",
+    "hypertrophic_scar"
+  ],
+  "cohort": {
+    "pairs": 49,
+    "parents": 38,
+    "tiny": 100,
+    "nodule": 20,
+    "atrophic_scar": 152,
+    "hypertrophic_scar": 29
+  },
+  "scoring_protocol_sha256": "7f77f38d1e11ec10b5cd210a1487c9896d00fb548703095da01f71949015a75f",
+  "scoring": "Exact D3 native evaluator and same canvas A-only/A+B; live primary, no calibration for L",
+  "BN": {
+    "models": [
+      "A1000",
+      "B1000",
+      "M1000"
+    ],
+    "passes": 1,
+    "batches": 49,
+    "batch_size": 2,
+    "order": "pair0..48, each[A_i,B_i]",
+    "precision": "FP32 no_grad",
+    "only_BN_train": true,
+    "reset_running_stats": true,
+    "momentum": null,
+    "restore_original_momentum": true,
+    "only_mutable_persistent_state": [
+      "running_mean",
+      "running_var",
+      "num_batches_tracked"
+    ]
+  },
+  "BN_gate": {
+    "mean_native_AP50_gain": 0.05,
+    "or_nodule_canvas_TP_gain": 4,
+    "tiny_floor": 82,
+    "nodule_floor": 12,
+    "atrophic_floor": 144,
+    "hypertrophic_floor": 26,
+    "native_AP_drop_max": 0.02,
+    "precision_drop_max": 0.01,
+    "FP_increase_relative_max": 0.05
+  },
+  "L": {
+    "enabled": "only pre_L decision RUN_L",
+    "LR": 0.0001,
+    "control_LR": 0.001,
+    "other_recipe": "Exact D3 M recipe/order, betas/eps/grouping verified before run",
+    "seed": 2026,
+    "updates": 1000,
+    "inputs": 2000,
+    "microbatch": 2,
+    "effective_batch": 2,
+    "native_epochs": 20,
+    "criterion_update_every": 50,
+    "AMP_init_scale": 1024,
+    "growth_interval": 1000000,
+    "gradient_clip": 10,
+    "augmentation": false,
+    "warmup": false,
+    "LR_decay": false,
+    "BN_calibration": false
+  },
+  "stability": {
+    "a_t": "mean native A/B AP50",
+    "collapse_steps": [
+      50,
+      100,
+      150,
+      200
+    ],
+    "collapse_threshold": 0.01,
+    "V": "mean(max(0,a_previous-a_current)) over20 intervals",
+    "V_ratio_max": 0.75,
+    "a1000_drop_max": 0.02,
+    "V_control_zero": "N/A, do not create epsilon"
+  },
+  "L_quality": {
+    "tiny_floor": 87,
+    "nodule_floor": 12,
+    "atrophic_floor": 144,
+    "hypertrophic_floor": 26,
+    "P_not_lower": true,
+    "FP_not_higher": true,
+    "AP500_not_lower": true
+  },
+  "pilot": {
+    "tiny_floor": 94,
+    "nodule_floor": 20,
+    "atrophic_floor": 150,
+    "hypertrophic_floor": 28,
+    "P_not_lower": true,
+    "FP_not_higher": true,
+    "AP500_not_lower": true
+  },
+  "budget": {
+    "GPU_seconds": 10800,
+    "CPU_seconds": 7200,
+    "artifact_GiB": 5,
+    "reserve_GiB": 10
+  },
+  "tolerance": {
+    "counts": "exact",
+    "metric_float": 1e-06,
+    "output_float": 1e-06
+  },
+  "no_val_test": true,
+  "no_V5": true,
+  "no_serving_change": true,
+  "revision": "precision_v1",
+  "revision_at": "2026-11-15T09:51:59.785912+07:00",
+  "parent_protocol_sha256": "806e7e37b409b0197ee0627956bd5aa48c55c7fa52df766c2efbafa1cc8bcedb",
+  "user_authorized_continuation": true,
+  "precision_correction": {
+    "inference": "FP32 model/input; CUDA AMP FP16 feature/decode cache",
+    "cache_validation": [
+      "all feature shapes",
+      "feature dtype",
+      "feature device",
+      "anchor/stride layout/dtype/device"
+    ],
+    "implementation": "temporary instance wrapper only, native decode/forward/postprocess untouched",
+    "applies_to": [
+      "B0",
+      "A1000",
+      "B1000",
+      "M1000",
+      "all BN variants",
+      "L live/EMA evaluation"
+    ],
+    "training_forward": "unchanged native training path",
+    "BN_calibration": "FP32 as originally locked"
+  },
+  "evaluator_hashes": {
+    "E:\\Project\\BinSpa_AI\\scripts\\context_detail_diagnostic\\scoring.py": "b45b6097b98a3a46a10f47ac9555bf85f6decf37628401660d4e162c0f08e6ce",
+    "E:\\Project\\BinSpa_AI\\scripts\\context_detail_diagnostic\\tensor_inference.py": "efd7460f3dbd561a11240f3d879dc14f42c8952b5350cc0642e53be1bfc93def",
+    "E:\\Project\\BinSpa_AI\\scripts\\small_lesion_scale_diagnostic_shifted\\evaluation.py": "b8ad8e41e10c848a35daa56774251f8a8dbe1dbd431951626da91733b531df94",
+    "E:\\Project\\BinSpa_AI\\scripts\\skin_multicondition_v4\\cache.py": "7578e50c0e52dc4bb6c2dedd7eaff1a110c0f7e20e208df18efb5cf25085b9d2",
+    "E:\\Project\\BinSpa_AI\\scripts\\skin_multicondition_v1\\evaluation\\evaluator.py": "18c50f5a8000c3dd43e395d1b84cc6c7c7749e7b41a309baa0317afbbd164075"
+  }
+}

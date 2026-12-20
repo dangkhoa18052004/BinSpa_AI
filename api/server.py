@@ -12,6 +12,11 @@ disk here; storing them is the website's decision (with the customer's consent).
                   (tiered: risk, warnings, predictions[] with bbox in pixels of the EXIF-corrected photo, tier,
                   type / group and probability, statement, disclaimer). ?technical=1 adds every detector box with
                   its top-1 type for staff (marked, not used for any evaluation).
+  GET  /skinive/status  -> {"enabled", "calls_used", "cap", "blocked"} for the optional Skinive second opinion
+  POST /skinive   multipart: "image" (same photo) + "bbox" "x1,y1,x2,y2" of one lesion -> Skinive Dermatology API
+                  top-3 for a square region around that box (api/candidates/c3_skinive_demo_v1/derm_ui.py).
+                  An outside service: the region is sent to and stored by Skinive; capped calls, never retried.
+                  Enabled only when SKINIVE_DERM_API_TOKEN is set in .env.c3_skinive_demo_v1.
 
 --engine legacy: the stage-0 AcnePipeline (retake_photo / location_only; with --demo every lesion gets a type),
 kept for rollback.
@@ -34,6 +39,7 @@ from flask import Flask, jsonify, request, send_file
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts/phase2'))
+sys.path.insert(1, str(ROOT))  # api.candidates.* (optional Skinive second opinion)
 from predict_acne_type import DISCLAIMER, AcnePipeline  # noqa: E402
 from tiered_pipeline import TieredPipeline  # noqa: E402
 
@@ -53,12 +59,23 @@ def decode(data):
     return np.ascontiguousarray(np.asarray(img)[:, :, ::-1])
 
 
-def create_app(pipeline=None, demo=False, engine='tiered'):
+def load_skinive():
+    """Optional outside second opinion; the analysis service works the same without it."""
+    try:
+        from api.candidates.c3_skinive_demo_v1.derm_ui import SecondOpinion
+        return SecondOpinion()
+    except Exception as e:  # missing module/contract/env: the feature is simply off
+        print(f'Skinive second opinion off: {type(e).__name__}', flush=True)
+        return None
+
+
+def create_app(pipeline=None, demo=False, engine='tiered', skinive='auto'):
     app = Flask(__name__)
     app.config['MAX_CONTENT_LENGTH'] = MAX_MB * 1024 * 1024
     app.json.ensure_ascii = False
     key = os.environ.get('BINSPA_AI_KEY')
-    state = dict(pipeline=pipeline, lock=threading.Lock())
+    state = dict(pipeline=pipeline, lock=threading.Lock(), skinive=load_skinive() if skinive == 'auto' else skinive,
+                 skinive_lock=threading.Lock())
 
     def pipe():
         if state['pipeline'] is None:
@@ -96,6 +113,29 @@ def create_app(pipeline=None, demo=False, engine='tiered'):
         result.update(processing_ms=round((time.perf_counter() - t) * 1000), disclaimer=DISCLAIMER)
         result.pop('image', None)
         return jsonify(result)
+
+    @app.get('/skinive/status')
+    def skinive_status():
+        sk = state['skinive']
+        return jsonify(sk.status() if sk else dict(enabled=False, reason='module_unavailable'))
+
+    @app.post('/skinive')
+    def skinive_ask():
+        sk = state['skinive']
+        if sk is None:
+            return jsonify(error='skinive_unavailable'), 503
+        f = request.files.get('image')
+        try:
+            bbox = [float(v) for v in request.form.get('bbox', '').split(',')]
+            if f is None or len(bbox) != 4:
+                raise ValueError
+        except ValueError:
+            return jsonify(error='need file field "image" and form field "bbox" = x1,y1,x2,y2'), 400
+        with state['skinive_lock']:  # one outside call at a time keeps the call ledger simple; no GPU involved
+            try:
+                return jsonify(sk.ask(f.read(), bbox))
+            except Exception as e:  # SafeError / LedgerError carry a safe .code; never echo anything else
+                return jsonify(error=getattr(e, 'code', 'skinive_failed')), 400
 
     @app.errorhandler(413)
     def too_large(_):

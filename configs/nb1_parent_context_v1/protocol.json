@@ -1,0 +1,144 @@
+{
+  "at": "2026-11-17T15:55:35.706028+07:00",
+  "version": "nb1_parent_context_v1",
+  "plan_sha256": "6f7e9fe1cf805c0b106415f82e5536522a2b43010a5bec7b28969c5e9e00e115",
+  "seed": 2026,
+  "runs": 1,
+  "pretrained": {
+    "path": "E:\\Project\\BinSpa_AI\\models\\phase1\\pretrained\\yolo26s.pt",
+    "sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "transfer": "DetectionModel(ckpt yaml, nc=8) seeded 2026 then native .load(): shape-matching tensors only; placeholder target names => no name remap; COCO class rows never mapped to skin classes"
+  },
+  "class_map": {
+    "0": "closed_comedo",
+    "1": "open_comedo",
+    "2": "papule",
+    "3": "pustule",
+    "4": "nodule",
+    "5": "melasma",
+    "6": "atrophic_scar",
+    "7": "hypertrophic_scar"
+  },
+  "coco_category_id": "model class k = COCO category_id k+1",
+  "data": {
+    "train": "E:\\Project\\BinSpa_AI\\datasets\\skin_multicondition_v1\\coco\\train.json",
+    "train_sha256": "3f16171acc067bcc91859e06087d98e3b6781c9e9c52e1af8a8dd1146de5aef7",
+    "val": "E:\\Project\\BinSpa_AI\\datasets\\skin_multicondition_v1\\coco\\val.json",
+    "val_sha256": "af182889a31125dceeebb1bc0554c0e97ea22ddbf75a69ec9ae2f4be508d0cf9",
+    "parents": 190,
+    "groups_source": "E:\\Project\\BinSpa_AI\\reports\\skin_multicondition_v4\\virtual_pool.jsonl",
+    "test_opened": false
+  },
+  "pool": {
+    "full": "one per parent, all GT",
+    "context": "exact tile_windows(w,h,1920) overlap25% on EXIF-transposed image (P0 inference windows)",
+    "boundary": "visible fraction from exact source geometry; any intersecting GT with fraction in (0,0.5) rejects the WHOLE tile; else keep all clipped boxes (no size/class filter)",
+    "empty_tile": "empty_unverified_negative (kept in pool, flagged; not a verified negative)",
+    "fallback": "parent with no safe tile: 3 context slots = full repeated, FULL_FALLBACK_NO_SAFE_TILE"
+  },
+  "schedule": {
+    "epochs": 60,
+    "slots_per_parent": 4,
+    "inputs_per_epoch": 760,
+    "microbatch": 2,
+    "accumulation": 4,
+    "updates_per_epoch": 95,
+    "updates": 5700,
+    "rotation": "least-used tile; tie: tile holding protected GT with lowest cumulative context exposure; then most protected GT unseen in context; then seeded tie order and tile id; no repeat within an epoch when pool>=3",
+    "interleave": "per epoch: 4 slot passes (full, ctx1, ctx2, ctx3), each a seeded permutation of 190 parents; interleaved position-wise [full_j, ctx1_j, ctx2_j, ctx3_j] for j=0..189; microbatch = 2 consecutive inputs; collisions of the same parent inside a microbatch repaired by deterministic swap with the next index of the later pass",
+    "augmentation_seed": "per input, from SeedSequence(2026, epoch, position)"
+  },
+  "recipe": {
+    "optimizer": "AdamW",
+    "lr0": 0.0002,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "weight_decay": 0.0005,
+    "decay_groups": "weights ndim>=2 decay; BN/norm weights and biases no decay (V4 grouping)",
+    "nbs": 8,
+    "wd_scale": 1.0,
+    "lr_schedule": "LambdaLR epoch e: 1 - e/59*(1-0.01), e=0..59; no warmup",
+    "criterion": "native E2ELoss (o2m+o2o), args.epochs=60, criterion.update() once after each epoch",
+    "loss_semantics": "native batch-scaled loss (sum over images) summed over 4 microbatches",
+    "AMP": {
+      "init_scale": 1024,
+      "growth_interval": 1000000
+    },
+    "clip_grad_norm": 10,
+    "EMA": "native ModelEMA, update after each successful optimizer step",
+    "primary": "EMA after epoch 60",
+    "secondary": "live after epoch 60 (technical only)",
+    "AMP_skip": "zero grads and retry the whole 8-input window at reduced scale; schedule/EMA/criterion do not advance; stop after 5 consecutive retries",
+    "checkpoints": "atomic last every 25 successful updates and each epoch end; keep epoch20/40/60",
+    "not_used": [
+      "mosaic",
+      "mixup",
+      "copy_paste",
+      "KD",
+      "teacher",
+      "BN calibration",
+      "freezing",
+      "detail grid",
+      "albumentations",
+      "early stopping",
+      "val-based selection"
+    ],
+    "reference_V1_recipe_A": {
+      "lr0": 0.0002,
+      "lrf": 0.01,
+      "weight_decay": 0.0005,
+      "batch": 2,
+      "nbs": 8,
+      "fliplr": 0.5,
+      "hsv_h": 0.015,
+      "hsv_s": 0.3,
+      "hsv_v": 0.2,
+      "translate": 0.05,
+      "scale": 0.2
+    }
+  },
+  "augmentation": {
+    "all": {
+      "fliplr": 0.5,
+      "hsv": [
+        0.015,
+        0.3,
+        0.2
+      ],
+      "flipud": 0,
+      "rotation": 0,
+      "shear": 0,
+      "perspective": 0
+    },
+    "full_only": {
+      "translate": 0.05,
+      "scale": 0.2,
+      "fallback": "if any GT lost or retains <50% area after affine+clip: identity geometry for that input (color/flip kept), AFFINE_FALLBACK; one draw, no reseeding"
+    },
+    "context": "no affine",
+    "input": "long side 1280 (ceil, INTER_LINEAR) then square letterbox 1280 pad 114; inference keeps P0 rect letterbox"
+  },
+  "inference": {
+    "profile": "P0: full + tile1920 overlap25%, imgsz1280 rect, FP16 fused one-to-one, floor .001, per-pass cap2000, NMS .70 class-aware, cap2000, global top500",
+    "wrapper": "scripts.post_pilot_inference_audit_v1.engine.PassPredictor (pilot CorrectedPredictor + decode guard)"
+  },
+  "evaluation": {
+    "B0_reference": "E:\\Project\\BinSpa_AI\\reports\\post_pilot_inference_audit_v1\\threshold_search",
+    "folds": "E:\\Project\\BinSpa_AI\\reports\\skin_multicondition_v3_1\\fold_manifest.json",
+    "folds_sha256": "2accc5af4fa2aa2d4615611f3e47af83c56305a37f31ba56f294959d652bb7a9",
+    "search": "pilot search.search V3.1/V4 (65 quantiles, <=70/class, 6 starts x 6 rounds, <=21000), reference B0_P0 at historical thresholds",
+    "gates": "skin_multicondition_v4.gates.gate, full40 and merged_held40, vs B0 deployed and B0 refit",
+    "bootstrap": "2000 paired, 8 inferred groups, seed 2026",
+    "latency": "40 val, warmup 5, CUDA sync, end-to-end"
+  },
+  "budget": {
+    "GPU_hours": 4,
+    "CPU_hours": 4,
+    "artifact_GiB": 6,
+    "reserve_GiB": 15
+  },
+  "decision_table": "plan section 10"
+}

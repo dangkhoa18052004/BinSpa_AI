@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-11T13:17:21.609066+07:00",
+  "task": "P17_oof",
+  "lock": "reports/skin_multicondition_v1/gates/benchmark_lock.json",
+  "protocol": "configs/skin_multicondition_v1/classifier_branch.yaml",
+  "runs": [
+    {
+      "model": "yolo26s",
+      "recipe": "A",
+      "seed": 42,
+      "fold": 0,
+      "run_id": "skin_multicondition_v1_yolo26s_A_s42_oof0_20261111_01"
+    },
+    {
+      "model": "yolo26s",
+      "recipe": "A",
+      "seed": 42,
+      "fold": 1,
+      "run_id": "skin_multicondition_v1_yolo26s_A_s42_oof1_20261111_01"
+    },
+    {
+      "model": "yolo26s",
+      "recipe": "A",
+      "seed": 42,
+      "fold": 2,
+      "run_id": "skin_multicondition_v1_yolo26s_A_s42_oof2_20261111_01"
+    }
+  ]
+}

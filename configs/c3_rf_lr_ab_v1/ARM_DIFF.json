@@ -1,0 +1,55 @@
+{
+  "changed": {
+    "lr": [
+      0.0001,
+      5e-05
+    ],
+    "lr_encoder": [
+      0.00015,
+      7.5e-05
+    ]
+  },
+  "unchanged_top_level": [
+    "seed",
+    "epochs",
+    "resolution",
+    "positional_encoding_size",
+    "micro_batch",
+    "accumulation",
+    "effective_batch",
+    "inputs",
+    "inputs_per_epoch",
+    "optimizer_calls",
+    "AMP",
+    "scaler",
+    "normalization",
+    "loss",
+    "EMA",
+    "scheduler",
+    "checkpoint",
+    "augmentation",
+    "init",
+    "query",
+    "inference",
+    "threshold",
+    "decision",
+    "budget",
+    "interruption"
+  ],
+  "unchanged_recipe": [
+    "optimizer",
+    "weight_decay",
+    "lr_vit_layer_decay",
+    "lr_component_decay",
+    "drop_path",
+    "warmup_epochs",
+    "schedule",
+    "ema_decay",
+    "ema_tau",
+    "clip_grad_norm"
+  ],
+  "pool_sha256": "36dd87d34712336e759a9f749d074502e9fc3151a5bc98115cbd4f9e451903d9",
+  "order_sha256": "92d7b0a488b6206294c3767b538d0d9acc32749317e2000ba0ae95b7d958cc39",
+  "A_config_sha256": "eed7a6971f2c83f32cb82d18e32a9099f1166aba86efa3582b34c85aad546b6c",
+  "A_config_equals_NB2_bytes": true
+}

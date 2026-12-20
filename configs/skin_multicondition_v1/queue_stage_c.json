@@ -1,0 +1,66 @@
+{
+  "at": "2026-11-10T17:16:13.868994+07:00",
+  "lock": "reports/skin_multicondition_v1/gates/benchmark_lock.json",
+  "runs": [
+    {
+      "model": "yolo26s",
+      "recipe": "A",
+      "seed": 42,
+      "run_id": "skin_multicondition_v1_yolo26s_A_s42_full_20261110_01"
+    },
+    {
+      "model": "rtdetrv2_s",
+      "recipe": "A",
+      "seed": 42,
+      "run_id": "skin_multicondition_v1_rtdetrv2_s_A_s42_full_20261110_01"
+    },
+    {
+      "model": "rfdetr_s",
+      "recipe": "A",
+      "seed": 42,
+      "run_id": "skin_multicondition_v1_rfdetr_s_A_s42_full_20261110_01"
+    },
+    {
+      "model": "frcnn_v2",
+      "recipe": "A",
+      "seed": 42,
+      "run_id": "skin_multicondition_v1_frcnn_v2_A_s42_full_20261110_01"
+    },
+    {
+      "model": "dsdh",
+      "recipe": "A",
+      "seed": 42,
+      "run_id": "skin_multicondition_v1_dsdh_A_s42_full_20261110_01"
+    },
+    {
+      "model": "yolo26s",
+      "recipe": "B",
+      "seed": 42,
+      "run_id": "skin_multicondition_v1_yolo26s_B_s42_full_20261110_01"
+    },
+    {
+      "model": "rtdetrv2_s",
+      "recipe": "B",
+      "seed": 42,
+      "run_id": "skin_multicondition_v1_rtdetrv2_s_B_s42_full_20261110_01"
+    },
+    {
+      "model": "rfdetr_s",
+      "recipe": "B",
+      "seed": 42,
+      "run_id": "skin_multicondition_v1_rfdetr_s_B_s42_full_20261110_01"
+    },
+    {
+      "model": "frcnn_v2",
+      "recipe": "B",
+      "seed": 42,
+      "run_id": "skin_multicondition_v1_frcnn_v2_B_s42_full_20261110_01"
+    },
+    {
+      "model": "dsdh",
+      "recipe": "B",
+      "seed": 42,
+      "run_id": "skin_multicondition_v1_dsdh_B_s42_full_20261110_01"
+    }
+  ]
+}

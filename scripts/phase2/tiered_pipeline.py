@@ -67,7 +67,7 @@ def statement(published):
     s += f' và {round(y * 100)}% (bộ ảnh thường, nhãn chưa xác minh). ' if y is not None else '. '
     gx, gy = published.get('guess_precision_clinical'), published.get('guess_precision_phone')
     if gx is not None and gy is not None:
-        s += (f'Loại ghi "AI đoán (chưa chắc)" chỉ đúng khoảng {round(gx * 100)}% và {round(gy * 100)}% trên hai bộ ảnh đó, '
+        s += (f'Loại ghi "AI đoán" chỉ đúng khoảng {round(gx * 100)}% và {round(gy * 100)}% trên hai bộ ảnh đó, '
               'cần chuyên viên xác nhận. ')
     return s + UNVERIFIED
 

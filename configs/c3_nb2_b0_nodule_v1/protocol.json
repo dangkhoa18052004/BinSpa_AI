@@ -1,0 +1,742 @@
+{
+  "at": "2026-11-22T09:21:17.928938+07:00",
+  "version": "c3_nb2_b0_nodule_v1",
+  "request_sha256": "af8beb59800103e174ffedb087144d92f2e0b412e138bd408d649ed6db6345bd",
+  "checkpoints_by_metadata": {
+    "NB2": {
+      "path": "runs\\nb2_rfdetr_context_v1\\continuation_01\\train\\final_EMA.pt",
+      "sha256": "4663ffab4c4a00e63049707071a926d1d929d1a56f2c0996892082a96e8a07c6",
+      "provenance": "completed EMA60 seed2026 metadata only; checkpoint not opened"
+    },
+    "B0": {
+      "path": "E:\\Project\\BinSpa_AI\\models\\candidates\\skin_multicondition_v1_rr1\\detector.pt",
+      "sha256": "fcf6a55130ff32db9ec92594f87f5eba4e6ced9725d7619e9b749add7c00709d",
+      "payload": "ema (served)"
+    },
+    "FT2_control_only": {
+      "path": "E:\\Project\\BinSpa_AI\\runs\\ft2_shifted_context_v1\\train\\final_EMA.pt",
+      "sha256": "df948cb79da68143f69f891e8495d3e997cdb19a6704dc79a502025efc36af76",
+      "note": "EMA after epoch 60 only; final_live/epoch checkpoints never used"
+    }
+  },
+  "checkpoints_opened": false,
+  "GPU_forbidden": true,
+  "raw_source_hashes": {
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/6.npz": "cd8499edf7c9e6f8d5908fdd92b2b94c88af2044597273b7b91e13a70879fe33",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/7.npz": "dfec9349649e12c83046ce7b30b8c0281e50418b34e556d409c696efd70b0fbb",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/8.npz": "49e4dda1545bf5f5f027e67393c33d485631a7a4f4bd61b4dbcdc9107a2bd31c",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/9.npz": "d01d9e89aff1142483229ad2dee373c6a850a90edcace841274ef81f18524a6c",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/10.npz": "8d3712bedadcfdcd997456969aee023b1ec2bbfbad92b8be792fc6ee98c119eb",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/82.npz": "1065e91b46506fd69910d1d4716530b43aeca2b12567f42b7841bd2333d2368d",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/83.npz": "feb48f0789fb5321f8e2e554481b87c14f75235c8b526cb9807a38217124abf6",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/84.npz": "3bf421b7313d5c1f421acc9a653dddc95f679ed8de37de2fdebbc76ac916aeac",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/85.npz": "c02cc0ce8fd4fda534adc55e48132bb588a94a24bc232d731f422cf17e8ad806",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/86.npz": "4971424eebb64f8ef452bb27d7e8ffaef034e314713e6c2fae963db21b48ddbf",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/92.npz": "2a63b6d782989b80549be507ba4852b5204790f970b209531766187a0ffd088a",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/93.npz": "d5b7befd1aef2aded9852385ece0e09ac8a2378bfb4c1494a4d8db0702e1afd5",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/94.npz": "9d959fce45d25a1b1b88c0277edde6ebc6ea821720b778d9610d63ee6833f03c",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/95.npz": "42b64190a7844cfa70e1818a58d5031c5405b49b8d6fd0b1983eefb868866917",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/96.npz": "d64c0f4d3d9b114f9df6fe87d6f522ebd2d6b7150d0ef8ecd00b93fb65cfb9c5",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/107.npz": "b6ad415c5ca889a757463beda844eb24d267d8e2de1bf96eb20e3fc98644dfc2",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/108.npz": "fda40efb4d5883332280d1c0f76fbd7bcd5b17031db759f8b6acabf9ad052f97",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/109.npz": "e9817c73c4cea853c552a2ffb0701e94f8f3266f89c51248bde94495b779d282",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/110.npz": "82fdd1180e7875761f1266398bb2f370d4917adabd1a57d766679db78089e1f1",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/111.npz": "5fa4ba85c47ecff112d9a8f14a628a587ce8b5fa727ccec90a4de1d6e3b85334",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/127.npz": "0c4f9f57613c9a52533ffeb32b499bfd4b306b6bbd446cf53d6c3fef268eca8c",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/128.npz": "91c0f2434c6435aaa2f992a06dad2b785d31aae6f8865817dfbe925ed7823671",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/129.npz": "70bac09e3ef8c290bd9c4e3ae552fb2dd493119a9a4a4954266f2f8ac03724ee",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/130.npz": "72929a0e0c6e2d14edc777786752055054b2d207935dcd5ea613151c1db127e4",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/131.npz": "974e53945003cc727c6dbe332928610e744e3e72e796c080b55a4bd88e5565fe",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/152.npz": "5f522dd2a07da61f041751a56f9b355d602a0f2fd3ad754b134895b75654763c",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/153.npz": "3045d3d869aaf71138218a60abe0725e28b94228d68ed9cef8834579f17faa65",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/154.npz": "4c3d33ed2585b604f0f35e7ec6c9f2badbe2fa078938f59e2d94eae4b3203d5e",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/155.npz": "4a5e0f0a6fe9a88ef8df89346f1565b0c638b096fa9f3aa4394e9f1b0fc43850",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/156.npz": "83f6a63c2ff5bd2251f0f1d7aa5292b66ee6865c3b6b338bfcdc0c45a95b4664",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/167.npz": "2a7ced530e0edf2d92158513c955e88cb84cbb026eaf2af6bc74b5b0e2e79f5b",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/168.npz": "50f1d8ffa539ad75602a89b0d421ee63288e468d6cfecaebe1339290f09a62c6",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/169.npz": "9072289af512d41fd3812da5f876c1e936895ed592ac5503cf14893bb2d373a4",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/170.npz": "f6f688b992d36b22cbfcb5dfb11a543f422ce79cafaa186e0b4ad1be4ace47ce",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/171.npz": "b51bfb4cc39e77e7143b057833b086ff10f7a9da151f38540071c42516423db7",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/182.npz": "2bc6922af25c48d71bd6705b1cb2c86120c0b441e65b9eb6c713e3dfff02574a",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/183.npz": "f24d96513da6291d5ad15b06c2ec03d02149d7b7fce9391e1eb5e9d962e0aa08",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/184.npz": "54db2346ab33a7cbbf745281c65ef8bba7445bc4663a4b00c08e1d14356fe2de",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/185.npz": "9cb9b8def687ea305b18ab049f90c63419451e61c9cd8c036ee5713005398e74",
+    "runs/nb2_rfdetr_context_v1/continuation_01/raw/NB2/186.npz": "b9bed3f219a0b94d140722cebfd777a832a98f9ac5c94cdb45c00e540d47c6e5",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/6.npz": "b889038d6413d1744e87b49327d64e33b28ffd6c8afe2d4f50de1d3ca63b6ce9",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/7.npz": "ed82a63d514e3c853fa1c4e44a978d82033425cc904f6034a83a226f72ceb7b3",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/8.npz": "66e56d232cce056f45fbed22e786a709442b20d8cb4db46f8a459f4e68c49124",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/9.npz": "bed45166c56af9acdba919efc1c164af6b0387ac01fb80e710676058c98d78c3",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/10.npz": "d91ebfd8c9fd7f84752cb2e688cf27b1fc8cc11dbfded69a2eda2d467b0fed53",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/82.npz": "b69cb1fee1c2a7e330550477420c81f3708e6c2d4c1310538d4b3dcfc789f46a",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/83.npz": "32aa25d51d991c929ea2be6a8a8aab0d31c9fdb7b081d484ea78f88b26663ed2",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/84.npz": "940e4b98e0a1b51f5ae2afa1ef494f606924f8895ebd2faee9e4449949351c20",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/85.npz": "afba23d6fa590df173a1ebbb41c452e3f6147b4f267f44131bd076c191897312",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/86.npz": "09254f21d48e171dd62513e2e9116d15a138885c8cd66e1d7530a111553d84a2",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/92.npz": "144284bc6cb15a370875241b5e0fc9e73381936a04df306a1207e659e0fbdb46",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/93.npz": "062d39ffb67503b8689d6a7101764372d72806e5af19e58b3ee6a4bdf77aa5c7",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/94.npz": "b2a55589cc96fdc6b770017a70a743299f0c83eaadf676091d945ee7692c7b95",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/95.npz": "d4110c152b447d948c0dc490848007de6cad688b34ff84d095f49e47b0056dbc",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/96.npz": "9643a19249963209984c5b86f0034dfdd932e59130716e16aed62c06f9ab17a3",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/107.npz": "a92acb841d83bcf7f6da8ad2a7c559e357b17f641e78d94fd2ac0033edf03de8",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/108.npz": "fcc9fc4da40414da5910753692e916242d49ac0a1a97e64a30fc85a5cd1e7761",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/109.npz": "9a71d9eef0709a2a8d6b33bf99731ccd7851866f9c6c3d11ad441b06f65e1816",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/110.npz": "6a44091bd3f22a1c54fdcda55d6b73a0f3b9aab38d46be4b89f107d229277603",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/111.npz": "8f342e0b5a1b7ac5cff0c1107511ee177502721b687a695d5312f1c2b07d1d2a",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/127.npz": "c9ac4047a34e9668adc6751ef4f8ff5bc82f8aa7fb2e67b75d0fb9bddca88701",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/128.npz": "c15d66620b8dd894d0d491dfc8747386b0bc0be49c87b91a759802736bed0d56",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/129.npz": "f9c846773f54259cac673c1114f7630a998170f06b1a102f6409af7c33cfc89c",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/130.npz": "6ef54157dbcd21a8225cab8c8592cdf6853cd9f1dd54da31c1707b034e3e2869",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/131.npz": "19edb3e112cee5d6df08476a21665dfd4e6d4d390c3d7cfbfa2bd7ddea2ff3e0",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/152.npz": "6d94b8434ea5ac9334d445070894bb16f5ea41d346a16c5e5a8b1ad41b0f3b19",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/153.npz": "57357cc1e1c8cf1405a4ab344998a6876094b10e16e1166b7d7d8158a82c16c6",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/154.npz": "611393b4bf3a8ccfb5faefd59485721dcf6e19c4f747360709d53c330e2ce78c",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/155.npz": "3269b4cef374ea3027227901b24c2b8070522270688170ca2a1a18ecb35592ff",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/156.npz": "d7f7d85a2fc6f503c68badc90ff5442ae6a23781e3f130d5213ce12d48e8cb91",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/167.npz": "01c6a2e9537632f793f3787890afbce064d8cf4bb54c2c5f28be2e60381d9751",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/168.npz": "340971d2df147df99472ccfa7c78619f661a54faf5ac14f3a0ec56fda65a6d12",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/169.npz": "a6bf4390359972c917e5a8c055658b2379eeaaebb27446ac9506e7a51bc8c831",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/170.npz": "c0356ef368f43055dbaff6faf62dcb8003da0bdc75a877f0eaa34c2d5aea7ebf",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/171.npz": "11ba91b24f2d5b96180ea69133357767a65dd918805bd4a9cc646ab7f17cd118",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/182.npz": "f7a868e11f98429f2d52070a4b8a4401d99600dd7261bf0908b42bf2baf6d489",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/183.npz": "e823fa3bcd0d7f89dfb7903fbf10e55b188b6eac1b536600a2de6056fe8ce52f",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/184.npz": "5c92fd7ef553154b26b4defbbf7cdd26a3d3eacac42b6e7a30ce6262ac630a37",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/185.npz": "19575c434e6fff3152d663313e677e211b057a829bbce0cb87d9f050fc54c6e9",
+    "runs/c2_ft2_b0_routing_v1/raw/FT2/186.npz": "f5256dadf199132eafba0d4d66bdac5ef84f8c6af36ad0b444e6823c607e1794",
+    "runs/post_pilot_inference_audit_v1/P1/B0/6.npz": "b7352e18b4aec015bf68324f67f09755b17f05517da12d251683a0c7c07c4010",
+    "runs/post_pilot_inference_audit_v1/P1/B0/7.npz": "0fd04ecbc3a07bc5f245f1ea8afeb0f176a6834f67e695b61c65908ef7974547",
+    "runs/post_pilot_inference_audit_v1/P1/B0/8.npz": "74f92effe83582e2d4768bf832a7cd923dbba2dcdb8c26685b519bf072ae110f",
+    "runs/post_pilot_inference_audit_v1/P1/B0/9.npz": "43c044db49365dfe26247a6e959463eea887efc9c90aa5afa95a011d2b133b6a",
+    "runs/post_pilot_inference_audit_v1/P1/B0/10.npz": "826986390fb15c4d9e46efe765dc5a09d9056af79662190d6be47ab98a72d6dc",
+    "runs/post_pilot_inference_audit_v1/P1/B0/82.npz": "de3dffbc01db58fa8f559dc5f25047a0e6a10a2ffea83b9245a7b8a73577075f",
+    "runs/post_pilot_inference_audit_v1/P1/B0/83.npz": "63434bee143c857fb95c25d86fba20732a22daba531a22d5a12e0262e34fbced",
+    "runs/post_pilot_inference_audit_v1/P1/B0/84.npz": "9a9a5846d1d94c031143aff734444a00f65dcdd3a1f57dff1d1dc34454b69f00",
+    "runs/post_pilot_inference_audit_v1/P1/B0/85.npz": "298baf906702e35b4211858a3df899b349ae62d1a8d7711a9fb3af1cb846847b",
+    "runs/post_pilot_inference_audit_v1/P1/B0/86.npz": "27645bceed4c6e9eda53f479148fb22a20ba336e5530f379f00d992af03fddc9",
+    "runs/post_pilot_inference_audit_v1/P1/B0/92.npz": "0285a7287cd622fdf6aa4b507ba5a0f822e9c9ff7f87a5c02c227adfcf3aa4d3",
+    "runs/post_pilot_inference_audit_v1/P1/B0/93.npz": "2a6e3f419edca509df8ef8322dd9bfa4fedfb4dab13e7dc7108e6d435c3da1ef",
+    "runs/post_pilot_inference_audit_v1/P1/B0/94.npz": "99129f962e953ece62bfdf7e3c78747e01cd8662c6193ded1fe4f098b4fbb058",
+    "runs/post_pilot_inference_audit_v1/P1/B0/95.npz": "54fe674d473b65881c368b702ff2eb660e9287be7a0baad14b923dc19c494686",
+    "runs/post_pilot_inference_audit_v1/P1/B0/96.npz": "48e902e71e781909fd429b2166842cccf8a1d71ce55a13b6c870015225f84e1b",
+    "runs/post_pilot_inference_audit_v1/P1/B0/107.npz": "c7d3e178b99ea9b2db48e20e9f5b6a17c0ae93798484a51c7cc007ebdfcff710",
+    "runs/post_pilot_inference_audit_v1/P1/B0/108.npz": "74fbf8ec04928e4a73660b89a976a1c48edceec7f3f3a882a160a692aea5de91",
+    "runs/post_pilot_inference_audit_v1/P1/B0/109.npz": "816f08370a6b7aadb5b025592106519dd77af78bf3016516161933061786919f",
+    "runs/post_pilot_inference_audit_v1/P1/B0/110.npz": "53a0f19b2560012f068506cf91b00e978c2a1b1145d9007ee3bb1d342e363857",
+    "runs/post_pilot_inference_audit_v1/P1/B0/111.npz": "11cb3de7b1f7d8a4f0f49870e31896ce91600a6d3cd3aad7c0d87df6df02fe64",
+    "runs/post_pilot_inference_audit_v1/P1/B0/127.npz": "f6ec4ab572055f9a4e727370112fb50feadd4297ea61133bdfcd9240abef08e4",
+    "runs/post_pilot_inference_audit_v1/P1/B0/128.npz": "122a8e8a3e91a298475225d60aaed19e77e8152ee08bacf66c16e961bcbf0868",
+    "runs/post_pilot_inference_audit_v1/P1/B0/129.npz": "8b46b2fcfcf6d0a735cc9481b67a619d673900e10da29e464a0835f91cc4dfaa",
+    "runs/post_pilot_inference_audit_v1/P1/B0/130.npz": "c727d5b4e0a22c780910a417035ecd5d7c135d2266c0c9b5fa798fca450c7594",
+    "runs/post_pilot_inference_audit_v1/P1/B0/131.npz": "d1c2efb377cadc080d531fae78e93382bd1af9ce691430812bd1b2409fe92e36",
+    "runs/post_pilot_inference_audit_v1/P1/B0/152.npz": "673c558aafa15867a23a6e1647151b5af087988d2c4fc6652c5c440ee2b60102",
+    "runs/post_pilot_inference_audit_v1/P1/B0/153.npz": "0d9cbb181546d9acf73d73a08f8f83fa75c03d55c3404bd74f9e396fb6ff8e64",
+    "runs/post_pilot_inference_audit_v1/P1/B0/154.npz": "c3107f775009e8f0e6b8ab5de982d2cb9387014498c40430a97f99d3f8c3682a",
+    "runs/post_pilot_inference_audit_v1/P1/B0/155.npz": "7dcff74be0571cabf53e54d32c9b804d3553c6e11f9fc8dbeb90e67a5da124d6",
+    "runs/post_pilot_inference_audit_v1/P1/B0/156.npz": "7552df7b7064b91d0a4a30eeda8e8380961ce13c02c99b9b02fae864a4f3e0ff",
+    "runs/post_pilot_inference_audit_v1/P1/B0/167.npz": "9bc71a4880a6963e46c4d5dd2507df362331576d978ff5b762b8907c084d72d7",
+    "runs/post_pilot_inference_audit_v1/P1/B0/168.npz": "1f71b63aa8a8522c83786aa006d553d8aba4fe6b2531ba1ac5a36845ce711392",
+    "runs/post_pilot_inference_audit_v1/P1/B0/169.npz": "917746f5e3e6e7e5cefbba0d775a3e27517b8921d91a2a2a64089e9246a238bf",
+    "runs/post_pilot_inference_audit_v1/P1/B0/170.npz": "28b5e97fd10d807500ba4b031e6a6a2f021b3ae6bdd08439cb4be7eee2800503",
+    "runs/post_pilot_inference_audit_v1/P1/B0/171.npz": "1c93560f0e5f73b7214e961d3ca4188ef3d79307e1553554f1aabb85cfd7ad30",
+    "runs/post_pilot_inference_audit_v1/P1/B0/182.npz": "845537d85bf34d215cc9c8e8e9558fae2f47fe6212530b5bc85050f79cd025cc",
+    "runs/post_pilot_inference_audit_v1/P1/B0/183.npz": "7a889615139a5a6d5c961b38f3bfe549e01e8890655211cdc7aa4a2b1085ecc6",
+    "runs/post_pilot_inference_audit_v1/P1/B0/184.npz": "6affdad202b6424332ef0f5bd65205d110fb9f6f611c7226a3794d9af14133ac",
+    "runs/post_pilot_inference_audit_v1/P1/B0/185.npz": "c93df1bc0ea3605e855f76330791e1b92c00ee8ba17add3ae8024af6c2871b29",
+    "runs/post_pilot_inference_audit_v1/P1/B0/186.npz": "7226deb357a51f0d221470f1ca7a19d7152fc1b7586215dc967c6f53c839a62d"
+  },
+  "known_before_design": {
+    "hypothesis_is_post_validation": true,
+    "origin": "formed after viewing NB2 validation; not independent confirmation",
+    "NB2_detector_hypertrophic_S0": {
+      "TP": 46,
+      "FP": 118,
+      "AP50_95": 0.08851148885151652
+    },
+    "NB2_system_hypertrophic_S0": {
+      "label": "hypertrophic_scar",
+      "TP": 22,
+      "FP": 56,
+      "FN": 108,
+      "GT": 130,
+      "recall": 0.16923076923076924,
+      "precision": 0.28205128205128205,
+      "F1": 0.21153846153846154
+    },
+    "C2_historical_nodule_S0": {
+      "label": "nodule",
+      "TP": 17,
+      "FP": 18,
+      "FN": 15,
+      "GT": 32,
+      "recall": 0.53125,
+      "precision": 0.4857142857142857,
+      "F1": 0.5074626865671642
+    },
+    "prior_NB2_decision": "TRADEOFF",
+    "prior_NB2_system_S0": {
+      "TP": 2007,
+      "FP": 2190,
+      "FN": 2484,
+      "GT": 4491,
+      "images": 40,
+      "recall": 0.4468937875751503,
+      "precision": 0.4781987133666905,
+      "FP_per_image": 54.75,
+      "small_recall": 0.3270651443922095,
+      "macro_recall": 0.4249081493520038,
+      "macro_acne_recall": 0.44154894622373336,
+      "macro_F1": 0.44124205083986745,
+      "per_class": [
+        {
+          "label": "closed_comedo",
+          "TP": 271,
+          "FP": 409,
+          "FN": 505,
+          "GT": 776,
+          "recall": 0.3492268041237113,
+          "precision": 0.3985294117647059,
+          "F1": 0.37225274725274726
+        },
+        {
+          "label": "open_comedo",
+          "TP": 197,
+          "FP": 129,
+          "FN": 314,
+          "GT": 511,
+          "recall": 0.38551859099804303,
+          "precision": 0.6042944785276073,
+          "F1": 0.47072879330943845
+        },
+        {
+          "label": "papule",
+          "TP": 443,
+          "FP": 460,
+          "FN": 456,
+          "GT": 899,
+          "recall": 0.492769744160178,
+          "precision": 0.49058693244739754,
+          "F1": 0.4916759156492786
+        },
+        {
+          "label": "pustule",
+          "TP": 88,
+          "FP": 90,
+          "FN": 108,
+          "GT": 196,
+          "recall": 0.4489795918367347,
+          "precision": 0.4943820224719101,
+          "F1": 0.47058823529411764
+        },
+        {
+          "label": "nodule",
+          "TP": 17,
+          "FP": 18,
+          "FN": 15,
+          "GT": 32,
+          "recall": 0.53125,
+          "precision": 0.4857142857142857,
+          "F1": 0.5074626865671642
+        },
+        {
+          "label": "melasma",
+          "TP": 401,
+          "FP": 350,
+          "FN": 313,
+          "GT": 714,
+          "recall": 0.561624649859944,
+          "precision": 0.5339547270306259,
+          "F1": 0.5474402730375426
+        },
+        {
+          "label": "atrophic_scar",
+          "TP": 568,
+          "FP": 678,
+          "FN": 665,
+          "GT": 1233,
+          "recall": 0.4606650446066504,
+          "precision": 0.45585874799357945,
+          "F1": 0.4582492940701896
+        },
+        {
+          "label": "hypertrophic_scar",
+          "TP": 22,
+          "FP": 56,
+          "FN": 108,
+          "GT": 130,
+          "recall": 0.16923076923076924,
+          "precision": 0.28205128205128205,
+          "F1": 0.21153846153846154
+        }
+      ],
+      "per_size": {
+        "lt8px": {
+          "GT": 1489,
+          "TP": 487,
+          "recall": 0.3270651443922095
+        },
+        "8_16px": {
+          "GT": 2158,
+          "TP": 1117,
+          "recall": 0.5176088971269694
+        },
+        "16_32px": {
+          "GT": 734,
+          "TP": 371,
+          "recall": 0.5054495912806539
+        },
+        "ge32px": {
+          "GT": 110,
+          "TP": 32,
+          "recall": 0.2909090909090909
+        }
+      },
+      "six_primary": {
+        "TP": 1968,
+        "FP": 2116,
+        "FN": 2361,
+        "GT": 4329,
+        "images": 40,
+        "recall": 0.4546084546084546,
+        "precision": 0.48188050930460335,
+        "FP_per_image": 52.9,
+        "small_recall": 0.32727272727272727,
+        "macro_recall": 0.4497974042642103,
+        "macro_acne_recall": 0.4191236827796668,
+        "macro_F1": 0.4684892097688857,
+        "per_class": [
+          {
+            "label": "closed_comedo",
+            "TP": 271,
+            "FP": 409,
+            "FN": 505,
+            "GT": 776,
+            "recall": 0.3492268041237113,
+            "precision": 0.3985294117647059,
+            "F1": 0.37225274725274726
+          },
+          {
+            "label": "open_comedo",
+            "TP": 197,
+            "FP": 129,
+            "FN": 314,
+            "GT": 511,
+            "recall": 0.38551859099804303,
+            "precision": 0.6042944785276073,
+            "F1": 0.47072879330943845
+          },
+          {
+            "label": "papule",
+            "TP": 443,
+            "FP": 460,
+            "FN": 456,
+            "GT": 899,
+            "recall": 0.492769744160178,
+            "precision": 0.49058693244739754,
+            "F1": 0.4916759156492786
+          },
+          {
+            "label": "pustule",
+            "TP": 88,
+            "FP": 90,
+            "FN": 108,
+            "GT": 196,
+            "recall": 0.4489795918367347,
+            "precision": 0.4943820224719101,
+            "F1": 0.47058823529411764
+          },
+          {
+            "label": "nodule",
+            "TP": 0,
+            "FP": 0,
+            "FN": 0,
+            "GT": 0,
+            "recall": null,
+            "precision": null,
+            "F1": null
+          },
+          {
+            "label": "melasma",
+            "TP": 401,
+            "FP": 350,
+            "FN": 313,
+            "GT": 714,
+            "recall": 0.561624649859944,
+            "precision": 0.5339547270306259,
+            "F1": 0.5474402730375426
+          },
+          {
+            "label": "atrophic_scar",
+            "TP": 568,
+            "FP": 678,
+            "FN": 665,
+            "GT": 1233,
+            "recall": 0.4606650446066504,
+            "precision": 0.45585874799357945,
+            "F1": 0.4582492940701896
+          },
+          {
+            "label": "hypertrophic_scar",
+            "TP": 0,
+            "FP": 0,
+            "FN": 0,
+            "GT": 0,
+            "recall": null,
+            "precision": null,
+            "F1": null
+          }
+        ],
+        "per_size": {
+          "lt8px": {
+            "GT": 1485,
+            "TP": 486,
+            "recall": 0.32727272727272727
+          },
+          "8_16px": {
+            "GT": 2108,
+            "TP": 1103,
+            "recall": 0.5232447817836812
+          },
+          "16_32px": {
+            "GT": 669,
+            "TP": 361,
+            "recall": 0.5396113602391629
+          },
+          "ge32px": {
+            "GT": 67,
+            "TP": 18,
+            "recall": 0.26865671641791045
+          }
+        }
+      },
+      "B0_two_classes": {
+        "TP": 39,
+        "FP": 74,
+        "FN": 123,
+        "GT": 162,
+        "images": 40,
+        "recall": 0.24074074074074073,
+        "precision": 0.34513274336283184,
+        "FP_per_image": 1.85,
+        "small_recall": 0.25,
+        "macro_recall": 0.35024038461538465,
+        "macro_acne_recall": 0.53125,
+        "macro_F1": 0.3595005740528129,
+        "per_class": [
+          {
+            "label": "closed_comedo",
+            "TP": 0,
+            "FP": 0,
+            "FN": 0,
+            "GT": 0,
+            "recall": null,
+            "precision": null,
+            "F1": null
+          },
+          {
+            "label": "open_comedo",
+            "TP": 0,
+            "FP": 0,
+            "FN": 0,
+            "GT": 0,
+            "recall": null,
+            "precision": null,
+            "F1": null
+          },
+          {
+            "label": "papule",
+            "TP": 0,
+            "FP": 0,
+            "FN": 0,
+            "GT": 0,
+            "recall": null,
+            "precision": null,
+            "F1": null
+          },
+          {
+            "label": "pustule",
+            "TP": 0,
+            "FP": 0,
+            "FN": 0,
+            "GT": 0,
+            "recall": null,
+            "precision": null,
+            "F1": null
+          },
+          {
+            "label": "nodule",
+            "TP": 17,
+            "FP": 18,
+            "FN": 15,
+            "GT": 32,
+            "recall": 0.53125,
+            "precision": 0.4857142857142857,
+            "F1": 0.5074626865671642
+          },
+          {
+            "label": "melasma",
+            "TP": 0,
+            "FP": 0,
+            "FN": 0,
+            "GT": 0,
+            "recall": null,
+            "precision": null,
+            "F1": null
+          },
+          {
+            "label": "atrophic_scar",
+            "TP": 0,
+            "FP": 0,
+            "FN": 0,
+            "GT": 0,
+            "recall": null,
+            "precision": null,
+            "F1": null
+          },
+          {
+            "label": "hypertrophic_scar",
+            "TP": 22,
+            "FP": 56,
+            "FN": 108,
+            "GT": 130,
+            "recall": 0.16923076923076924,
+            "precision": 0.28205128205128205,
+            "F1": 0.21153846153846154
+          }
+        ],
+        "per_size": {
+          "lt8px": {
+            "GT": 4,
+            "TP": 1,
+            "recall": 0.25
+          },
+          "8_16px": {
+            "GT": 50,
+            "TP": 14,
+            "recall": 0.28
+          },
+          "16_32px": {
+            "GT": 65,
+            "TP": 10,
+            "recall": 0.15384615384615385
+          },
+          "ge32px": {
+            "GT": 43,
+            "TP": 14,
+            "recall": 0.32558139534883723
+          }
+        }
+      }
+    },
+    "prior_B0_top500_loss": {
+      "at": "2026-11-22T08:53:33.279392+07:00",
+      "status": "COMPLETE",
+      "NMS_B0_sets_equal_all": true,
+      "lost_above_threshold": 89,
+      "gained_above_threshold": 0,
+      "lost_raw_top500": 599,
+      "gained_raw_top500": 0,
+      "note": "same raw B0 and same held thresholds; actual proposal identities compared with historical C2, before/after merge cap"
+    },
+    "prior_NB2_latency_ms": {
+      "p50": 2311.160649998783,
+      "p95": 3046.1751600007115,
+      "mean": 2434.447667500717,
+      "n": 40
+    },
+    "prior_audit": "c2_operating_point_audit_v1: refit can shift six primary thresholds without changing raw boxes; operational TP gains and AP gains must be distinguished"
+  },
+  "raw_provenance": "all120 raw hashes must match completed NB2 inventory/additional_protection; checkpoint hashes crosschecked in metadata only",
+  "single_new_routing": true,
+  "systems": {
+    "C2_control": {
+      "primary": "FT2",
+      "classes": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "B0": [
+        4,
+        7
+      ]
+    },
+    "NB2_control": {
+      "primary": "NB2",
+      "classes": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "B0": [
+        4,
+        7
+      ]
+    },
+    "C3": {
+      "primary": "NB2",
+      "classes": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6,
+        7
+      ],
+      "B0": [
+        4
+      ]
+    }
+  },
+  "merge": {
+    "union_order": "primary P0 flattened proposals then B0 P0 proposals, preserve raw order",
+    "score_floor": 0.001,
+    "native": "reuse saved native outputs, no decoder change; RF-DETR300 queries/top500 query-class pairs; YOLO nativecap2000; not equivalent",
+    "geometry": "reuse exact saved remap/clipping/full+1920 overlap25%; validate windows",
+    "NMS": "unmodified merge_trace torchvision CPU batched_nms class-aware IoU.70",
+    "intermediate_cap": 2000,
+    "global_topk": 500,
+    "ties": "same historical NMS/kept order and stable descending score sort",
+    "GT_used_for_routing": false
+  },
+  "thresholds": {
+    "fixed_class": 4,
+    "fixed_source": "C2 historical matching fold; full40 uses historical full theta4",
+    "fit_classes": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      7
+    ],
+    "algorithm": "reuse nb2 evaluate_01.search, only fixed={4:theta4}; bind result provenance OUT to current report directory in this process",
+    "objective": "unmodified V4 Objective against B0 historical thresholds evaluated on fit IDs only",
+    "grid": "65 fit-score quantiles +.001/1/F1 and starts up to70/class; nodule singleton",
+    "starts": "uniform .01/.05/.15/.35/.65 plus fit maxF1 projected to grids",
+    "rounds_max": 6,
+    "evaluations_max": 21000,
+    "rank": [
+      "feasible",
+      "least violation",
+      "J",
+      "macro_recall",
+      "tiny_recall",
+      "lowest FP/image",
+      "lowest canonical thresholds"
+    ],
+    "folds_sha256": "2accc5af4fa2aa2d4615611f3e47af83c56305a37f31ba56f294959d652bb7a9",
+    "fit": 35,
+    "held": 5,
+    "folds": 8,
+    "unsupported": "historical grid .25 for unsupported free class, report support explicitly",
+    "full40": "one fit per A/B/C solely to report unchanged four-part legacy gate; never enters Q1/Q2 or selection"
+  },
+  "scopes": {
+    "S0": "merged-held40,primary",
+    "S3": "remove155/86 from held,keep original fold thresholds,no refit,not independent"
+  },
+  "metrics": {
+    "matching": "historical Cache score-ordered class-wise greedy IoU.5",
+    "AP": "historical coco_metrics from pre-threshold globaltop500",
+    "tiny": "historical size_bin sqrtbboxarea*1280/longside<8,unchanged gate recall",
+    "tiny_precision": "diagnostic:matched tinyGT TP/(matched tinyGT TP+unmatched predicted-tiny FP),legacy classwise matching",
+    "tiny_AP": "diagnostic:COCOeval per-image boxes scaled to1280longside,area[0,64),ignore non-tiny GT/out-of-area unmatched predictions;not standard COCOsmall;prethreshold top500;never used for fitting/gates",
+    "report": [
+      "recall",
+      "tiny recall/precision/AP",
+      "precision",
+      "FP/image",
+      "AP50",
+      "AP50-95",
+      "macroF1",
+      "per-class TP/FP/FN/AP",
+      "GT transitions image/group/size"
+    ]
+  },
+  "decision": {
+    "epsilon": 1e-12,
+    "Q1": {
+      "reference": "NB2_control with same seven-threshold fitting",
+      "S0_hyp_TP_delta_min": 3,
+      "S0_hyp_AP50_95_delta": "strictly>0",
+      "S0_hyp_precision_delta_min": -0.02,
+      "S3_hyp_TP_delta": "strictly>0",
+      "S3_hyp_AP50_95_delta": "strictly>0",
+      "FP": "report separately; a TP/AP routing gain can add FP and must not be called a no-cost gain",
+      "rationale": "practical +3TP threshold consistent with prior operating-point audit, not significance evidence"
+    },
+    "Q2": {
+      "references": [
+        "C2_control",
+        "C2_historical"
+      ],
+      "all_required": true,
+      "recall_delta_min": 0.01,
+      "tiny_delta_min": 0.02,
+      "precision_delta_min": 0,
+      "FP_per_image_delta_max": 0,
+      "AP50_95_delta_min": 0,
+      "protected_classes": [
+        4,
+        7
+      ],
+      "protected_TP_delta_min": 0,
+      "protected_precision_delta_min": -0.02,
+      "other_class_recall_delta_min": -0.02,
+      "S3_recall_and_tiny_delta": "both strictly>0"
+    },
+    "matrix": [
+      {
+        "status": "INSUFFICIENT_CACHE",
+        "condition": "required raw cache absent before merge"
+      },
+      {
+        "status": "TECHNICAL_FAILURE",
+        "condition": "cache/integrity/reproduction/algorithm/numerical failure"
+      },
+      {
+        "status": "PROMISING_FOR_CONFIRMATION",
+        "condition": "valid and Q2 true (Q1 separately reported)"
+      },
+      {
+        "status": "ROUTING_GAIN_BUT_SYSTEM_TRADEOFF",
+        "condition": "valid and not Q2 and Q1 true"
+      },
+      {
+        "status": "NO_USEFUL_GAIN",
+        "condition": "valid and not Q2 and not Q1"
+      }
+    ],
+    "no_rounding_to_PASS": true,
+    "legacy": "original gate function and original B0 deployed/full-refit/held-refit anchors, report separately"
+  },
+  "analysis": {
+    "nodule": "identity before/after NMS/cap/top500; matched GT IDs before and after cap, all A/B/C",
+    "hypertrophic": "TP/FP/AP plus gains/losses vs both controls; do not assume46TP",
+    "papule_tiny": "per-class and size metrics and GT transitions, no threshold rescue",
+    "six": "bounded2x2 prediction/threshold decomposition C3 vs NB2_control on six shared NB2 classes,S0/S3; no alternative routing"
+  },
+  "latency": {
+    "C3_system": "NOT_MEASURED",
+    "historical_NB2_system_median_ms": 2311.160649998783,
+    "CPU": "measure routing+merge once per image/config,not full-system latency"
+  },
+  "budget": {
+    "CPU_wall_seconds": 7200,
+    "CPU_process_seconds": 7200,
+    "artifact_bytes": 1073741824,
+    "GPU_seconds": 0
+  },
+  "missing_cache_action": "INSUFFICIENT_CACHE; no GPU fallback",
+  "no_test45": true,
+  "no_train": true,
+  "no_checkpoint_load": true,
+  "no_serving_commit_push": true
+}

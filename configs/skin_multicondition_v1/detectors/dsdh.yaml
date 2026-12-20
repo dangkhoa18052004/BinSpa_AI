@@ -1,0 +1,40 @@
+version: dsdh_recipe_v1.0
+model: dsdh
+plan_id: D5
+locked_at_task: P11 (candidate; locked when G2_dsdh passes)
+source: INno-Vation/Decoupled-Sequential-Detection-Head @8f189bba3e72594bed724669af3fea556faeda78 (vendored Detectron2 0.6 + My_StandardROIHeads)
+environment: .cache/skin_multicondition_v1/envs/dsdh (fvcore/iopath/yacs/omegaconf...; torch reused from main venv via .pth; demo venv unchanged)
+supervision: bbox only (author Training.py sets MODEL.MASK_ON=False); polygons NOT used as masks
+pretrained: MSRA ImageNet R-50 (detectron2://ImageNetPretrained/MSRA/R-50.pkl, sha256 98f5aabc...), as in the author's config; NOT a COCO detection checkpoint
+architecture (author Training.py):
+  base_config: configs/COCO-InstanceSegmentation/mask_rcnn_R_50_FPN_3x.yaml with MASK_ON False
+  roi_heads: My_StandardROIHeads (reg/cls/ext branches), FastRCNNConvFCHead_reg 0 conv 2 fc 1024
+  cls_agnostic_bbox_reg: true
+  backbone_freeze_at: 1   # FrozenBN backbone (detectron2 default)
+  anchor_sizes: [[32, 64, 128, 256, 512]]
+  roi_batch_size_per_image: 256
+  num_classes: 8          # author 10 (their ACNE-DET export); detectron2 background index = 8
+input:
+  train: long side 1280 cached -> square letterbox 1280 pad114 -> affine scale+-0.2 translate+-0.05 -> HSV .015/.3/.2 -> fliplr .5 (common profile; author used short side 640-800 choice, max 1333)
+  val: long side 1280, model-internal /32 padding, batch 1
+  normalization: model-internal caffe BGR 0-255 mean [103.53,116.28,123.675] std 1 (MSRA weights)
+batch: {micro_batch: 2, accumulate: 4, effective_batch: 8, amp: true}
+recipe_A:
+  optimizer: "SGD via detectron2.solver.build_optimizer (momentum 0.9, weight_decay 1e-4, norm weight decay 0)"
+  lr: 0.005               # author 0.002 @ batch 3 linearly scaled to effective batch 8 (same lr per image)
+  momentum: 0.9
+  weight_decay: 0.0001
+  warmup_fraction: 0.046  # author WARMUP_ITERS 1000 of 21749 iterations, linear from 0.001
+  warmup_factor: 0.001
+  decay_fractions: [0.6154, 0.8462]   # author steps at epochs 8 and 11 of 13
+  gamma: 0.1
+  clip_grad_norm: null    # author default (detectron2 CLIP_GRADIENTS disabled)
+  ema: false
+recipe_B: {lr_multiplier: 0.5}
+budget: {epochs: 100, patience: 20, pilot_epochs: 2, search_seed: 42, finalist_seeds: [43, 44]}
+caps: {rpn_post_nms_test: 1000, nms_class_wise: 0.5, score_thresh_test: [0.001], detections_per_image: 500}
+adapter_patches:
+  - "_create_proposals_from_boxes: no empty-box filtering in training (author code inherits Cascade filtering, which misaligns the offset and scale branches and crashes torch.stack); inference behavior unchanged"
+  - "rpn.pairwise_iou replaced by a chunked bit-identical implementation (memory only)"
+  - "detectron2._C stub: compiled ops (deformable/rotated/fast COCO eval) are not built (no CUDA toolkit) and unused by this R50-FPN bbox path; any call raises"
+  - "Pillow>=10 compat alias Image.LINEAR=BILINEAR for an import-time default argument"

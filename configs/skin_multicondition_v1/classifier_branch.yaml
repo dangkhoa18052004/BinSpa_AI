@@ -1,0 +1,58 @@
+# P17–P19 protocol, locked before any classifier/OOF run (plan sections 12–13; D032).
+version: 1.0
+detector:
+  model: yolo26s
+  recipe: A
+  deploy_run_id: skin_multicondition_v1_yolo26s_A_s44_full_20261111_01
+  val_proposals: "predict profile of best.pt (val_predictions_predict_profile.jsonl), cap 500, score floor 0.001"
+oof:
+  folds: 3                       # group-aware folds of train only; val/test never enter training crops
+  fold_assignment: "groups sorted by GT count desc, greedy to the fold with fewest GT (deterministic)"
+  detector_recipe: "yolo_recipe_A" # same as main detector; checkpoint selection on official val (not the held-out fold)
+  seed: 42
+  max_runs: 3
+crops:
+  source_resolution: original image   # not the 1280 detector input
+  policy: "square, side = 2.0 x max(box w,h), min side 64 px, centred on box, zero-padded (value 114) outside image"
+  output_size: 224                    # resize of a square crop; no center crop
+  train_sources:
+    gt_jitter: "every train GT, 2 views: centre shift U(-0.1,0.1) x side, side scale U(0.85,1.15)"
+    oof_proposals: "OOF predictions with score >= 0.05 matched to a train GT at IoU >= 0.5 -> that GT's class"
+  purity_rule: "a proposal crop is IGNORED if a GT of another class has IoU >= 0.3 with the proposal box"
+  negatives: "none (annotation completeness unverified; non-target is not a reliable label)"
+  val_crops: "main detector val proposals with score >= 0.05 matched at IoU >= 0.5 (same purity rule); for classifier selection only"
+classes: "8 canonical classes, no unknown class"
+classifiers:
+  C1: {arch: efficientnet_b0, weights: IMAGENET1K_V1, lr: 0.001}
+  C2: {arch: convnext_tiny,   weights: IMAGENET1K_V1, lr: 0.0002}
+  C3: {arch: densenet121,     weights: IMAGENET1K_V1, lr: 0.0005}
+  C4: {arch: swin_t,          weights: IMAGENET1K_V1, lr: 0.0002}
+recipe_common:
+  optimizer: AdamW
+  weight_decay: 0.05
+  schedule: "1 epoch linear warmup, cosine to 0.01 x lr"
+  batch: 64
+  amp: true
+  epochs: 30
+  patience: 6
+  label_smoothing: 0.1
+  sampler: "class-balanced (inverse sqrt frequency)"
+  augmentation: "hflip, vflip, rotation 90-multiples, colour jitter (0.2,0.2,0.1,0.02)"
+  normalization: ImageNet mean/std
+  checkpoint_selection: "val-crop macro-F1"
+recipe_A: {lr_multiplier: 1.0}
+recipe_B: {lr_multiplier: 0.3}
+budget:
+  search_runs: 8      # C1–C4 x recipes A/B, seed 42
+  finalist_seeds: [43, 44]
+  finalist_runs: 4    # top-2 classifiers by best-recipe val-crop macro-F1, only if the seed-42 pipeline gain >= 0.01
+fusion:
+  class: "argmax of classifier softmax"
+  score: "sqrt(detector_score x classifier_prob_of_new_class)"   # raw score, not a calibrated probability
+  extra_nms: none
+  thresholds: "per-class max F1 on val (same rule as detector-only), refit for each pipeline"
+comparison:
+  baseline: "detector-only, same proposals, thresholds refit on val"
+  keep_rule: {min_end_to_end_macro_F1_gain: 0.01, max_group_recall_drop: 0.02, latency_budget: null}
+  latency: "batch 1, same GPU, detector-only vs detector+classifier end-to-end p50/p95"
+  if_not_met: "keep detector-only (valid outcome)"

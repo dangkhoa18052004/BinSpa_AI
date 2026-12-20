@@ -1,0 +1,133 @@
+{
+  "version": "3.1",
+  "at": "2026-11-14T07:18:24.797812+07:00",
+  "plan_sha256": "2792eaebd5cd71663e362c14ca94712ec031cd043a112bc32358163c73aaf2f9",
+  "input_manifest_sha256": "1f61d17ee340d75930d8fb467dcf5bca5030962677c5a4ba2955a96a5d2fb963",
+  "fold_manifest_sha256": "2accc5af4fa2aa2d4615611f3e47af83c56305a37f31ba56f294959d652bb7a9",
+  "grid_sha256": "1cb769dd3cd5c1ad0b0c1474900e08a53ba8f420195b48c32982e460635c438e",
+  "models": [
+    "B0",
+    "C0",
+    "A1"
+  ],
+  "subsets": [
+    "full",
+    "logo_0",
+    "logo_1",
+    "logo_2",
+    "logo_3",
+    "logo_4",
+    "logo_5",
+    "logo_6",
+    "logo_7"
+  ],
+  "labels": [
+    "closed_comedo",
+    "open_comedo",
+    "papule",
+    "pustule",
+    "nodule",
+    "melasma",
+    "atrophic_scar",
+    "hypertrophic_scar"
+  ],
+  "profile": {
+    "head": "one2one",
+    "imgsz": 1280,
+    "tile": 1920,
+    "cap": 2000
+  },
+  "floor": 0.001,
+  "output_cap": 500,
+  "cap_before_threshold": true,
+  "score_comparison": ">=",
+  "matching": "original evaluator class-wise greedy IoU0.5, stable descending scores, same annotation tie order",
+  "grids": "65 linear score quantiles on calibration subset + endpoints0.001/1 + calibration maxF1; append initial constants in order0.01/0.05/0.15/0.35/0.65 only while room<=70; deduplicate; nearest mapping tie chooses lower threshold; no held subset score/label used",
+  "search": {
+    "algorithm": "coordinate ascent",
+    "starts": 6,
+    "rounds_max": 6,
+    "class_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "evaluations_max": 21000,
+    "problems_max": 27,
+    "early_stop": "one whole round without change",
+    "every_tested_vector_counts": true,
+    "threshold_tie": "lexicographically smallest vector in classID0..7 order",
+    "rank": "feasible first; among infeasible min normalized total violation; then maxJ, macro-recall8, small recall, lowerFP/image, lexicographic threshold",
+    "J": "min(deltaR/.02,deltaSmall/.02,deltaPrecision/.01,deltaFP/(.05*referenceFP)); skip undefined smallGT and zeroFP relative component, mark unsupported",
+    "reference": "B0 deployed thresholds on same calibration subset",
+    "normalization": "recall/precision/F1 violations divided by.01; FP violation by max(1,.05*referenceFP/image)"
+  },
+  "feasible": {
+    "recall_loss": 0,
+    "small_loss": 0,
+    "precision_loss": 0,
+    "FP_increase": 0,
+    "nodule_recall_loss": 0,
+    "hypertrophic_recall_loss": 0,
+    "atrophic_recall_loss": 0.01,
+    "protected_precision_loss": 0.02,
+    "other_recall_loss": 0.02,
+    "macro_acne_loss": 0,
+    "macro_F1_loss": 0
+  },
+  "gates": {
+    "recall_gain": 0.02,
+    "small_gain": 0.02,
+    "precision_gain": 0.01,
+    "FP_relative_reduction": 0.05,
+    "nodule_recall_loss": 0,
+    "hypertrophic_recall_loss": 0,
+    "atrophic_recall_loss": 0.01,
+    "protected_precision_loss": 0.02,
+    "other_recall_loss": 0.02,
+    "macro_acne_loss": 0,
+    "macro_F1_loss": 0,
+    "AP_drop": 0
+  },
+  "compare_new_weights": {
+    "recall_gain_vs_B0new": 0.01,
+    "small_loss": 0,
+    "precision_loss": 0,
+    "FP_increase": 0,
+    "nodule_recall_loss": 0,
+    "hypertrophic_recall_loss": 0,
+    "atrophic_recall_loss": 0.01,
+    "protected_precision_loss": 0.02,
+    "applies_in_both_full_and_crossfit": true
+  },
+  "selection": "Require full-val and merged held-group gates; no unsupported protected calibration class; prefer B0-new if it passes and newweights do not beat it; among qualifying C0/A1 max full-val J then stated tie-break then model order C0,A1; select at most1; no selection from individual held folds",
+  "unsupported_class": {
+    "threshold": 0.25,
+    "status": "UNSUPPORTED_CLASS_IN_CALIBRATION",
+    "no_borrowing_held_labels": true
+  },
+  "bootstrap": {
+    "repeats": 2000,
+    "seed": 2026,
+    "unit": "eight inferred groups",
+    "paired": true,
+    "empty_GT_resample": "exclude undefined metric only, report valid replicates; never replace with0/1"
+  },
+  "limits": {
+    "CPU_only": true,
+    "analysis_seconds": 14400,
+    "artifact_GiB": 2,
+    "no_training": true,
+    "no_test": true,
+    "no_live_API": true,
+    "no_active_serving_change": true
+  },
+  "numerical_tolerance": 1e-12,
+  "partial_failure": "INCOMPLETE_BUDGET or BLOCKED_TECHNICAL; no new starts/grid/seed",
+  "technical_reference": "https://scikit-learn.org/stable/modules/classification_threshold.html"
+}

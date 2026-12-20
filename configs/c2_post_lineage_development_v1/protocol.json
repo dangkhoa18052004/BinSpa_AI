@@ -1,0 +1,99 @@
+{
+  "version": "c2_post_lineage_development_v1",
+  "written_at": "2026-11-21",
+  "status_at_write": "TO_BE_LOCKED_BEFORE_ANY_NEW_RESULT (sha in reports/c2_post_lineage_development_v1/protocol_lock.json)",
+  "purpose": [
+    "Q1: measure how much B0 vs C2 development results depend on two val images suspected near-duplicate of train images (val 155 ~ train 256, val 86 ~ train 68).",
+    "Q2: design (document only) one A/B experiment on the B0 component that serves nodule and hypertrophic_scar inside C2.",
+    "Q3: prove that design differs from experiments already run (FT1, FT2, V4 R0/R1, full_train_lr_pilot_v1, D1-D4, NB1); otherwise declare NO_DISTINCT_EXPERIMENT_JUSTIFIED."
+  ],
+  "scope_limits": {
+    "allowed": ["read train/val data and existing prediction caches", "CPU scripts for new analysis", "new config/report/design files under the three c2_post_lineage_development_v1 folders"],
+    "forbidden": ["training", "extra seeds", "GPU inference", "the 45 historical test images", "editing datasets/labels/splits/checkpoints", "changing thresholds/routing/NMS/evaluator/gates/serving", "editing old reports/protocols/conclusions", "deleting data", "commit/push", "filling expert judgement or confirming identity from faces"],
+    "references": {"serving": "B0 (models/candidates/skin_multicondition_v1_rr1/detector.pt)", "research_reference": "C2_2026", "seeds_43_44": "consistency check only; never selected"}
+  },
+  "inputs": {
+    "val_coco": "datasets/skin_multicondition_v1/coco/val.json",
+    "train_coco": "datasets/skin_multicondition_v1/coco/train.json",
+    "manifest": "datasets/skin_multicondition_v1/manifest.jsonl",
+    "near_duplicate_source": "reports/skin_multicondition_v1/data_audit.json (near_duplicate_candidates, pHash distance <= 4)",
+    "fold_manifest": "reports/skin_multicondition_v3_1/fold_manifest.json",
+    "evaluator": "scripts/skin_multicondition_v1/evaluation/evaluator.py (coco_metrics, validate_predictions, iou; imported, not modified)",
+    "size_bin": "scripts/skin_multicondition_v1/error_analysis.py size_bin (tiny = lt8px at 1280 long side)",
+    "predictions_top500_pre_threshold": {
+      "B0": "reports/full_train_lr_pilot_v1/validation/B0/predictions.jsonl",
+      "C2_2026": "reports/c2_ft2_b0_routing_v1/predictions/predictions.jsonl",
+      "C2_43": "reports/c2_seed_stability_v1/seed43/predictions_C2/predictions.jsonl",
+      "C2_44": "reports/c2_seed_stability_v1/seed44/predictions_C2/predictions.jsonl"
+    },
+    "thresholds": {
+      "B0": "reports/post_pilot_inference_audit_v1/threshold_search/B0_P0_{full,logo_0..7}/result.json",
+      "C2_2026": "reports/c2_ft2_b0_routing_v1/threshold_search/C2_{full,logo_0..7}/result.json",
+      "C2_43": "reports/c2_seed_stability_v1/seed43/threshold_search/C2_{full,logo_0..7}/result.json",
+      "C2_44": "reports/c2_seed_stability_v1/seed44/threshold_search/C2_{full,logo_0..7}/result.json"
+    },
+    "historical_reference_values": "reports/c2_seed_stability_v1/comparison_all_seeds.csv and per_class_all_seeds.csv",
+    "historical_training_curves": [
+      "runs/skin_multicondition_v1/skin_multicondition_v1_rr_ft_B_s{42,43,44}_full_20261112_01/val_epoch_*.json (per-class AP computed in-training by the same coco_metrics)",
+      "runs/skin_multicondition_v4/R{0,1}_s42_full/val_epoch_*/predictions.jsonl"
+    ],
+    "pools": {
+      "B0_RR_pool": "datasets/skin_multicondition_v1/recall_recovery_v1/manifest.jsonl (190 full + 928 tile1920)",
+      "FT2_pool": "configs/ft2_shifted_context_v1/pool_manifest.jsonl (190 full + 931 P0 tiles + 464 shift windows)",
+      "NB1_pool": "configs/nb1_parent_context_v1/pool_manifest.jsonl"
+    },
+    "checkpoints_hash_only": ["models/candidates/skin_multicondition_v1_rr1/detector.pt", "runs/skin_multicondition_v1/skin_multicondition_v1_yolo26s_A_s44_full_20261111_01/weights/best.pt"],
+    "hash_policy": "sha256 of every input recorded in protocol_lock.json before computing; re-checked at the end (protected_check_final.json). Checkpoints are hashed, never unpickled; top-level key names were listed with pickletools (no execution) before lock."
+  },
+  "E1_sensitivity": {
+    "images": {"pairs_to_confirm_from_manifest": [[155, 256], [86, 68]], "expected": "155 and 86 split=val; 256 and 68 split=train"},
+    "subsets": {"S0": "all 40 val images", "S1": "S0 minus image 155", "S2": "S0 minus image 86", "S3": "S0 minus 155 and 86"},
+    "models": ["B0", "C2_2026", "C2_43", "C2_44"],
+    "cache_compatibility_rule": "a model is included only if its predictions.jsonl has exactly the 40 val images, passes evaluator.validate_predictions with cap 500, and its sha matches the value recorded at lock; else NOT_AVAILABLE",
+    "primary_scope": "merged_held40: every image keeps the 8 thresholds of its own historical fold (fit on the other 35 images); no refit on 38/39 images; same rule for B0 and C2",
+    "secondary_scope": "full40_refit_fixed: each model's own historical full-40 thresholds (B0 full40 = deployed thresholds), applied unchanged to every subset; reported in a separate table and never mixed with the primary comparison",
+    "never": ["refit thresholds on a subset", "compare B0 deployed thresholds against C2 merged-held as same-method", "compute AP from operating-threshold-filtered boxes"],
+    "matching": "per class, predictions in top500 with score >= threshold of that class sorted by score desc; each takes the unused GT of that class with highest IoU >= 0.5 (identical to evaluator.matched_events with class_id); per-image results summed over the subset",
+    "AP": "AP50-95 and AP50 from the top500 pre-threshold predictions (the same records used historically for AP), pycocotools via evaluator.coco_metrics with maxDets 500, on a COCO dict restricted to the subset images and their annotations",
+    "metrics": ["images", "GT per class", "tiny GT", "TP", "FP", "FN", "recall", "tiny recall", "precision", "FP per image", "AP50-95", "AP50", "per class TP/FP/FN/GT/recall/precision", "C2 minus B0 per subset", "per-image TP/FP/FN contribution of 155 and 86 per model and class"],
+    "S0_reproduction_gate": "before any subset metric: S0 merged_held40 TP, FP, FN must equal historical exactly, tiny recall and AP50-95 within 1e-9 of comparison_all_seeds.csv, and nodule/hypertrophic TP must equal per_class_all_seeds.csv; on mismatch stop and find the cause, never adjust thresholds",
+    "descriptive_uncertainty": "Wilson 95% interval for nodule and hypertrophic recall per model and subset; percentage points per single GT; no hypothesis test, no bootstrap over 38 images presented as independent",
+    "decision_rules": {
+      "R1_direction": "For each subset s and model C2_x the five locked conditions of c2_seed_stability_v1 are evaluated against B0 in the same subset and scope: recall > B0, tiny recall > B0, precision > B0, FP/image < B0, AP50-95 >= B0. GAIN_HOLDS_ALL_SUBSETS if C2_2026 meets all five in S0..S3 AND C2_43 and C2_44 meet all five in S3; otherwise GAIN_SUBSET_SENSITIVE with the failing (model, subset, metric) listed.",
+      "R2_magnitude": "attenuation ratio (C2-B0 in S3)/(C2-B0 in S0) for recall, tiny recall, precision and FP/image, per C2 seed. ATTENUATED if any ratio < 0.5 for C2_2026; else MAGNITUDE_STABLE. Descriptive only.",
+      "R3_class_sensitivity": "class k is REMOVAL_SENSITIVE for a model if |recall_S3 - recall_S0| >= 0.05 or images 155+86 hold >= 10% of the class GT in val40; any sign change of the per-class C2-B0 recall delta between S0 and S3 is flagged SIGN_CHANGE.",
+      "R4_count_sufficiency": "a per-class conclusion is LOW_COUNT if the class has < 50 GT or < 10 images with GT in the subset; then only direction and counts are reported, no claim of difference.",
+      "interpretation_limits": ["metric change after removing images is not 'leakage fixed'", "S3 is not a clean test nor independent validation", "near-duplicate pairs are pHash candidates only; identity is not confirmed", "historical thresholds, routing choice and B0 checkpoint selection all used val40 (including 155 and 86)"]
+    }
+  },
+  "E2_historical_continuation_curves": {
+    "purpose": "threshold-free per-class AP trajectory of past B0-recipe runs, to estimate run-to-run/epoch-to-epoch noise for nodule and hypertrophic and the expected behaviour of a B0-recipe continuation control; used only to set the design's minimum-meaningful-effect and expectations",
+    "sources": "B0 RR run s42 epochs 1-15 and RR s43/s44 (existing val_epoch_*.json, read only); V4 R0/R1 eval epochs 3..30 (AP recomputed from stored predictions.jsonl with evaluator.coco_metrics cap 500, only if records pass validate_predictions; else NOT_AVAILABLE)",
+    "metrics": "AP50-95 overall, nodule, hypertrophic_scar per epoch; SD over epochs >= 5 per run; difference between selected checkpoint and mean of later epochs (selection optimism proxy)",
+    "not_used_for": "selecting any checkpoint, epoch or seed"
+  },
+  "E3_pretrain_pool_statistics": {
+    "arms": {"A_control": "B0 RR pool unchanged: 190 full + 928 tile1920", "B_candidate": "B0 RR pool + the 464 shift windows of configs/ft2_shifted_context_v1/pool_manifest.jsonl (built on train only by the locked ft2_coverage_design_v1 rules; no val information)"},
+    "sampler_model": "B0 RR ParentSampler as implemented in scripts/skin_multicondition_v1/train_recovery.py: each epoch all 190 full + 190 tile draws, parent uniform over parents that have >= 1 tile, then tile uniform within parent; expected values computed analytically per epoch and multiplied by the epoch budget",
+    "statistics": ["intact coverage per class (GT with retained_fraction == 1 in >= 1 tile)", "partial-only coverage (0.5 <= retained < 1)", "full-only GT", "expected context exposure per GT and per class (sum over tiles containing the GT, retained >= 0.5)", "exposure/GT distribution: median, p10, p90, share of GT with 0", "top-10 parent share of class context exposure", "expected draws per tile per epoch and over the budget (repeat frequency)", "full vs context inputs per epoch", "parents without any tile (no context fallback in this sampler)"],
+    "claim_limit": "B changes coverage and exposure together; no isolated coverage effect may be claimed"
+  },
+  "budget": {
+    "GPU_hours": 0,
+    "CPU_hours_max": 0.5,
+    "basis": "lineage audit used 0.06 CPU-h for 26,845 shapes; 16 pycocotools runs on <= 20,000 boxes plus ~20 AP runs for E2 are expected < 10 min",
+    "new_artifact_GiB_max": 0.1,
+    "disk_free_reserve_GiB": 15
+  },
+  "known_before_lock": [
+    "Published S0 values (merged_held40): B0 TP 1780 FP 2580 recall 0.3963 tiny 0.2700 precision 0.4083 FP/img 64.50 AP50-95 0.1138; C2_2026 1962/2306, 0.4369/0.3177/0.4597/57.65/0.1268; C2_43 1949/2347; C2_44 1975/2310.",
+    "Nodule and hypertrophic in C2 come from B0 by routing; C2 nodule 17/32 = B0 17/32 at merged-held; C2 hypertrophic 38/130 vs B0 37/130, the single gain is ann 1550059 in image 155 (freed top500 slot).",
+    "Image 155 holds 5 of 6 val nodule strip-shaped GT and 4 of the 15 C2 nodule FN (lineage and residual audits).",
+    "Image 86 holds ann 860214 (nodule, B0 score 0.22266 vs held threshold 0.22815: FN at merged-held, TP at deployed/full40); C2 vs B0 losses at 860035/860039 (atrophic/melasma).",
+    "B0 is EMA after epoch 7 of 15 of run rr_ft_B_s42, selected as best val AP500 (val40 includes 155 and 86).",
+    "B0 detector.pt top-level keys include ema, optimizer, scaler, updates, epoch; model is None (FT1 init_report); live weights and sampler RNG state are not stored.",
+    "V4 R0 (2026-11-14): B0 init, fresh AdamW/EMA, B0 RR pool, lr 5e-5, 380 samples/epoch 1:1, 30 epochs/1425 steps, custom engine, epoch 30 chosen; nodule 15/32, hypertrophic 37/130 at full40 refit; NOT_IMPROVED.",
+    "B0 RR run s42 per-class AP for epochs 1, 10, 11, 12 were displayed while reading artifacts before lock."
+  ],
+  "amendment_policy": "Any change after lock is written as a new amendment file with timestamp and reason, its sha appended to protocol_lock.json before the affected computation; this file is never edited after lock."
+}

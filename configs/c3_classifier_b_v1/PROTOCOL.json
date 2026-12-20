@@ -1,0 +1,30 @@
+{
+  "version": "c3_classifier_b_v1",
+  "question": "Does a crop classifier with a not-a-lesion option improve the whole C3 system on VAL40?",
+  "detector": "C3 unchanged (S1 records). Only RF-DETR boxes are classified; nodule stays with B0 and its anchored threshold",
+  "train": {
+    "arch": "swin_t",
+    "weights": "IMAGENET1K_V1",
+    "classes": 9,
+    "epochs": 15,
+    "batch": 64,
+    "lr": 6e-05,
+    "weight_decay": 0.05,
+    "label_smoothing": 0.1,
+    "EMA_decay": 0.999,
+    "warmup_epochs": 1,
+    "sampler": "inverse sqrt class frequency",
+    "checkpoint": "EMA after the last epoch; no early stopping, no selection on val"
+  },
+  "train_crops": "gt_jitter + oof_proposal (existing, 8 types) + background: OOF proposals, score>=.05, max IoU<.2 with every label and no label centre inside the box. Boxes between are ignored",
+  "known_limit": "a background crop can be a real but unlabeled lesion; OOF boxes come from YOLO26s, not RF-DETR",
+  "fusion": {
+    "rescore": "PRIMARY (new classifier): type kept, score=sqrt(s*p[type])",
+    "filter": "score=sqrt(s*(1-p[not_a_lesion])), type kept",
+    "rename": "type=argmax over the 7 RF-DETR types, score=sqrt(s*p[new type]), then class NMS .70"
+  },
+  "no_training_reference": "existing 8-class C4_B and C2_A with rescore and rename",
+  "thresholds": "C3 T0/T1 search refit per variant, fit35/held5 x 8 folds, class 4 anchored",
+  "gates": "unchanged gates() and decide() of c3_rf_lr_ab_v1 on C3 vs primary; other variants are exploratory",
+  "test45": "never read"
+}

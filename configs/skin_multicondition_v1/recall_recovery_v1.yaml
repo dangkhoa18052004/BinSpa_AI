@@ -1,0 +1,101 @@
+{
+  "version": "1.2",
+  "at": "2026-11-12T14:56:45.426966+07:00",
+  "detector_run_id": "skin_multicondition_v1_yolo26s_A_s44_full_20261111_01",
+  "weights": "E:\\Project\\BinSpa_AI\\runs\\skin_multicondition_v1\\skin_multicondition_v1_yolo26s_A_s44_full_20261111_01\\weights\\best.pt",
+  "profiles": {
+    "B0": {
+      "imgsz": 1280,
+      "tile": null,
+      "cap": 500
+    },
+    "B1": {
+      "imgsz": 1280,
+      "tile": null,
+      "cap": 1000
+    },
+    "B2": {
+      "imgsz": 1280,
+      "tile": null,
+      "cap": 2000
+    },
+    "B3": {
+      "imgsz": 1600,
+      "tile": null,
+      "cap": "C*"
+    },
+    "B4": {
+      "imgsz": 2048,
+      "tile": null,
+      "cap": "C*"
+    },
+    "B5": {
+      "imgsz": 1280,
+      "tile": 1920,
+      "cap": "C*"
+    },
+    "B6": {
+      "imgsz": 1280,
+      "tile": 1280,
+      "cap": "C*"
+    }
+  },
+  "score_floor": 0.001,
+  "overlap": 0.25,
+  "merge": "class-aware NMS IoU 0.7 cross-pass; no per-pass extra NMS",
+  "threshold_grid": [
+    0.25,
+    0.35,
+    0.5,
+    0.7,
+    1.0,
+    1.4,
+    2.0,
+    3.0,
+    4.0
+  ],
+  "keep": {
+    "min_recall_gain": 0.02,
+    "max_AP500_drop": 0.005,
+    "max_macro_F1_drop": 0.01,
+    "max_group_recall_drop": 0.02
+  },
+  "aspiration": {
+    "recall_gain": 0.05,
+    "small_recall_gain": 0.1
+  },
+  "tie_recall": 0.01,
+  "bootstrap": {
+    "repeats": 1000,
+    "seed": 2026,
+    "unit": "inferred group"
+  },
+  "warmup": 5,
+  "repeats": 3,
+  "batch": 1,
+  "half": true,
+  "rect": true,
+  "qa_image_ids": [
+    129,
+    85,
+    155,
+    86,
+    186
+  ],
+  "fine_tune_budget": {
+    "pilots": 2,
+    "pilot_epochs": 2,
+    "recipes": 2,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "max_full_runs": 4,
+    "epochs": 30,
+    "patience": 8
+  },
+  "classifier_new_runs": 0,
+  "test_read": false,
+  "plan_sha256": "5c9edf2d1536f119870c7b3b015db89df7828440a01bf0002af5f138fca522e1"
+}

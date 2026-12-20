@@ -1,0 +1,115 @@
+{
+  "round": "c2_label_lineage_audit_v1",
+  "written_at": "2026-11-19",
+  "purpose": "Targeted label-lineage audit after c2_residual_error_audit_v1: verify, with existing data only, that author annotations reach the val evaluation reference and the B0/FT2 training targets unchanged, measure train/val geometry of the same classes, and document the author's labelling convention. No training, no dataset/label edits, no model/serving/threshold/routing/evaluator change, no historical-test use.",
+  "questions": {
+    "A": "Do the strip / region-scale nodule and hypertrophic boxes already exist in the author polygons, or do they arise in conversion / crop / resize?",
+    "B": "Are class names and annotation IDs carried correctly from the author source to the train/val data in use?",
+    "C": "Do the atypical geometries observed on validation also occur in train?",
+    "D": "Is the evidence sufficient to choose a technical fix, a convention clarification, or a model experiment?"
+  },
+  "pre_lock_observations_disclosed": [
+    "Before writing this protocol the following were inspected (structure only, no metric computed): LabelMe files are version 4.5.6; imagePath is empty in all 276 files; every shape has group_id null, flags {}, shape_type polygon and an extra key 'box' holding 4 corner points; the first 5 shapes of 1.json have 'box' equal to the polygon min/max.",
+    "datasets/skin_multicondition_v1/yolo/labels/train.cache contains 115 images (matches oof/fold2_train.txt, mtime 2026-11-11 14:08), so it is NOT the cache of B0 stage A; it is not used as evidence. recall_recovery_v1/labels/train.cache contains 1118 labels (= manifest) and is used.",
+    "Prior round observations (val image 155 nodule strips 2.6-5.7:1, region-scale hypertrophic 458x374 px) informed the choice of geometry descriptors below; therefore the same thresholds are applied identically to train and val and full quantiles are reported so conclusions do not hinge on the thresholds."
+  ],
+  "sources": {
+    "S1_author_labelme": {"path": "data_raw/acnedet_author/labelme/{source_id}.json", "images": "data_raw/acnedet_author/images/{source_id}.jpg", "archive": "data_raw/labelme.zip", "archive_sha256": "41a68b1b3b293e3be533963f3c2d81fdb0e267686f6045b6da547503abe4719e", "labelme_version": "4.5.6", "release_date_in_archive": "2024-01-31", "scope_in_this_round": "train 190 + val 40 source IDs only (test 45 and excluded ID 40 are not parsed)"},
+    "S2_author_docs": {"repo": "https://github.com/INno-Vation/Decoupled-Sequential-Detection-Head", "vendored_copy": ".cache/skin_multicondition_v1/vendor/DSDH", "vendored_commit": "8f189bba3e72594bed724669af3fea556faeda78", "paper_arxiv": "https://arxiv.org/abs/2301.12219 (read via https://ar5iv.labs.arxiv.org/html/2301.12219)", "paper_journal": "Wei et al., Knowledge-Based Systems, https://www.sciencedirect.com/science/article/pii/S0950705123010535 (HTTP 403 in this session; not read)"},
+    "S3_mirror": {"path": "data_raw/acnedet_roboflow/acnedet.v1i.coco/train/_annotations.coco.json", "sha256": "ef64b6395eb29e170e16f19c29aa0f55b1868bc578fdac3510a22b20ca96290d", "role": "cross-check only; prior comparison reused from reports/skin_multicondition_v1/data_audit.json (sha ed65ad76d912...)"},
+    "S4_canonical": {"manifest": "datasets/skin_multicondition_v1/manifest.jsonl", "manifest_sha256": "1dff6f607e33bd7359e65712d67d96a09067a2c178bb150f62c218cc200d81d2", "coco_train_sha256": "3f16171acc067bcc91859e06087d98e3b6781c9e9c52e1af8a8dd1146de5aef7", "coco_val_sha256": "af182889a31125dceeebb1bc0554c0e97ea22ddbf75a69ec9ae2f4be508d0cf9", "yolo_labels": "datasets/skin_multicondition_v1/yolo/labels/{train,val}/*.txt", "build_json_sha256": "a4407d5bb6a95bbda3e18139275206dbddcd28b217ea442fb570a14abf91235d", "builder": "scripts/skin_multicondition_v1/data/build.py", "master_split_sha256": "12f8084e7993710f3df67fe36defd6c2a38ca88cf998953a30faa543861fd556"},
+    "S5_B0_train_targets": {"stage_A": "Ultralytics 8.4.173, data datasets/skin_multicondition_v1/data.yaml (yolo/labels/train), imgsz 1280, rect False, mosaic 0, translate .05, scale .2, fliplr .5 (runs/skin_multicondition_v1/skin_multicondition_v1_yolo26s_A_s44_full_20261111_01/args.yaml)", "stage_B": "recall_recovery_v1 full + tile1920 pool, manifest sha 0772e1523b98..., excluded.jsonl sha f38c4215d5a2..., labels/train.cache sha d75a38393...; same augmentation args (runs/.../skin_multicondition_v1_rr_ft_B_s42_full_20261112_01/args.yaml)"},
+    "S6_FT2_train_targets": {"pool": "configs/c2_seed_stability_v1/pool_manifest.jsonl", "sha256": "36dd87d34712336e759a9f749d074502e9fc3151a5bc98115cbd4f9e451903d9", "identical_to": ["configs/ft2_shifted_context_v1/pool_manifest.jsonl", "configs/ft2_coverage_design_v1/pool_manifest.jsonl"], "view_geometry_code": "scripts/nb1_parent_context_v1/data.py resize_view + letterbox (S=1280)"},
+    "S7_prior_round": {"FN_by_annotation.csv": "440b543b97baa7f6...", "FP_by_prediction.csv": "40be69eb6439499980...", "visual_review.json": "af0803aa770a8f43..."}
+  },
+  "trace_rule": {
+    "annotation_id": "source_id*10000 + shape_index + 1 (shape_index = 0-based order in LabelMe 'shapes'); recomputed independently from S1 and required to equal manifest/COCO IDs",
+    "label": "source_label -> class_id = index in LABELS [closed_comedo, open_comedo, papule, pustule, nodule, melasma, atrophic_scar, hypertrophic_scar]; nevus/other -> None (kept in manifest, omitted from exports); any other string is a mapping defect",
+    "image_pairing": "LabelMe file stem == image file stem == manifest source_id; sha256(base64-decoded imageData) == sha256(image file) == manifest sha256 == COCO/YOLO exported image sha; LabelMe imageWidth/imageHeight == decoded image size; EXIF orientation recorded",
+    "stages": [
+      "L0 author shape: label, polygon points, author 'box' field",
+      "L1 polygon min/max computed here (raw) and clipped to [0,W]x[0,H] (L1c)",
+      "L1b author 'box' corners vs L1 raw (source-internal consistency)",
+      "L2 manifest.jsonl record (source_label, class_id, bbox_xyxy, source_geometry.points, source_geometry.bbox_xyxy)",
+      "L3 coco/{split}.json (id, image_id, category_id-1, bbox xywh)",
+      "L4 yolo/labels/{split}/{image_id}.txt decoded (line order = manifest target order) and Ultralytics verify_image_label output (actual function, float32, duplicate removal)",
+      "L5 B0 stage B: recall_recovery_v1 manifest tile_box/retained_fraction, label txt, labels/train.cache; tile exclusion reasons from excluded.jsonl",
+      "L6 FT2 pool: tile_box/retained_fraction and annotation set per view vs independent clip of L1c to the view window",
+      "L7 1280 letterbox geometry: independent formula vs actual Ultralytics LetterBox (B0 views, dummy image of the resized shape) and vs scripts/nb1_parent_context_v1/data.py resize_view/letterbox/ViewCache.boxes (FT2 views, dummy image)",
+      "Val: L0-L4 plus the evaluator reference (coco/val.json via error_analysis.gt_by_image) and labels/IDs in prior-round FN_by_annotation.csv"
+    ],
+    "dropped_annotations": "Record every annotation absent from a target: nevus/other (non-target), clipping, Ultralytics duplicate removal, tile rejection (retained <.5), view not containing it. A dropped annotation that overlaps a current FP is reported with cause and class only; it is never restored."
+  },
+  "tolerances_px": {
+    "float64_json_stages": 1e-6,
+    "yolo_txt_12_decimals_stage_A": 1e-6,
+    "yolo_txt_10_decimals_stage_B": 1e-5,
+    "ultralytics_float32": 2e-3,
+    "letterbox_float64": 1e-6,
+    "letterbox_ultralytics_float32": 2e-3,
+    "author_box_vs_polygon": 1e-6,
+    "derivation": "12-decimal normalized values: error <= 7.5e-13 * max(W,H) (<= 5184) ~ 4e-9 px; 10 decimals ~ 4e-7 px; float32 normalized: 2^-24 relative on values <= 1 -> <= ~5e-4 px per coordinate at 5184 px; tolerances are set ~2-4x above these bounds. Mirror (Roboflow) rounding is not re-tested (prior audit: p99 0.498 px, max 13.69 px, 7 boxes > 1 px).",
+    "declared_differences": "clip_to_image (7 shapes in prior audit), tile clipping with retained_fraction recorded, Ultralytics exact-duplicate removal, letterbox ceil rounding of resized size (part of both implementations)"
+  },
+  "geometry_metrics": {
+    "w,h,area": "canonical (clipped) box in source pixels",
+    "side_geo": "sqrt(w*h)",
+    "side_1280_full": "sqrt(w*h)*1280/max(W,H); size bins lt8/8_16/16_32/ge32 as scripts/skin_multicondition_v1/error_analysis.SIZE_BINS",
+    "side_1280_tile": "sqrt(w*h)*1280/1920 when the image is larger than 1920 on a side (tile1920 view at imgsz 1280)",
+    "aspect": "max(w,h)/min(w,h) of canonical box",
+    "polygon_area": "|shoelace| of author polygon",
+    "fill": "polygon_area / raw polygon bbox area (valid polygons only)",
+    "solidity": "polygon_area / convex hull area",
+    "mar_elongation": "long/short side of cv2.minAreaRect of the polygon",
+    "n_vertices": "polygon vertex count",
+    "polygon_valid": "finite, >= 3 distinct vertices, area > 0, no proper intersection between non-adjacent edges",
+    "degenerate": "w < 1 px or h < 1 px",
+    "clipped": "raw polygon bbox differs from clipped bbox"
+  },
+  "descriptive_flags_not_errors": {
+    "F_elongated": "aspect >= 2.5 OR mar_elongation >= 3.0",
+    "F_lowfill": "fill < 0.35",
+    "F_lowsolidity": "solidity < 0.70",
+    "F_large_rel": "area >= 10 x median area of the same class in TRAIN",
+    "F_large_abs": "side_1280_full >= 64",
+    "F_invalid": "not polygon_valid or degenerate",
+    "rule": "Flags describe geometry only. A flag, an extreme value or a statistical outlier is never called a label error."
+  },
+  "comparison_rule_C": {
+    "unit": "annotation, with image as the cluster; tiles/views and near-duplicate copies are never counted as independent sources",
+    "report": "per split x class: n annotations, n images, quantiles (p5/p25/p50/p75/p95/max) of each metric, counts and rates of each flag, n images carrying >= 1 flagged annotation, share of flagged annotations in the top-1 and top-3 images; train-vs-val rate difference with image-cluster bootstrap CI95 (2000, seed 2026)",
+    "status_per_class_flag": "PRESENT_IN_TRAIN if >= 3 distinct train images carry the flag for that class; RARE_IN_TRAIN if 1-2 images; ABSENT_IN_TRAIN if 0. No equivalence is claimed from overlapping CIs.",
+    "near_duplicates": "The prior pHash<=4 train/val candidates (68 train - 86 val; 155 val - 256 train) were never visually resolved; they are shown side by side for technical observation only and reported separately; no split change."
+  },
+  "fp_vs_dropped": {
+    "population": "all C2_2026 FP (2306) and B0 FP (2580) in FP_by_prediction.csv",
+    "measure": "max IoU and max fraction of FP box inside any nevus/other polygon bbox in the same image (val images hold only val annotations, so no cross-split source applies)",
+    "categories": "overlap_nonTarget_IoU>=0.5; overlap_nonTarget_IoU 0.1-0.5; inside_nonTarget (>=0.8 of FP area inside); none"
+  },
+  "samples_and_panels": {
+    "val_full": "all 32 val nodule GT and all 130 val hypertrophic GT",
+    "val_flagged_prior": "all 20 needs_expert_confirmation cases of c2_residual_error_audit_v1/visual_review.json plus P1-19 and P1-26 (box-extent cases named in the prior report)",
+    "val_fp": "FP of C2_2026 that overlap a nevus/other polygon (IoU >= 0.1 or >= 0.8 inside): up to 16, ordered by sha256('c2lla|'+pred_key), round-robin over FP class",
+    "train_random": "16 nodule + 16 hypertrophic train annotations: order sha256('c2lla|'+annotation_id), round-robin over parent images (one per image per round)",
+    "train_extreme": "per class (nodule, hypertrophic): top 6 by aspect, top 6 by area/class-train-median, bottom 6 by fill (valid polygons); duplicates replaced by the next in the same ranking",
+    "near_dup": "image pairs 155/256 and 68/86 side by side, full frame with their nodule/hypertrophic annotations",
+    "render": "context pane = window of max(4 x long side, 240) source px around the box, drawn at 420 px; detail pane = window of max(1.6 x long side, 40) source px at 420 px (nearest-neighbour upsampling for small windows); polygon green, polygon min/max box yellow dashed, canonical box magenta solid, training-view box mapped back cyan dotted, other target annotations thin white, nevus/other polygons orange; captions give IDs, labels, sizes, flags only (no score)",
+    "viewing": "every sheet is opened and viewed before visual_review.json is written; notes are technical, non-expert; nothing is labelled a lesion type"
+  },
+  "decision_rules": {
+    "technical_axis_per_class": {
+      "TECHNICAL_DEFECT_CONFIRMED": "any undeclared deviation above tolerance at any stage, any label/class mismatch, any annotation-image mismatch or ID mismatch for that class",
+      "INSUFFICIENT_EVIDENCE": "a required stage cannot be traced for that class",
+      "NO_TECHNICAL_DEFECT_FOUND": "all stages within tolerance or explained by declared clipping/rounding/filtering; scope stated exactly"
+    },
+    "convention_axis_per_class": {
+      "SOURCE_CONVENTION_UNRESOLVED": "author documentation does not define what one annotation of the class represents (single lesion vs multi-lesion region vs diffuse area) AND the class carries descriptive flags (F_elongated, F_lowfill, F_large_rel) in val GT that are relevant to the prior-round FN",
+      "otherwise": "no convention question raised by this round (not a statement of clinical correctness)"
+    },
+    "next_step": "Exactly one: TECHNICAL_DEFECT_CONFIRMED anywhere -> design a versioned data-fix with controlled re-evaluation (no fix now); else SOURCE_CONVENTION_UNRESOLVED for nodule/hypertrophic -> targeted convention-verification review package as the single next step; else NO_TECHNICAL_DEFECT_FOUND -> a model experiment may be designed (not run), explicitly under current labels.",
+    "never": ["call an extreme or outlier a label error", "treat recurring FP as true lesions", "treat absence of a polygon as absence of a lesion", "infer clinical correctness from pipeline correctness", "attribute low scores to missing labels without direct evidence", "treat a validation finding as proof of a train cause", "use AI or non-expert viewing to decide lesion type"]
+  },
+  "protected": "B0, FT2_2026/43/44 checkpoints, C2_2026 artifacts, thresholds, routing, evaluator, all prior-round reports/configs, datasets/, data_raw/ (author files and images), api/, models/, 5 user-modified worktree files; hashed before and after",
+  "budget": {"GPU_hours": 0, "CPU_hours_max": 1.0, "artifact_GiB_max": 0.5},
+  "outputs": "reports/c2_label_lineage_audit_v1/: FINAL_REPORT.md, NEXT_ACTION.md, NEXT_EXPERIMENT_DESIGN.md, annotation_lineage.csv, geometry_summary_by_split_class.csv, source_convention_review.md, LCA1_DESIGN_REVIEW.md, evidence_inventory.json, visual_review.json, panel/, RUNBOOK.md (+ lineage_checks.json, geometry_comparison.json, fp_vs_dropped.csv, protected_files.json, protocol_lock.json, preflight.json, cpu_sessions.json)"
+}

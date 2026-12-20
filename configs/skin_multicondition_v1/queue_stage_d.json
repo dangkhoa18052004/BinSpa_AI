@@ -1,0 +1,32 @@
+{
+  "at": "2026-11-11T07:42:41.8920757+07:00",
+  "task": "P15",
+  "lock": "reports/skin_multicondition_v1/gates/benchmark_lock.json",
+  "source": "reports/skin_multicondition_v1/detector_val_comparison.json",
+  "runs": [
+    {
+      "model": "yolo26s",
+      "recipe": "A",
+      "seed": 43,
+      "run_id": "skin_multicondition_v1_yolo26s_A_s43_full_20261111_01"
+    },
+    {
+      "model": "yolo26s",
+      "recipe": "A",
+      "seed": 44,
+      "run_id": "skin_multicondition_v1_yolo26s_A_s44_full_20261111_01"
+    },
+    {
+      "model": "rfdetr_s",
+      "recipe": "A",
+      "seed": 43,
+      "run_id": "skin_multicondition_v1_rfdetr_s_A_s43_full_20261111_01"
+    },
+    {
+      "model": "rfdetr_s",
+      "recipe": "A",
+      "seed": 44,
+      "run_id": "skin_multicondition_v1_rfdetr_s_A_s44_full_20261111_01"
+    }
+  ]
+}

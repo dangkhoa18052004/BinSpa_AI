@@ -1,0 +1,64 @@
+{
+  "contract_version": "skinive-dermatology-api-v4-2026-11-27-b",
+  "status": "DOCUMENTED_NOT_LIVE_TESTED",
+  "status_rule": "Documented route/auth from the account's Dermatology API Reference (v4, Q1 2026). Becomes LIVE_OBSERVED only after the first user-approved validate/predict call. Used only by the one-image CLI probe api/candidates/c3_skinive_demo_v1/derm_probe.py; the 8014 gateway does not use it.",
+  "product": "Skinive Dermatology API (Cloud API product 'trial' in Dashboard; separate from Face Scanner)",
+  "sources": {
+    "api_reference": "Dashboard > Dermatology API > API Reference (user-copied text, 2026-11-26)",
+    "eifu": "Dashboard > Dermatology API > Instructions for use (eIFU v4, Q1 2026)",
+    "swagger_public": "configs/c3_skinive_demo_v1/dermatology_api/apispec_1.public_2026-11-26.json (older Flasgger 0.0.1; auth/param names differ, API Reference wins)",
+    "classes_public": "configs/c3_skinive_demo_v1/dermatology_api/get_disease_classes_en.public_2026-11-26.json"
+  },
+  "base_url": "https://api.skiniver.com",
+  "auth": {
+    "header": "Authorization",
+    "value_format": "Basic base64(<API token>:) - HTTP Basic, token as username, empty password",
+    "live_observed_2026_11_27": "GET /get_atlas_preview: raw token, Bearer, Basic(:token), X-API-Key -> 401 with WWW-Authenticate: Basic; Basic(token:) -> 200. The API Reference raw-header example is wrong for this server.",
+    "credential_env": "SKINIVE_DERM_API_TOKEN",
+    "credential_source": "Dashboard > Your products > Cloud API row > eye icon ('API KEY')",
+    "not_interchangeable_with": ["SKINIVE_WIDGET_KEY", "SKINIVE_API_TOKEN (Face Scanner management Bearer)"],
+    "swagger_discrepancy": "Swagger's 'basicAuth' (undefined scheme) turned out to be the correct one"
+  },
+  "routes": {
+    "validate": {
+      "method": "POST", "path": "/validate", "auth": true, "content": "multipart", "image_field": "img",
+      "response_documented": {"prob": "string, e.g. '0.99'", "isgood": "boolean in API Reference, string in Swagger", "class": "e.g. 'skin_lesion'"},
+      "rejects": ["images containing faces", "images without a visible skin lesion", "poor quality"],
+      "credit_cost": "UNDOCUMENTED"
+    },
+    "predict": {
+      "method": "POST", "path": "/predict", "auth": true, "content": "multipart", "image_field": "img",
+      "language_query_param": "lang", "language": "en",
+      "behaviour": "detector picks ONE area of interest (AOI); if none, the whole image is classified; returns top-3",
+      "response_documented": {
+        "class": "localized condition name", "class_raw": "internal id; matches get_disease_classes label (observed labels carry a group prefix such as '2A_'; API Reference example has none)",
+        "risk": "Low|Medium|High", "risk_level": "same as risk", "prob": "integer 0..100",
+        "description": "text", "short_recommendation": "text",
+        "topn": "[{class, prob, ...}] alternatives"
+      },
+      "response_swagger_only": ["desease", "high_risk_prob", "check_cx", "check_cy", "check_cz", "check_datetime", "patient_id", "image_url", "s3_url", "colored_s3_url", "masked_s3_url"],
+      "check_cx_cy_cz_meaning": "UNDOCUMENTED; never treat as coordinates",
+      "credit_cost": "presumed 1 per call; UNDOCUMENTED"
+    },
+    "segment": {"method": "POST", "path": "/segment", "used_here": false, "reason": "optional visualization; Swagger shows no auth; would upload the image again"},
+    "get_disease_classes": {"method": "GET", "path": "/get_disease_classes", "auth": false, "used_here": "public metadata snapshot only"}
+  },
+  "errors_documented": {"1": "token quota exceeded or access expired", "4": "failed to load image", "422": "invalid image or invalid request data"},
+  "errors_note": "Whether 1/4 arrive as HTTP status or a body field is UNDOCUMENTED; keep filtered body code on first live sample.",
+  "quota": {
+    "dashboard_observed_2026-11-26": {"checks_made": 0, "checks_total": 100, "expires": "2027-02-23", "status": "ACTIVE"},
+    "overage_billing": "UNDOCUMENTED; error 1 suggests a hard stop when quota is exhausted, not auto-billing",
+    "validate_counts_as_check": "UNKNOWN; verify by comparing Dashboard CHECKS before/after the first validate"
+  },
+  "privacy": {
+    "image_retention": "Swagger response includes S3 URLs and patient_id: images are stored by Skinive. No delete endpoint documented.",
+    "local_rule": "Never persist or log S3/image URLs, patient_id or raw responses; never auto-open them in the UI."
+  },
+  "scope_vs_c3": {
+    "verdict": "TASK_SCOPE_MISMATCH for 8-class box detection",
+    "name_level_matches": {"closed_comedo": "2A_comedone_closed", "open_comedo": "2A_comedone_open", "pustule": "2A_acne_pustular"},
+    "related_not_equivalent": {"nodule": "2A_acne_cystic"},
+    "unavailable": ["papule", "melasma", "atrophic_scar", "hypertrophic_scar"],
+    "face_images": "rejected by /validate, so a full-face C3 image cannot be sent; only a crop around one lesion can be"
+  }
+}
