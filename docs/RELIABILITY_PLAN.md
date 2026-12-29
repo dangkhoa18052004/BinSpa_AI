@@ -1,6 +1,6 @@
 # Kế hoạch tăng độ tin cậy — chỉ phát hiện và phân loại mụn
 
-> Cập nhật 04/11/2026: kế hoạch triển khai tiếp theo cho **selfie thực tế** nằm trong tài liệu kế hoạch nội bộ `CLAUDE_SELFIE_DEVELOPMENT_PLAN.md` (lưu cục bộ); kết quả nghiệm thu ở [model card selfie_v1](../reports/publication/MODEL_CARD_selfie_v1.md). Các bảng tiến độ bên dưới ghi nhận trạng thái lịch sử tháng 10, không thay thế kế hoạch mới.
+> Cập nhật 04/11/2026: kế hoạch triển khai tiếp theo cho **selfie thực tế** nằm trong tài liệu kế hoạch nội bộ (lưu cục bộ); kết quả nghiệm thu ở [model card selfie_v1](../reports/publication/MODEL_CARD_selfie_v1.md). Các bảng tiến độ bên dưới ghi nhận trạng thái lịch sử tháng 10, không thay thế kế hoạch mới.
 
 ## Mục tiêu và phạm vi
 

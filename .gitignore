@@ -113,8 +113,8 @@ id_ed25519*
 /docs/figures/research/confusion_matrices/phase3/
 /docs/figures/research/confusion_matrices/phase3_comparison.png
 
-# Prompt giao việc cho Claude, giữ tại máy.
-/docs/CLAUDE_SELFIE_TASK.md
+# Prompt giao việc cho trợ lý AI, giữ tại máy.
+/docs/*_SELFIE_TASK.md
 /docs/figures/*.json
 
 # Machine-local maintenance scripts, per-image manifests and captured prompts stay local.
